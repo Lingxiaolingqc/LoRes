@@ -1,26 +1,5 @@
-# 关键验证
+# Numerical and protocol checks
 
-使用项目环境运行完整套件：
+Run `python -m unittest discover -s tests -v` from the repository root with experiment dependencies installed.
 
-```powershell
-& .\.venv-cuda\Scripts\python.exe -X utf8 -m unittest discover -s tests -v
-```
-
-覆盖数据读取与标定、StereoSGBM 和 LR 检查、NYU 裁剪/单位/指标、时序对应和光流融合、开发冻结、视频导出、当前背景虚化应用。测试使用小型合成样本和模型替身，不下载权重或执行真实模型推理；完整环境需包含 PyTorch、OpenCV、PyAV、Pillow 等，见 [环境说明](../environments/cuda.md)。临时文件在被忽略的 outputs/test-temp/。
-
-本次自动可视化新增检查：
-
-- DA 独立入口输出视频且不会加载 VDA；保留负相对预测，发现保存数组被改动。
-- 每张 NYU 图像都有 PNG/浏览页，超过显示范围的原始预测仍保持原值。
-- 光流视频保留帧数和不等间隔时间戳。
-- 默认目录区分 Part，并拒绝通过片段 ID 越出输出目录。
-- 已登记源的缓存重建不修改清单，目的地不符时在解码前拒绝。
-- 新清单的冻结记录与历史清单互不干扰，当前清单被改动时检查失败。
-
-通过测试只说明这些接口和数值规则通过检查，不代表真实模型实验或成员验收完成。完整实验由成员按 [重跑指南](../docs/rerun_by_part.md)执行。
-
-2026-11-08 的补充实验改动通过 43 项相关回归检查，包含所有独立脚本的 `--help` 检查。新增 [test_supplementary.py](test_supplementary.py) 的九项测试验证：两种历史策略的解析结果；关闭软项仍保留硬过滤；LR 只过滤不修正；课程 clipping 与边缘定义；四帧合成视频的两组导出/复算、原时间戳、固定色标及源文件不变；LR 图像和 NYU 边缘浏览页导出；输入篡改与覆盖拒绝。
-
-另以三帧保存的 Tokyo 开发预测检查默认 E0–E4 与修改前 c38f25f 的数组和权重完全相同。这是兼容性检查，不是正式补充实验或效果结论。运行与人工观察顺序见 [补充实验指南](../docs/supplementary_experiments.md)。
-
-保留的测试保护当前实验的数据/单位/指标、融合、参数冻结和媒体导出。报告检查、打包及旧米制网页专属测试已随相应工具移出；运行实验本身不要求先运行单元测试。
+Checks cover calibration, stereo, masks/units, course clipping, depth boundaries, video exports, Residual/LoRA shapes and gradients, splits, schedules and the depth-aware application. They do not replace real-model experiments or verify report layout.

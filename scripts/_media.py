@@ -40,17 +40,6 @@ def video_preview(cache, run):
     return output
 
 
-def fusion_previews(cache, suite, baseline, vda):
-    meta=json.loads((suite/'metadata.json').read_text(encoding='utf-8'))
-    if meta['status']!='complete' or any(checksum(path/'metadata.json')!=meta[key] for path,key in
-            [(cache,'cache_metadata_sha256'),(baseline,'base_metadata_sha256'),(vda,'vda_metadata_sha256')]):
-        raise ValueError('Use the completed suite and its original comparison inputs')
-    for variant in ('E0','E1','E2','E3','E4'):
-        video_preview(cache,suite/variant)
-    for name,runs in [('primary',[baseline,suite/'E4',vda]),
-                      ('ablations',[suite/f'E{i}' for i in range(5)])]:
-        output=suite/'visualizations'/name
-        checked_comparison(cache,runs,output)
 
 
 def image_preview(rgb, raw, gt, output, label, relative=False):
@@ -109,63 +98,3 @@ def nyu_gallery(run, rows, data_root, model_name):
         'error_display_m':[0,1] if not relative else None,'files':entries,
         'implementation_sha256':checksum(ROOT/'scripts/_media.py')})
     print(f'PASS: {len(entries)} individual PNG previews and gallery: {folder}',flush=True)
-
-
-def flow_preview(cache, run):
-    import av
-    import cv2
-    meta=json.loads((run/'metadata.json').read_text(encoding='utf-8'))
-    cm=json.loads((cache/'metadata.json').read_text(encoding='utf-8'))
-    if meta['cache_metadata'] != cm: raise ValueError('Flow cache identity changed')
-    for name,key in [('frames.npy','frames_sha256'),('frames.csv','index_sha256')]:
-        if checksum(cache/name)!=cm[key]: raise ValueError('Video cache changed')
-    for name,digest in meta['artifacts_sha256'].items():
-        if checksum(run/(name+'.npy'))!=digest: raise ValueError('Flow data changed')
-    output=run/'visualizations'
-    if output.exists():
-        saved=json.loads((output/'metadata.json').read_text(encoding='utf-8'))
-        if saved['flow_metadata_sha256']!=checksum(run/'metadata.json'):
-            raise ValueError('Existing flow visualization uses different inputs')
-        for name,key in [('flow.mp4','video_sha256'),('preview.png','preview_sha256')]:
-            if checksum(output/name)!=saved[key]:
-                raise ValueError('Existing flow visualization changed')
-        return output
-    output.mkdir()
-    rgb=np.load(cache/'frames.npy',mmap_mode='r',allow_pickle=False)
-    flow=np.load(run/'backward.npy',mmap_mode='r',allow_pickle=False)
-    masks=np.load(run/'common_mask.npy',mmap_mode='r',allow_pickle=False)
-    with (cache/'frames.csv').open(encoding='utf-8',newline='') as f:
-        times=[float(r['timestamp_s']) for r in csv.DictReader(f)]
-    scale=max(float(np.quantile(np.linalg.norm(flow,axis=-1),.99)),1e-6)
-    h,w=rgb.shape[1:3]; width=max(w,320); previews=[]
-    with av.open(str(output/'flow.mp4'),'w') as c:
-        stream=c.add_stream('libx264',rate=Fraction(str(cm['requested_fps'])))
-        stream.width=width*3; stream.height=h+48; stream.pix_fmt='yuv420p'
-        stream.time_base=stream.codec_context.time_base=Fraction(1,1000000)
-        stream.options={'crf':'19','preset':'fast'}
-        for t in range(len(rgb)):
-            flow_rgb=np.full_like(rgb[t],180); mask_rgb=np.full_like(rgb[t],180)
-            if t:
-                mag,angle=cv2.cartToPolar(flow[t-1,:,:,0],flow[t-1,:,:,1],angleInDegrees=True)
-                hsv=np.zeros_like(rgb[t]); hsv[:,:,0]=np.mod(angle/2,180).astype(np.uint8)
-                hsv[:,:,1]=255; hsv[:,:,2]=np.rint(np.clip(mag/scale,0,1)*255).astype(np.uint8)
-                flow_rgb=cv2.cvtColor(hsv,cv2.COLOR_HSV2RGB)
-                mask_rgb=np.repeat((masks[t-1].astype(np.uint8)*255)[:,:,None],3,axis=2)
-            canvas=Image.new('RGB',(width*3,h+48),(24,24,24)); draw=ImageDraw.Draw(canvas)
-            for i,(array,title) in enumerate(zip([rgb[t],flow_rgb,mask_rgb],['RGB','Backward flow | fixed magnitude scale','Common reliable mask'])):
-                canvas.paste(Image.fromarray(array),(i*width,48));draw.text((i*width+5,8),title,fill='white')
-                draw.text((i*width+5,25),f'Frame {t} | {times[t]:.3f} s',fill='white')
-            frame=av.VideoFrame.from_ndarray(np.array(canvas),format='rgb24')
-            frame.pts=round((times[t]-times[0])*1000000);frame.time_base=Fraction(1,1000000)
-            for packet in stream.encode(frame): c.mux(packet)
-            if t in {0,len(rgb)//2,len(rgb)-1}: previews.append(np.array(canvas))
-        for packet in stream.encode():c.mux(packet)
-    with av.open(str(output/'flow.mp4')) as c:
-        decoded=[float(f.pts*f.time_base) for f in c.decode(video=0)]
-    if len(decoded)!=len(times) or not np.allclose(decoded,np.array(times)-times[0],rtol=0,atol=2e-6):
-        raise ValueError('Flow visualization changed timestamps')
-    Image.fromarray(np.concatenate(previews)).save(output/'preview.png')
-    write_json(output/'metadata.json',{'frames':len(times),'magnitude_limit_px':scale,'first_frame':'no previous frame; gray',
-        'flow_metadata_sha256':checksum(run/'metadata.json'),'video_sha256':checksum(output/'flow.mp4'),
-        'preview_sha256':checksum(output/'preview.png'),'raw_arrays_modified':False})
-    print(f'PASS: flow video and preview: {output}',flush=True)

@@ -1,0 +1,18 @@
+{
+  "results/part1/stereo_lr_summary.csv": {
+    "source": "outputs/part1_baseline/stereo/lr_analysis/summary.csv",
+    "sha256": "eecb1c7283f8826115cfe93ebb5f068108286070865c7fe96153cd37b19538d1"
+  },
+  "results/part1/stereo_lr_per_scene.csv": {
+    "source": "outputs/part1_baseline/stereo/lr_analysis/per_scene.csv",
+    "sha256": "81ca1df4a8896894417e71ea42fd09e7e288fc4d010c70e2554fe3f8c1b1a7cd"
+  },
+  "results/part1/stereo_rejections.csv": {
+    "source": "outputs/part1_baseline/stereo/lr_analysis/rejections.csv",
+    "sha256": "1427624c18a270d9fe07c78b4a0a369b49ba7741494dc07974dee253f49d948c"
+  },
+  "results/part1/stereo_course_per_scene.csv": {
+    "source": "outputs/part1_baseline/stereo/course_evaluation/per_scene.csv",
+    "sha256": "10a8c6452f8a4f57764787c3f410b13616c59adefb32771d0c8a35ff49760966"
+  }
+}

@@ -1,15 +1,14 @@
 {
-  "at": "2026-11-25T02:35:11.890087+00:00",
+  "at": "2026-11-25T23:58:35.838469+00:00",
   "completed": [
-    "ES0"
-  ],
-  "pending": [
+    "ES0",
     "EF2",
     "EF3",
     "ESS1",
     "EP2",
     "EP3"
   ],
+  "pending": [],
   "summary": [
     {
       "method": "ES0",
@@ -184,6 +183,264 @@
       ]
     },
     {
+      "method": "EF2",
+      "parameters": 30737,
+      "seeds": [
+        320112,
+        320113,
+        320114
+      ],
+      "abs_rel": {
+        "mean": 0.10526214435437824,
+        "sd": 8.106197298139123e-05,
+        "values": [
+          0.1052409751247586,
+          0.10535169061336812,
+          0.10519376732500799
+        ]
+      },
+      "rmse_m": {
+        "mean": 0.44619586863142685,
+        "sd": 0.0031819917927253362,
+        "values": [
+          0.4437729986499387,
+          0.4497994465022209,
+          0.4450151607421208
+        ]
+      },
+      "delta1": {
+        "mean": 0.885252333316925,
+        "sd": 0.00317426828629417,
+        "values": [
+          0.8871153142094155,
+          0.8815871721152605,
+          0.887054513626099
+        ]
+      },
+      "boundary_f1": {
+        "mean": 0.46510245725318516,
+        "sd": 0.0009109255934776947,
+        "values": [
+          0.4659295375078366,
+          0.4652517129379681,
+          0.46412612131375086
+        ]
+      },
+      "boundary_band_abs_rel": {
+        "mean": 0.16277087111571722,
+        "sd": 0.00022447600046780725,
+        "values": [
+          0.1628502761899579,
+          0.16294485199027092,
+          0.16251748516692288
+        ]
+      },
+      "elapsed_seconds": {
+        "mean": 653.0113697666675,
+        "sd": 72.34005532157053,
+        "values": [
+          685.1630915000569,
+          703.7021449999884,
+          570.1688727999572
+        ]
+      },
+      "peak_allocated_mib": {
+        "mean": 465.53759765625,
+        "sd": 0.0,
+        "values": [
+          465.53759765625,
+          465.53759765625,
+          465.53759765625
+        ]
+      },
+      "refiner_seconds_per_image": {
+        "mean": 0.008765771557485815,
+        "sd": 0.003551463322613649,
+        "values": [
+          0.010764632105972585,
+          0.01086735871509401,
+          0.004665323851390853
+        ]
+      },
+      "best_epochs": [
+        26,
+        24,
+        20
+      ]
+    },
+    {
+      "method": "F2",
+      "parameters": 27153,
+      "seeds": [
+        320112,
+        320113,
+        320114
+      ],
+      "abs_rel": {
+        "mean": 0.09524185813239068,
+        "sd": 0.00044586135974189744,
+        "values": [
+          0.09489725261771666,
+          0.0957454125033888,
+          0.09508290927606664
+        ]
+      },
+      "rmse_m": {
+        "mean": 0.41300125079137234,
+        "sd": 0.004977209743395042,
+        "values": [
+          0.4087186017414417,
+          0.4184617325385995,
+          0.4118234180940759
+        ]
+      },
+      "delta1": {
+        "mean": 0.9244963986262119,
+        "sd": 0.000997922565134824,
+        "values": [
+          0.9243761114085123,
+          0.925549012730819,
+          0.9235640717393043
+        ]
+      },
+      "boundary_f1": {
+        "mean": 0.4517526178895534,
+        "sd": 0.004827255835636251,
+        "values": [
+          0.44660162920022933,
+          0.45617280341284827,
+          0.4524834210555827
+        ]
+      },
+      "boundary_band_abs_rel": {
+        "mean": 0.1557802059338688,
+        "sd": 0.0015440072766422662,
+        "values": [
+          0.15446967751278948,
+          0.15748229625866134,
+          0.1553886440301556
+        ]
+      },
+      "elapsed_seconds": {
+        "mean": 1530.221968100018,
+        "sd": 467.7595924544757,
+        "values": [
+          1060.7119814000325,
+          1533.7426309000002,
+          1996.2112920000218
+        ]
+      },
+      "peak_allocated_mib": {
+        "mean": 674.18212890625,
+        "sd": 0.0,
+        "values": [
+          674.18212890625,
+          674.18212890625,
+          674.18212890625
+        ]
+      },
+      "refiner_seconds_per_image": {
+        "mean": 0.006523281346332988,
+        "sd": 0.001595209765782797,
+        "values": [
+          0.005888675230580869,
+          0.008338132568788842,
+          0.005343036239629253
+        ]
+      },
+      "best_epochs": [
+        60,
+        78,
+        58
+      ]
+    },
+    {
+      "method": "EF3",
+      "parameters": 30737,
+      "seeds": [
+        320112,
+        320113,
+        320114
+      ],
+      "abs_rel": {
+        "mean": 0.10579545613199559,
+        "sd": 0.00029395953606704286,
+        "values": [
+          0.10597451330711512,
+          0.10545619547826608,
+          0.10595565961060559
+        ]
+      },
+      "rmse_m": {
+        "mean": 0.44701706251703816,
+        "sd": 0.0013523358986018822,
+        "values": [
+          0.44771039325937323,
+          0.4454586703846133,
+          0.44788212390712795
+        ]
+      },
+      "delta1": {
+        "mean": 0.8841175365136794,
+        "sd": 0.0003411638898745325,
+        "values": [
+          0.8843329856816742,
+          0.88372419147915,
+          0.884295432380214
+        ]
+      },
+      "boundary_f1": {
+        "mean": 0.465626177153786,
+        "sd": 0.0011631988275277673,
+        "values": [
+          0.46567083259942565,
+          0.4644412936556405,
+          0.4667664052062918
+        ]
+      },
+      "boundary_band_abs_rel": {
+        "mean": 0.16342087700749516,
+        "sd": 0.00046036194453410393,
+        "values": [
+          0.16343672489363595,
+          0.16387311037812724,
+          0.1629527957507223
+        ]
+      },
+      "elapsed_seconds": {
+        "mean": 646.9251182333101,
+        "sd": 29.388356442479278,
+        "values": [
+          676.8191744000651,
+          618.0700151999481,
+          645.886165099917
+        ]
+      },
+      "peak_allocated_mib": {
+        "mean": 488.2610677083333,
+        "sd": 0.20522997850099978,
+        "values": [
+          488.498046875,
+          488.142578125,
+          488.142578125
+        ]
+      },
+      "refiner_seconds_per_image": {
+        "mean": 0.004460523393438041,
+        "sd": 0.00012017818903769599,
+        "values": [
+          0.0045982155929652786,
+          0.004376729358619916,
+          0.004406625228728928
+        ]
+      },
+      "best_epochs": [
+        26,
+        24,
+        24
+      ]
+    },
+    {
       "method": "F3",
       "parameters": 27089,
       "seeds": [
@@ -261,6 +518,522 @@
           0.004423723853013794,
           0.0031089422024931724,
           0.0043488963317006414
+        ]
+      },
+      "best_epochs": [
+        68,
+        50,
+        68
+      ]
+    },
+    {
+      "method": "ESS1",
+      "parameters": 130601,
+      "seeds": [
+        320112,
+        320113,
+        320114
+      ],
+      "abs_rel": {
+        "mean": 0.10747273071928905,
+        "sd": 0.0017258520288283487,
+        "values": [
+          0.10549683497760601,
+          0.10868527208716479,
+          0.10823608509309633
+        ]
+      },
+      "rmse_m": {
+        "mean": 0.4567970601768963,
+        "sd": 0.006326925370710848,
+        "values": [
+          0.44949148495330254,
+          0.46041226274040914,
+          0.4604874328369772
+        ]
+      },
+      "delta1": {
+        "mean": 0.8830431941803728,
+        "sd": 0.0040840446211061355,
+        "values": [
+          0.88729742753155,
+          0.8826783329949114,
+          0.8791538220146567
+        ]
+      },
+      "boundary_f1": {
+        "mean": 0.46424736208249956,
+        "sd": 0.0012424450957215524,
+        "values": [
+          0.46544059128603316,
+          0.4629609483311548,
+          0.46434054663031077
+        ]
+      },
+      "boundary_band_abs_rel": {
+        "mean": 0.16676318014329516,
+        "sd": 0.0013625586492147686,
+        "values": [
+          0.16566627907565812,
+          0.16828844801337084,
+          0.16633481334085656
+        ]
+      },
+      "elapsed_seconds": {
+        "mean": 772.198188299934,
+        "sd": 2.2209975993370743,
+        "values": [
+          774.6816253999714,
+          771.5107579997275,
+          770.4021815001033
+        ]
+      },
+      "peak_allocated_mib": {
+        "mean": 1110.48583984375,
+        "sd": 0.277398762149703,
+        "values": [
+          1110.64599609375,
+          1110.64599609375,
+          1110.16552734375
+        ]
+      },
+      "refiner_seconds_per_image": {
+        "mean": 0.009509768042946948,
+        "sd": 0.0029911367296050475,
+        "values": [
+          0.006057549541423081,
+          0.011328286700668412,
+          0.011143467886749348
+        ]
+      },
+      "best_epochs": [
+        8,
+        4,
+        8
+      ]
+    },
+    {
+      "method": "SS1",
+      "parameters": 111145,
+      "seeds": [
+        320112,
+        320113,
+        320114
+      ],
+      "abs_rel": {
+        "mean": 0.09582093133961322,
+        "sd": 0.00010452543432367272,
+        "values": [
+          0.09581819501346228,
+          0.09571780093422985,
+          0.09592679807114755
+        ]
+      },
+      "rmse_m": {
+        "mean": 0.4267680183159526,
+        "sd": 0.003962161630240471,
+        "values": [
+          0.4239106251710569,
+          0.4312910973947783,
+          0.42510233238202266
+        ]
+      },
+      "delta1": {
+        "mean": 0.9217503671365606,
+        "sd": 0.001698116952119443,
+        "values": [
+          0.9229828704643765,
+          0.9198133948953663,
+          0.9224548360499387
+        ]
+      },
+      "boundary_f1": {
+        "mean": 0.462653829256307,
+        "sd": 0.0025938177500109388,
+        "values": [
+          0.4603628181109943,
+          0.46547006564789006,
+          0.4621286040100367
+        ]
+      },
+      "boundary_band_abs_rel": {
+        "mean": 0.15850415463195003,
+        "sd": 0.0005754178919066113,
+        "values": [
+          0.15784038414129473,
+          0.1588617751085307,
+          0.15881030464602472
+        ]
+      },
+      "elapsed_seconds": {
+        "mean": 3458.6357375666653,
+        "sd": 1497.8517377236021,
+        "values": [
+          5188.135870700004,
+          2607.368820499978,
+          2580.4025215000147
+        ]
+      },
+      "peak_allocated_mib": {
+        "mean": 1684.67724609375,
+        "sd": 0.11332754307335427,
+        "values": [
+          1684.54638671875,
+          1684.74267578125,
+          1684.74267578125
+        ]
+      },
+      "refiner_seconds_per_image": {
+        "mean": 0.016347840520202977,
+        "sd": 0.0017916998786729286,
+        "values": [
+          0.01486095642177559,
+          0.01833710366958291,
+          0.015845461469250432
+        ]
+      },
+      "best_epochs": [
+        22,
+        14,
+        14
+      ]
+    },
+    {
+      "method": "EP2",
+      "parameters": 35377,
+      "seeds": [
+        320112,
+        320113,
+        320114
+      ],
+      "abs_rel": {
+        "mean": 0.10257721497289031,
+        "sd": 0.0021603654761611947,
+        "values": [
+          0.10146246318358458,
+          0.1050672510360076,
+          0.10120193069907875
+        ]
+      },
+      "rmse_m": {
+        "mean": 0.4418383385536986,
+        "sd": 0.007676854547426181,
+        "values": [
+          0.4358296129117874,
+          0.4504867697532723,
+          0.4391986329960359
+        ]
+      },
+      "delta1": {
+        "mean": 0.8935111753600093,
+        "sd": 0.007506621884484018,
+        "values": [
+          0.8970686696632395,
+          0.8848871708846351,
+          0.8985776855321533
+        ]
+      },
+      "boundary_f1": {
+        "mean": 0.4619983599910566,
+        "sd": 0.0021613296013551055,
+        "values": [
+          0.4614298597934908,
+          0.46438711746443323,
+          0.4601781027152457
+        ]
+      },
+      "boundary_band_abs_rel": {
+        "mean": 0.15945906277930763,
+        "sd": 0.0017167152172923672,
+        "values": [
+          0.15902526159874686,
+          0.16135106740787672,
+          0.15800085933129923
+        ]
+      },
+      "elapsed_seconds": {
+        "mean": 1024.0626066667028,
+        "sd": 366.10652974443383,
+        "values": [
+          1236.469690399943,
+          601.3208930001128,
+          1234.3972366000526
+        ]
+      },
+      "peak_allocated_mib": {
+        "mean": 549.552734375,
+        "sd": 0.0,
+        "values": [
+          549.552734375,
+          549.552734375,
+          549.552734375
+        ]
+      },
+      "refiner_seconds_per_image": {
+        "mean": 0.008297772477850865,
+        "sd": 0.0003684628085601737,
+        "values": [
+          0.008569887156786244,
+          0.008444964220328683,
+          0.007878466056437668
+        ]
+      },
+      "best_epochs": [
+        62,
+        24,
+        60
+      ]
+    },
+    {
+      "method": "P2",
+      "parameters": 31793,
+      "seeds": [
+        320112,
+        320113,
+        320114
+      ],
+      "abs_rel": {
+        "mean": 0.0949760348449797,
+        "sd": 0.0008013013656243684,
+        "values": [
+          0.09589185106282493,
+          0.09463233868770944,
+          0.09440391478440475
+        ]
+      },
+      "rmse_m": {
+        "mean": 0.4128548917781388,
+        "sd": 0.004192998497468949,
+        "values": [
+          0.41742136007210195,
+          0.4119651287969689,
+          0.4091781864653455
+        ]
+      },
+      "delta1": {
+        "mean": 0.924218629821744,
+        "sd": 0.0013056997019190765,
+        "values": [
+          0.9227306114977326,
+          0.9251728836320677,
+          0.9247523943354315
+        ]
+      },
+      "boundary_f1": {
+        "mean": 0.4593755748075983,
+        "sd": 0.005118782606986979,
+        "values": [
+          0.463807909993051,
+          0.46054581223796653,
+          0.45377300219177724
+        ]
+      },
+      "boundary_band_abs_rel": {
+        "mean": 0.1561902958038714,
+        "sd": 0.001792625975548602,
+        "values": [
+          0.15793853091425913,
+          0.15627600291356028,
+          0.1543563535837948
+        ]
+      },
+      "elapsed_seconds": {
+        "mean": 1657.6113706000226,
+        "sd": 451.8790927396147,
+        "values": [
+          1137.0062950999709,
+          1948.2862803000025,
+          1887.5415364000946
+        ]
+      },
+      "peak_allocated_mib": {
+        "mean": 734.8307291666666,
+        "sd": 1.2714109931861388,
+        "values": [
+          734.0966796875,
+          734.0966796875,
+          736.298828125
+        ]
+      },
+      "refiner_seconds_per_image": {
+        "mean": 0.0029702094806833847,
+        "sd": 0.00011573356533692811,
+        "values": [
+          0.0029002123853029394,
+          0.003103795873082388,
+          0.002906620183664827
+        ]
+      },
+      "best_epochs": [
+        76,
+        78,
+        76
+      ]
+    },
+    {
+      "method": "EP3",
+      "parameters": 37697,
+      "seeds": [
+        320112,
+        320113,
+        320114
+      ],
+      "abs_rel": {
+        "mean": 0.10412858697733045,
+        "sd": 0.0015108932237548529,
+        "values": [
+          0.1046165424455749,
+          0.10533520323511156,
+          0.10243401525130487
+        ]
+      },
+      "rmse_m": {
+        "mean": 0.44334359282001773,
+        "sd": 0.008964159718669073,
+        "values": [
+          0.44400936404898056,
+          0.451956305059499,
+          0.4340651093515735
+        ]
+      },
+      "delta1": {
+        "mean": 0.889792443498914,
+        "sd": 0.005911635575403112,
+        "values": [
+          0.8896277512167808,
+          0.8839648748761683,
+          0.8957847044037928
+        ]
+      },
+      "boundary_f1": {
+        "mean": 0.46331781634814306,
+        "sd": 0.0005251991036826546,
+        "values": [
+          0.463197291881497,
+          0.4638928013109174,
+          0.46286335585201477
+        ]
+      },
+      "boundary_band_abs_rel": {
+        "mean": 0.16181204299237925,
+        "sd": 0.001901500357735109,
+        "values": [
+          0.16218103995654656,
+          0.1635020003088657,
+          0.15975308871172542
+        ]
+      },
+      "elapsed_seconds": {
+        "mean": 770.52751713347,
+        "sd": 218.75167414074343,
+        "values": [
+          667.0998886001762,
+          622.6684395000339,
+          1021.8142233002
+        ]
+      },
+      "peak_allocated_mib": {
+        "mean": 576.9814453125,
+        "sd": 0.0,
+        "values": [
+          576.9814453125,
+          576.9814453125,
+          576.9814453125
+        ]
+      },
+      "refiner_seconds_per_image": {
+        "mean": 0.008384332263383684,
+        "sd": 0.0007563252695975399,
+        "values": [
+          0.00914505458812853,
+          0.0076324821080277685,
+          0.008375460093994752
+        ]
+      },
+      "best_epochs": [
+        22,
+        20,
+        40
+      ]
+    },
+    {
+      "method": "P3",
+      "parameters": 34049,
+      "seeds": [
+        320112,
+        320113,
+        320114
+      ],
+      "abs_rel": {
+        "mean": 0.09486185432575829,
+        "sd": 0.0007336426144426427,
+        "values": [
+          0.0940247701796349,
+          0.09516770618204021,
+          0.0953930866155998
+        ]
+      },
+      "rmse_m": {
+        "mean": 0.41655093224056133,
+        "sd": 0.003987796763291832,
+        "values": [
+          0.4119689236031157,
+          0.41844643604082526,
+          0.41923743707774297
+        ]
+      },
+      "delta1": {
+        "mean": 0.9257937212982276,
+        "sd": 0.0005592390466532414,
+        "values": [
+          0.9259464662593296,
+          0.9262607179775901,
+          0.9251739796577632
+        ]
+      },
+      "boundary_f1": {
+        "mean": 0.45522334012466775,
+        "sd": 0.005794198173687075,
+        "values": [
+          0.44856127155536146,
+          0.45802017944551615,
+          0.4590885693731257
+        ]
+      },
+      "boundary_band_abs_rel": {
+        "mean": 0.15564016855723456,
+        "sd": 0.001578760519879463,
+        "values": [
+          0.15388786267290788,
+          0.15608094482920795,
+          0.15695169816958782
+        ]
+      },
+      "elapsed_seconds": {
+        "mean": 2647.7865299333353,
+        "sd": 501.0478250477108,
+        "values": [
+          3195.1422028000234,
+          2211.7810972000007,
+          2536.4362897999818
+        ]
+      },
+      "peak_allocated_mib": {
+        "mean": 861.0673828125,
+        "sd": 0.0,
+        "values": [
+          861.0673828125,
+          861.0673828125,
+          861.0673828125
+        ]
+      },
+      "refiner_seconds_per_image": {
+        "mean": 0.005413309174706583,
+        "sd": 0.0012003425357164732,
+        "values": [
+          0.00486787339595548,
+          0.006789520182091435,
+          0.004582533946072836
         ]
       },
       "best_epochs": [
@@ -362,6 +1135,141 @@
       "peak_allocated_mib": 436.33642578125
     },
     {
+      "method": "EF2",
+      "seed": 320112,
+      "parameters": 30737,
+      "abs_rel": 0.1052409751247586,
+      "rmse_m": 0.4437729986499387,
+      "delta1": 0.8871153142094155,
+      "boundary_f1": 0.4659295375078366,
+      "boundary_band_abs_rel": 0.1628502761899579,
+      "best_epoch": 26,
+      "final_epoch": 36,
+      "final_abs_rel": 0.10748734227672388,
+      "elapsed_seconds": 685.1630915000569,
+      "peak_allocated_mib": 465.53759765625
+    },
+    {
+      "method": "EF2",
+      "seed": 320113,
+      "parameters": 30737,
+      "abs_rel": 0.10535169061336812,
+      "rmse_m": 0.4497994465022209,
+      "delta1": 0.8815871721152605,
+      "boundary_f1": 0.4652517129379681,
+      "boundary_band_abs_rel": 0.16294485199027092,
+      "best_epoch": 24,
+      "final_epoch": 34,
+      "final_abs_rel": 0.10537869736818592,
+      "elapsed_seconds": 703.7021449999884,
+      "peak_allocated_mib": 465.53759765625
+    },
+    {
+      "method": "EF2",
+      "seed": 320114,
+      "parameters": 30737,
+      "abs_rel": 0.10519376732500799,
+      "rmse_m": 0.4450151607421208,
+      "delta1": 0.887054513626099,
+      "boundary_f1": 0.46412612131375086,
+      "boundary_band_abs_rel": 0.16251748516692288,
+      "best_epoch": 20,
+      "final_epoch": 30,
+      "final_abs_rel": 0.1110611023830394,
+      "elapsed_seconds": 570.1688727999572,
+      "peak_allocated_mib": 465.53759765625
+    },
+    {
+      "method": "F2",
+      "seed": 320112,
+      "parameters": 27153,
+      "abs_rel": 0.09489725261771666,
+      "rmse_m": 0.4087186017414417,
+      "delta1": 0.9243761114085123,
+      "boundary_f1": 0.44660162920022933,
+      "boundary_band_abs_rel": 0.15446967751278948,
+      "best_epoch": 60,
+      "final_epoch": 70,
+      "final_abs_rel": 0.09501304314824134,
+      "elapsed_seconds": 1060.7119814000325,
+      "peak_allocated_mib": 674.18212890625
+    },
+    {
+      "method": "F2",
+      "seed": 320113,
+      "parameters": 27153,
+      "abs_rel": 0.0957454125033888,
+      "rmse_m": 0.4184617325385995,
+      "delta1": 0.925549012730819,
+      "boundary_f1": 0.45617280341284827,
+      "boundary_band_abs_rel": 0.15748229625866134,
+      "best_epoch": 78,
+      "final_epoch": 80,
+      "final_abs_rel": 0.0957470399371215,
+      "elapsed_seconds": 1533.7426309000002,
+      "peak_allocated_mib": 674.18212890625
+    },
+    {
+      "method": "F2",
+      "seed": 320114,
+      "parameters": 27153,
+      "abs_rel": 0.09508290927606664,
+      "rmse_m": 0.4118234180940759,
+      "delta1": 0.9235640717393043,
+      "boundary_f1": 0.4524834210555827,
+      "boundary_band_abs_rel": 0.1553886440301556,
+      "best_epoch": 58,
+      "final_epoch": 68,
+      "final_abs_rel": 0.0951782594939973,
+      "elapsed_seconds": 1996.2112920000218,
+      "peak_allocated_mib": 674.18212890625
+    },
+    {
+      "method": "EF3",
+      "seed": 320112,
+      "parameters": 30737,
+      "abs_rel": 0.10597451330711512,
+      "rmse_m": 0.44771039325937323,
+      "delta1": 0.8843329856816742,
+      "boundary_f1": 0.46567083259942565,
+      "boundary_band_abs_rel": 0.16343672489363595,
+      "best_epoch": 26,
+      "final_epoch": 36,
+      "final_abs_rel": 0.10845017161678046,
+      "elapsed_seconds": 676.8191744000651,
+      "peak_allocated_mib": 488.498046875
+    },
+    {
+      "method": "EF3",
+      "seed": 320113,
+      "parameters": 30737,
+      "abs_rel": 0.10545619547826608,
+      "rmse_m": 0.4454586703846133,
+      "delta1": 0.88372419147915,
+      "boundary_f1": 0.4644412936556405,
+      "boundary_band_abs_rel": 0.16387311037812724,
+      "best_epoch": 24,
+      "final_epoch": 34,
+      "final_abs_rel": 0.10587071736523089,
+      "elapsed_seconds": 618.0700151999481,
+      "peak_allocated_mib": 488.142578125
+    },
+    {
+      "method": "EF3",
+      "seed": 320114,
+      "parameters": 30737,
+      "abs_rel": 0.10595565961060559,
+      "rmse_m": 0.44788212390712795,
+      "delta1": 0.884295432380214,
+      "boundary_f1": 0.4667664052062918,
+      "boundary_band_abs_rel": 0.1629527957507223,
+      "best_epoch": 24,
+      "final_epoch": 34,
+      "final_abs_rel": 0.10916641685631609,
+      "elapsed_seconds": 645.886165099917,
+      "peak_allocated_mib": 488.142578125
+    },
+    {
       "method": "F3",
       "seed": 320112,
       "parameters": 27089,
@@ -405,6 +1313,276 @@
       "final_abs_rel": 0.09410403459374177,
       "elapsed_seconds": 2827.376893799985,
       "peak_allocated_mib": 793.6943359375
+    },
+    {
+      "method": "ESS1",
+      "seed": 320112,
+      "parameters": 130601,
+      "abs_rel": 0.10549683497760601,
+      "rmse_m": 0.44949148495330254,
+      "delta1": 0.88729742753155,
+      "boundary_f1": 0.46544059128603316,
+      "boundary_band_abs_rel": 0.16566627907565812,
+      "best_epoch": 8,
+      "final_epoch": 24,
+      "final_abs_rel": 0.11471284804655041,
+      "elapsed_seconds": 774.6816253999714,
+      "peak_allocated_mib": 1110.64599609375
+    },
+    {
+      "method": "ESS1",
+      "seed": 320113,
+      "parameters": 130601,
+      "abs_rel": 0.10868527208716479,
+      "rmse_m": 0.46041226274040914,
+      "delta1": 0.8826783329949114,
+      "boundary_f1": 0.4629609483311548,
+      "boundary_band_abs_rel": 0.16828844801337084,
+      "best_epoch": 4,
+      "final_epoch": 24,
+      "final_abs_rel": 0.1127737471448075,
+      "elapsed_seconds": 771.5107579997275,
+      "peak_allocated_mib": 1110.64599609375
+    },
+    {
+      "method": "ESS1",
+      "seed": 320114,
+      "parameters": 130601,
+      "abs_rel": 0.10823608509309633,
+      "rmse_m": 0.4604874328369772,
+      "delta1": 0.8791538220146567,
+      "boundary_f1": 0.46434054663031077,
+      "boundary_band_abs_rel": 0.16633481334085656,
+      "best_epoch": 8,
+      "final_epoch": 24,
+      "final_abs_rel": 0.11066404878894213,
+      "elapsed_seconds": 770.4021815001033,
+      "peak_allocated_mib": 1110.16552734375
+    },
+    {
+      "method": "SS1",
+      "seed": 320112,
+      "parameters": 111145,
+      "abs_rel": 0.09581819501346228,
+      "rmse_m": 0.4239106251710569,
+      "delta1": 0.9229828704643765,
+      "boundary_f1": 0.4603628181109943,
+      "boundary_band_abs_rel": 0.15784038414129473,
+      "best_epoch": 22,
+      "final_epoch": 32,
+      "final_abs_rel": 0.1010952959681726,
+      "elapsed_seconds": 5188.135870700004,
+      "peak_allocated_mib": 1684.54638671875
+    },
+    {
+      "method": "SS1",
+      "seed": 320113,
+      "parameters": 111145,
+      "abs_rel": 0.09571780093422985,
+      "rmse_m": 0.4312910973947783,
+      "delta1": 0.9198133948953663,
+      "boundary_f1": 0.46547006564789006,
+      "boundary_band_abs_rel": 0.1588617751085307,
+      "best_epoch": 14,
+      "final_epoch": 24,
+      "final_abs_rel": 0.09877835319704453,
+      "elapsed_seconds": 2607.368820499978,
+      "peak_allocated_mib": 1684.74267578125
+    },
+    {
+      "method": "SS1",
+      "seed": 320114,
+      "parameters": 111145,
+      "abs_rel": 0.09592679807114755,
+      "rmse_m": 0.42510233238202266,
+      "delta1": 0.9224548360499387,
+      "boundary_f1": 0.4621286040100367,
+      "boundary_band_abs_rel": 0.15881030464602472,
+      "best_epoch": 14,
+      "final_epoch": 24,
+      "final_abs_rel": 0.09945182623326805,
+      "elapsed_seconds": 2580.4025215000147,
+      "peak_allocated_mib": 1684.74267578125
+    },
+    {
+      "method": "EP2",
+      "seed": 320112,
+      "parameters": 35377,
+      "abs_rel": 0.10146246318358458,
+      "rmse_m": 0.4358296129117874,
+      "delta1": 0.8970686696632395,
+      "boundary_f1": 0.4614298597934908,
+      "boundary_band_abs_rel": 0.15902526159874686,
+      "best_epoch": 62,
+      "final_epoch": 72,
+      "final_abs_rel": 0.1016734046618088,
+      "elapsed_seconds": 1236.469690399943,
+      "peak_allocated_mib": 549.552734375
+    },
+    {
+      "method": "EP2",
+      "seed": 320113,
+      "parameters": 35377,
+      "abs_rel": 0.1050672510360076,
+      "rmse_m": 0.4504867697532723,
+      "delta1": 0.8848871708846351,
+      "boundary_f1": 0.46438711746443323,
+      "boundary_band_abs_rel": 0.16135106740787672,
+      "best_epoch": 24,
+      "final_epoch": 34,
+      "final_abs_rel": 0.10622152719439548,
+      "elapsed_seconds": 601.3208930001128,
+      "peak_allocated_mib": 549.552734375
+    },
+    {
+      "method": "EP2",
+      "seed": 320114,
+      "parameters": 35377,
+      "abs_rel": 0.10120193069907875,
+      "rmse_m": 0.4391986329960359,
+      "delta1": 0.8985776855321533,
+      "boundary_f1": 0.4601781027152457,
+      "boundary_band_abs_rel": 0.15800085933129923,
+      "best_epoch": 60,
+      "final_epoch": 70,
+      "final_abs_rel": 0.10151384257057477,
+      "elapsed_seconds": 1234.3972366000526,
+      "peak_allocated_mib": 549.552734375
+    },
+    {
+      "method": "P2",
+      "seed": 320112,
+      "parameters": 31793,
+      "abs_rel": 0.09589185106282493,
+      "rmse_m": 0.41742136007210195,
+      "delta1": 0.9227306114977326,
+      "boundary_f1": 0.463807909993051,
+      "boundary_band_abs_rel": 0.15793853091425913,
+      "best_epoch": 76,
+      "final_epoch": 80,
+      "final_abs_rel": 0.0958943782606887,
+      "elapsed_seconds": 1137.0062950999709,
+      "peak_allocated_mib": 734.0966796875
+    },
+    {
+      "method": "P2",
+      "seed": 320113,
+      "parameters": 31793,
+      "abs_rel": 0.09463233868770944,
+      "rmse_m": 0.4119651287969689,
+      "delta1": 0.9251728836320677,
+      "boundary_f1": 0.46054581223796653,
+      "boundary_band_abs_rel": 0.15627600291356028,
+      "best_epoch": 78,
+      "final_epoch": 80,
+      "final_abs_rel": 0.09466538717463327,
+      "elapsed_seconds": 1948.2862803000025,
+      "peak_allocated_mib": 734.0966796875
+    },
+    {
+      "method": "P2",
+      "seed": 320114,
+      "parameters": 31793,
+      "abs_rel": 0.09440391478440475,
+      "rmse_m": 0.4091781864653455,
+      "delta1": 0.9247523943354315,
+      "boundary_f1": 0.45377300219177724,
+      "boundary_band_abs_rel": 0.1543563535837948,
+      "best_epoch": 76,
+      "final_epoch": 80,
+      "final_abs_rel": 0.09444018755749566,
+      "elapsed_seconds": 1887.5415364000946,
+      "peak_allocated_mib": 736.298828125
+    },
+    {
+      "method": "EP3",
+      "seed": 320112,
+      "parameters": 37697,
+      "abs_rel": 0.1046165424455749,
+      "rmse_m": 0.44400936404898056,
+      "delta1": 0.8896277512167808,
+      "boundary_f1": 0.463197291881497,
+      "boundary_band_abs_rel": 0.16218103995654656,
+      "best_epoch": 22,
+      "final_epoch": 32,
+      "final_abs_rel": 0.1068256633754074,
+      "elapsed_seconds": 667.0998886001762,
+      "peak_allocated_mib": 576.9814453125
+    },
+    {
+      "method": "EP3",
+      "seed": 320113,
+      "parameters": 37697,
+      "abs_rel": 0.10533520323511156,
+      "rmse_m": 0.451956305059499,
+      "delta1": 0.8839648748761683,
+      "boundary_f1": 0.4638928013109174,
+      "boundary_band_abs_rel": 0.1635020003088657,
+      "best_epoch": 20,
+      "final_epoch": 30,
+      "final_abs_rel": 0.10662869394674822,
+      "elapsed_seconds": 622.6684395000339,
+      "peak_allocated_mib": 576.9814453125
+    },
+    {
+      "method": "EP3",
+      "seed": 320114,
+      "parameters": 37697,
+      "abs_rel": 0.10243401525130487,
+      "rmse_m": 0.4340651093515735,
+      "delta1": 0.8957847044037928,
+      "boundary_f1": 0.46286335585201477,
+      "boundary_band_abs_rel": 0.15975308871172542,
+      "best_epoch": 40,
+      "final_epoch": 50,
+      "final_abs_rel": 0.1039039694436874,
+      "elapsed_seconds": 1021.8142233002,
+      "peak_allocated_mib": 576.9814453125
+    },
+    {
+      "method": "P3",
+      "seed": 320112,
+      "parameters": 34049,
+      "abs_rel": 0.0940247701796349,
+      "rmse_m": 0.4119689236031157,
+      "delta1": 0.9259464662593296,
+      "boundary_f1": 0.44856127155536146,
+      "boundary_band_abs_rel": 0.15388786267290788,
+      "best_epoch": 68,
+      "final_epoch": 78,
+      "final_abs_rel": 0.09425622098568594,
+      "elapsed_seconds": 3195.1422028000234,
+      "peak_allocated_mib": 861.0673828125
+    },
+    {
+      "method": "P3",
+      "seed": 320113,
+      "parameters": 34049,
+      "abs_rel": 0.09516770618204021,
+      "rmse_m": 0.41844643604082526,
+      "delta1": 0.9262607179775901,
+      "boundary_f1": 0.45802017944551615,
+      "boundary_band_abs_rel": 0.15608094482920795,
+      "best_epoch": 50,
+      "final_epoch": 60,
+      "final_abs_rel": 0.09580835956193831,
+      "elapsed_seconds": 2211.7810972000007,
+      "peak_allocated_mib": 861.0673828125
+    },
+    {
+      "method": "P3",
+      "seed": 320114,
+      "parameters": 34049,
+      "abs_rel": 0.0953930866155998,
+      "rmse_m": 0.41923743707774297,
+      "delta1": 0.9251739796577632,
+      "boundary_f1": 0.4590885693731257,
+      "boundary_band_abs_rel": 0.15695169816958782,
+      "best_epoch": 68,
+      "final_epoch": 78,
+      "final_abs_rel": 0.09586754521148054,
+      "elapsed_seconds": 2536.4362897999818,
+      "peak_allocated_mib": 861.0673828125
     }
   ],
   "paired": {
@@ -686,6 +1864,1401 @@
         "largest10_share_of_gross_improvement": 0.2648220093442927,
         "scope": "paired image error changes; gross improvement denominator excludes worsened images; not a significance test"
       }
+    },
+    "EF2": {
+      "reference": "F2",
+      "mean_seed_metrics": {
+        "abs_rel": {
+          "metric": "abs_rel",
+          "candidate_minus_reference": 0.01002028622198753,
+          "scene_cluster_bootstrap_ci95": [
+            0.0005898203038684608,
+            0.018565938344314928
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        },
+        "rmse_m": {
+          "metric": "rmse_m",
+          "candidate_minus_reference": 0.033194617840054425,
+          "scene_cluster_bootstrap_ci95": [
+            -0.0015259834499018262,
+            0.065794422986082
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        },
+        "delta1": {
+          "metric": "delta1",
+          "candidate_minus_reference": -0.039244065309286924,
+          "scene_cluster_bootstrap_ci95": [
+            -0.07679596192100296,
+            -0.002429598441882711
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        },
+        "boundary_f1": {
+          "metric": "boundary_f1",
+          "candidate_minus_reference": 0.01334983936363173,
+          "scene_cluster_bootstrap_ci95": [
+            0.008415030773348537,
+            0.018268499694648017
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        },
+        "boundary_band_abs_rel": {
+          "metric": "boundary_band_abs_rel",
+          "candidate_minus_reference": 0.006990665181848438,
+          "scene_cluster_bootstrap_ci95": [
+            5.564693518878078e-05,
+            0.01291927704235061
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        }
+      },
+      "per_seed": [
+        {
+          "seed": 320112,
+          "metrics": {
+            "abs_rel": {
+              "metric": "abs_rel",
+              "candidate_minus_reference": 0.010343722507041957,
+              "scene_cluster_bootstrap_ci95": [
+                0.0003048697487424479,
+                0.019297043473561426
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "rmse_m": {
+              "metric": "rmse_m",
+              "candidate_minus_reference": 0.03505439690849705,
+              "scene_cluster_bootstrap_ci95": [
+                -0.0026887121317074438,
+                0.07118299848423457
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "delta1": {
+              "metric": "delta1",
+              "candidate_minus_reference": -0.03726079719909672,
+              "scene_cluster_bootstrap_ci95": [
+                -0.07569873078659546,
+                0.0006681762215352989
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_f1": {
+              "metric": "boundary_f1",
+              "candidate_minus_reference": 0.01932790830760725,
+              "scene_cluster_bootstrap_ci95": [
+                0.013331324217792937,
+                0.025258896064897465
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_band_abs_rel": {
+              "metric": "boundary_band_abs_rel",
+              "candidate_minus_reference": 0.008380598677168442,
+              "scene_cluster_bootstrap_ci95": [
+                0.0006997273344734957,
+                0.014841743606370635
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            }
+          }
+        },
+        {
+          "seed": 320113,
+          "metrics": {
+            "abs_rel": {
+              "metric": "abs_rel",
+              "candidate_minus_reference": 0.009606278109979317,
+              "scene_cluster_bootstrap_ci95": [
+                0.00013046003590579366,
+                0.017968296073773257
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "rmse_m": {
+              "metric": "rmse_m",
+              "candidate_minus_reference": 0.031337713963621464,
+              "scene_cluster_bootstrap_ci95": [
+                0.0004245348706745003,
+                0.05931398659499055
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "delta1": {
+              "metric": "delta1",
+              "candidate_minus_reference": -0.04396184061555879,
+              "scene_cluster_bootstrap_ci95": [
+                -0.08184589570042643,
+                -0.006015012216462395
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_f1": {
+              "metric": "boundary_f1",
+              "candidate_minus_reference": 0.009078909525119796,
+              "scene_cluster_bootstrap_ci95": [
+                0.004856163931506303,
+                0.013475039049990844
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_band_abs_rel": {
+              "metric": "boundary_band_abs_rel",
+              "candidate_minus_reference": 0.0054625557316095785,
+              "scene_cluster_bootstrap_ci95": [
+                -0.0012558807258899937,
+                0.011329700104065466
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            }
+          }
+        },
+        {
+          "seed": 320114,
+          "metrics": {
+            "abs_rel": {
+              "metric": "abs_rel",
+              "candidate_minus_reference": 0.010110858048941315,
+              "scene_cluster_bootstrap_ci95": [
+                0.0009763280618778993,
+                0.01877834981963917
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "rmse_m": {
+              "metric": "rmse_m",
+              "candidate_minus_reference": 0.03319174264804478,
+              "scene_cluster_bootstrap_ci95": [
+                -0.0025516767460887256,
+                0.06844650273470701
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "delta1": {
+              "metric": "delta1",
+              "candidate_minus_reference": -0.03650955811320522,
+              "scene_cluster_bootstrap_ci95": [
+                -0.07255518787506128,
+                -0.0013978171558270789
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_f1": {
+              "metric": "boundary_f1",
+              "candidate_minus_reference": 0.011642700258168149,
+              "scene_cluster_bootstrap_ci95": [
+                0.006196125156661741,
+                0.016964973883912743
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_band_abs_rel": {
+              "metric": "boundary_band_abs_rel",
+              "candidate_minus_reference": 0.007128841136767297,
+              "scene_cluster_bootstrap_ci95": [
+                0.0004479241612189889,
+                0.013105188270957467
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            }
+          }
+        }
+      ],
+      "distribution": {
+        "images": 218,
+        "mean_change": 0.010020286221987529,
+        "median_change": 0.005316571654583241,
+        "images_lower_absrel": 97,
+        "images_higher_absrel": 121,
+        "unchanged_images": 0,
+        "change_quantiles": {
+          "min": -0.08699927994048175,
+          "q25": -0.014469071979618347,
+          "median": 0.005316571654583241,
+          "q75": 0.021828103305802947,
+          "max": 0.23406984985100715
+        },
+        "largest10_share_of_gross_improvement": 0.2830250353946701,
+        "scope": "paired image error changes; gross improvement denominator excludes worsened images; not a significance test"
+      }
+    },
+    "EF3": {
+      "reference": "F3",
+      "mean_seed_metrics": {
+        "abs_rel": {
+          "metric": "abs_rel",
+          "candidate_minus_reference": 0.011431479784311596,
+          "scene_cluster_bootstrap_ci95": [
+            0.0019545252331515444,
+            0.020139951277625658
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        },
+        "rmse_m": {
+          "metric": "rmse_m",
+          "candidate_minus_reference": 0.0337027963484089,
+          "scene_cluster_bootstrap_ci95": [
+            0.004579326128983808,
+            0.060957525978373485
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        },
+        "delta1": {
+          "metric": "delta1",
+          "candidate_minus_reference": -0.041654398870285936,
+          "scene_cluster_bootstrap_ci95": [
+            -0.07954293529440519,
+            -0.004995394202111285
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        },
+        "boundary_f1": {
+          "metric": "boundary_f1",
+          "candidate_minus_reference": 0.012944025458276038,
+          "scene_cluster_bootstrap_ci95": [
+            0.008196289481003972,
+            0.01769194749693281
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        },
+        "boundary_band_abs_rel": {
+          "metric": "boundary_band_abs_rel",
+          "candidate_minus_reference": 0.00907399230454977,
+          "scene_cluster_bootstrap_ci95": [
+            0.0018367176691526292,
+            0.015511497419646553
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        }
+      },
+      "per_seed": [
+        {
+          "seed": 320112,
+          "metrics": {
+            "abs_rel": {
+              "metric": "abs_rel",
+              "candidate_minus_reference": 0.012137583137386393,
+              "scene_cluster_bootstrap_ci95": [
+                0.0021728716047953235,
+                0.021215808204823525
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "rmse_m": {
+              "metric": "rmse_m",
+              "candidate_minus_reference": 0.03691441980827682,
+              "scene_cluster_bootstrap_ci95": [
+                0.005861751274928748,
+                0.06572133717214856
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "delta1": {
+              "metric": "delta1",
+              "candidate_minus_reference": -0.042213910373556325,
+              "scene_cluster_bootstrap_ci95": [
+                -0.08122309558106214,
+                -0.004820289040782718
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_f1": {
+              "metric": "boundary_f1",
+              "candidate_minus_reference": 0.019757103658010283,
+              "scene_cluster_bootstrap_ci95": [
+                0.013652122885868468,
+                0.025883451534944577
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_band_abs_rel": {
+              "metric": "boundary_band_abs_rel",
+              "candidate_minus_reference": 0.010321551884895705,
+              "scene_cluster_bootstrap_ci95": [
+                0.0028459227680126173,
+                0.01682887323214685
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            }
+          }
+        },
+        {
+          "seed": 320113,
+          "metrics": {
+            "abs_rel": {
+              "metric": "abs_rel",
+              "candidate_minus_reference": 0.010129762479452551,
+              "scene_cluster_bootstrap_ci95": [
+                0.0014551290323103587,
+                0.017912720228437855
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "rmse_m": {
+              "metric": "rmse_m",
+              "candidate_minus_reference": 0.027154257591957238,
+              "scene_cluster_bootstrap_ci95": [
+                0.0030794507829194754,
+                0.04906333227504354
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "delta1": {
+              "metric": "delta1",
+              "candidate_minus_reference": -0.040626153711258384,
+              "scene_cluster_bootstrap_ci95": [
+                -0.07619009824437353,
+                -0.006280436942292284
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_f1": {
+              "metric": "boundary_f1",
+              "candidate_minus_reference": 0.006116869146083093,
+              "scene_cluster_bootstrap_ci95": [
+                0.002176184112243713,
+                0.009961651491786313
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_band_abs_rel": {
+              "metric": "boundary_band_abs_rel",
+              "candidate_minus_reference": 0.007901835480266173,
+              "scene_cluster_bootstrap_ci95": [
+                0.0011291904144402124,
+                0.013807517783253393
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            }
+          }
+        },
+        {
+          "seed": 320114,
+          "metrics": {
+            "abs_rel": {
+              "metric": "abs_rel",
+              "candidate_minus_reference": 0.01202709373609585,
+              "scene_cluster_bootstrap_ci95": [
+                0.0018680826235801795,
+                0.02168195246518895
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "rmse_m": {
+              "metric": "rmse_m",
+              "candidate_minus_reference": 0.03703971164499261,
+              "scene_cluster_bootstrap_ci95": [
+                0.003610154640320956,
+                0.06999462243049898
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "delta1": {
+              "metric": "delta1",
+              "candidate_minus_reference": -0.04212313252604312,
+              "scene_cluster_bootstrap_ci95": [
+                -0.0816912682729454,
+                -0.0032245518836743372
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_f1": {
+              "metric": "boundary_f1",
+              "candidate_minus_reference": 0.012958103570734746,
+              "scene_cluster_bootstrap_ci95": [
+                0.007855999023660043,
+                0.018425030038398942
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_band_abs_rel": {
+              "metric": "boundary_band_abs_rel",
+              "candidate_minus_reference": 0.008998589548487437,
+              "scene_cluster_bootstrap_ci95": [
+                0.0013761054005938668,
+                0.01611845657087507
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            }
+          }
+        }
+      ],
+      "distribution": {
+        "images": 218,
+        "mean_change": 0.011431479784311596,
+        "median_change": 0.005349699719394585,
+        "images_lower_absrel": 92,
+        "images_higher_absrel": 126,
+        "unchanged_images": 0,
+        "change_quantiles": {
+          "min": -0.07738065523700555,
+          "q25": -0.010117467806026653,
+          "median": 0.005349699719394585,
+          "q75": 0.022088362689491513,
+          "max": 0.22479111368038152
+        },
+        "largest10_share_of_gross_improvement": 0.3061296822475349,
+        "scope": "paired image error changes; gross improvement denominator excludes worsened images; not a significance test"
+      }
+    },
+    "ESS1": {
+      "reference": "SS1",
+      "mean_seed_metrics": {
+        "abs_rel": {
+          "metric": "abs_rel",
+          "candidate_minus_reference": 0.011651799379675832,
+          "scene_cluster_bootstrap_ci95": [
+            0.00393107854026542,
+            0.019160041445469532
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        },
+        "rmse_m": {
+          "metric": "rmse_m",
+          "candidate_minus_reference": 0.03002904186094369,
+          "scene_cluster_bootstrap_ci95": [
+            0.009261637604853462,
+            0.04963750767313405
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        },
+        "delta1": {
+          "metric": "delta1",
+          "candidate_minus_reference": -0.03870717295618768,
+          "scene_cluster_bootstrap_ci95": [
+            -0.07704238212691572,
+            -0.0039743884470645995
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        },
+        "boundary_f1": {
+          "metric": "boundary_f1",
+          "candidate_minus_reference": 0.0015935328261925553,
+          "scene_cluster_bootstrap_ci95": [
+            -0.0006402585720119363,
+            0.0037501386576848207
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        },
+        "boundary_band_abs_rel": {
+          "metric": "boundary_band_abs_rel",
+          "candidate_minus_reference": 0.008259025511345119,
+          "scene_cluster_bootstrap_ci95": [
+            0.0035601561154164248,
+            0.012667031470029263
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        }
+      },
+      "per_seed": [
+        {
+          "seed": 320112,
+          "metrics": {
+            "abs_rel": {
+              "metric": "abs_rel",
+              "candidate_minus_reference": 0.009678639964143735,
+              "scene_cluster_bootstrap_ci95": [
+                0.0020119146827092403,
+                0.01655209451194349
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "rmse_m": {
+              "metric": "rmse_m",
+              "candidate_minus_reference": 0.02558085978224563,
+              "scene_cluster_bootstrap_ci95": [
+                0.006799039688137439,
+                0.042621404017239996
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "delta1": {
+              "metric": "delta1",
+              "candidate_minus_reference": -0.03568544293282631,
+              "scene_cluster_bootstrap_ci95": [
+                -0.07040189218295485,
+                -0.0022233627705198445
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_f1": {
+              "metric": "boundary_f1",
+              "candidate_minus_reference": 0.005077773175038948,
+              "scene_cluster_bootstrap_ci95": [
+                0.0024522174222014873,
+                0.007622951628357467
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_band_abs_rel": {
+              "metric": "boundary_band_abs_rel",
+              "candidate_minus_reference": 0.007825894934363392,
+              "scene_cluster_bootstrap_ci95": [
+                0.0027435780124713148,
+                0.012343263876962005
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            }
+          }
+        },
+        {
+          "seed": 320113,
+          "metrics": {
+            "abs_rel": {
+              "metric": "abs_rel",
+              "candidate_minus_reference": 0.012967471152934961,
+              "scene_cluster_bootstrap_ci95": [
+                0.005192382103799339,
+                0.020836428344063462
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "rmse_m": {
+              "metric": "rmse_m",
+              "candidate_minus_reference": 0.02912116534563093,
+              "scene_cluster_bootstrap_ci95": [
+                0.008404188579841907,
+                0.0495466985885513
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "delta1": {
+              "metric": "delta1",
+              "candidate_minus_reference": -0.03713506190045471,
+              "scene_cluster_bootstrap_ci95": [
+                -0.07623172823646235,
+                -0.003766112555329972
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_f1": {
+              "metric": "boundary_f1",
+              "candidate_minus_reference": -0.00250911731673531,
+              "scene_cluster_bootstrap_ci95": [
+                -0.005857383334103496,
+                0.0005635935666010263
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_band_abs_rel": {
+              "metric": "boundary_band_abs_rel",
+              "candidate_minus_reference": 0.009426672904840115,
+              "scene_cluster_bootstrap_ci95": [
+                0.004931670648784257,
+                0.013597160656165945
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            }
+          }
+        },
+        {
+          "seed": 320114,
+          "metrics": {
+            "abs_rel": {
+              "metric": "abs_rel",
+              "candidate_minus_reference": 0.012309287021948794,
+              "scene_cluster_bootstrap_ci95": [
+                0.002942371920685568,
+                0.021239821427118336
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "rmse_m": {
+              "metric": "rmse_m",
+              "candidate_minus_reference": 0.0353851004549545,
+              "scene_cluster_bootstrap_ci95": [
+                0.010433840832357807,
+                0.059181295085729065
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "delta1": {
+              "metric": "delta1",
+              "candidate_minus_reference": -0.04330101403528204,
+              "scene_cluster_bootstrap_ci95": [
+                -0.08600817757257948,
+                -0.00416960057909269
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_f1": {
+              "metric": "boundary_f1",
+              "candidate_minus_reference": 0.0022119426202740424,
+              "scene_cluster_bootstrap_ci95": [
+                -0.00032463780215736236,
+                0.0045943636050031844
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_band_abs_rel": {
+              "metric": "boundary_band_abs_rel",
+              "candidate_minus_reference": 0.007524508694831856,
+              "scene_cluster_bootstrap_ci95": [
+                0.0014487667065201605,
+                0.013183287939908271
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            }
+          }
+        }
+      ],
+      "distribution": {
+        "images": 218,
+        "mean_change": 0.011651799379675832,
+        "median_change": 0.0041220888368841725,
+        "images_lower_absrel": 88,
+        "images_higher_absrel": 130,
+        "unchanged_images": 0,
+        "change_quantiles": {
+          "min": -0.041193484583835246,
+          "q25": -0.003965381633584855,
+          "median": 0.0041220888368841725,
+          "q75": 0.012496811922162166,
+          "max": 0.15831508597741029
+        },
+        "largest10_share_of_gross_improvement": 0.36329693552105774,
+        "scope": "paired image error changes; gross improvement denominator excludes worsened images; not a significance test"
+      }
+    },
+    "EP2": {
+      "reference": "P2",
+      "mean_seed_metrics": {
+        "abs_rel": {
+          "metric": "abs_rel",
+          "candidate_minus_reference": 0.007601180127910596,
+          "scene_cluster_bootstrap_ci95": [
+            -0.0015614088885710848,
+            0.015449175442365804
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        },
+        "rmse_m": {
+          "metric": "rmse_m",
+          "candidate_minus_reference": 0.028983446775559786,
+          "scene_cluster_bootstrap_ci95": [
+            -0.005346822720519191,
+            0.060328910421311555
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        },
+        "delta1": {
+          "metric": "delta1",
+          "candidate_minus_reference": -0.03070745446173472,
+          "scene_cluster_bootstrap_ci95": [
+            -0.0637151555164319,
+            0.0024100735091977855
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        },
+        "boundary_f1": {
+          "metric": "boundary_f1",
+          "candidate_minus_reference": 0.0026227851834582892,
+          "scene_cluster_bootstrap_ci95": [
+            -0.0013591785795693688,
+            0.006370697277372232
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        },
+        "boundary_band_abs_rel": {
+          "metric": "boundary_band_abs_rel",
+          "candidate_minus_reference": 0.003268766975436211,
+          "scene_cluster_bootstrap_ci95": [
+            -0.003338333744669723,
+            0.008984609067526496
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        }
+      },
+      "per_seed": [
+        {
+          "seed": 320112,
+          "metrics": {
+            "abs_rel": {
+              "metric": "abs_rel",
+              "candidate_minus_reference": 0.005570612120759641,
+              "scene_cluster_bootstrap_ci95": [
+                -0.0030950121389789254,
+                0.01296427446417379
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "rmse_m": {
+              "metric": "rmse_m",
+              "candidate_minus_reference": 0.018408252839685453,
+              "scene_cluster_bootstrap_ci95": [
+                -0.0100583283818041,
+                0.04336718571244877
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "delta1": {
+              "metric": "delta1",
+              "candidate_minus_reference": -0.0256619418344932,
+              "scene_cluster_bootstrap_ci95": [
+                -0.05628757589544362,
+                0.005595794339845914
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_f1": {
+              "metric": "boundary_f1",
+              "candidate_minus_reference": -0.002378050199560197,
+              "scene_cluster_bootstrap_ci95": [
+                -0.006709548876629349,
+                0.0018559231988163802
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_band_abs_rel": {
+              "metric": "boundary_band_abs_rel",
+              "candidate_minus_reference": 0.0010867306844877204,
+              "scene_cluster_bootstrap_ci95": [
+                -0.005068209618895596,
+                0.0064003990896942635
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            }
+          }
+        },
+        {
+          "seed": 320113,
+          "metrics": {
+            "abs_rel": {
+              "metric": "abs_rel",
+              "candidate_minus_reference": 0.010434912348298147,
+              "scene_cluster_bootstrap_ci95": [
+                0.0007072247045775347,
+                0.019016448842541687
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "rmse_m": {
+              "metric": "rmse_m",
+              "candidate_minus_reference": 0.038521640956303435,
+              "scene_cluster_bootstrap_ci95": [
+                0.0015644987577086455,
+                0.07340179777563495
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "delta1": {
+              "metric": "delta1",
+              "candidate_minus_reference": -0.04028571274743261,
+              "scene_cluster_bootstrap_ci95": [
+                -0.07887705521961685,
+                -0.002200052360440649
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_f1": {
+              "metric": "boundary_f1",
+              "candidate_minus_reference": 0.003841305226466694,
+              "scene_cluster_bootstrap_ci95": [
+                0.00021589541381767776,
+                0.007066706333093506
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_band_abs_rel": {
+              "metric": "boundary_band_abs_rel",
+              "candidate_minus_reference": 0.005075064494316482,
+              "scene_cluster_bootstrap_ci95": [
+                -0.0023397741291598766,
+                0.011536491035659763
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            }
+          }
+        },
+        {
+          "seed": 320114,
+          "metrics": {
+            "abs_rel": {
+              "metric": "abs_rel",
+              "candidate_minus_reference": 0.006798015914673995,
+              "scene_cluster_bootstrap_ci95": [
+                -0.0024459644836165514,
+                0.01462609562256032
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "rmse_m": {
+              "metric": "rmse_m",
+              "candidate_minus_reference": 0.030020446530690463,
+              "scene_cluster_bootstrap_ci95": [
+                -0.00751770333269098,
+                0.06484853949019745
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "delta1": {
+              "metric": "delta1",
+              "candidate_minus_reference": -0.026174708803278372,
+              "scene_cluster_bootstrap_ci95": [
+                -0.05686378208622457,
+                0.005206171963988302
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_f1": {
+              "metric": "boundary_f1",
+              "candidate_minus_reference": 0.006405100523468386,
+              "scene_cluster_bootstrap_ci95": [
+                0.001411364724036029,
+                0.011125480351754634
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_band_abs_rel": {
+              "metric": "boundary_band_abs_rel",
+              "candidate_minus_reference": 0.0036445057475044383,
+              "scene_cluster_bootstrap_ci95": [
+                -0.003073437576024829,
+                0.009353727072430373
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            }
+          }
+        }
+      ],
+      "distribution": {
+        "images": 218,
+        "mean_change": 0.007601180127910597,
+        "median_change": 0.0040994459515792045,
+        "images_lower_absrel": 91,
+        "images_higher_absrel": 127,
+        "unchanged_images": 0,
+        "change_quantiles": {
+          "min": -0.09384009090785876,
+          "q25": -0.01366800601557158,
+          "median": 0.0040994459515792045,
+          "q75": 0.02103114504226127,
+          "max": 0.21358823284228723
+        },
+        "largest10_share_of_gross_improvement": 0.31719578888303274,
+        "scope": "paired image error changes; gross improvement denominator excludes worsened images; not a significance test"
+      }
+    },
+    "EP3": {
+      "reference": "P3",
+      "mean_seed_metrics": {
+        "abs_rel": {
+          "metric": "abs_rel",
+          "candidate_minus_reference": 0.009266732651572157,
+          "scene_cluster_bootstrap_ci95": [
+            0.0007068139702347377,
+            0.017214840851796774
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        },
+        "rmse_m": {
+          "metric": "rmse_m",
+          "candidate_minus_reference": 0.0267926605794564,
+          "scene_cluster_bootstrap_ci95": [
+            0.0018367642099649188,
+            0.04994174442301861
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        },
+        "delta1": {
+          "metric": "delta1",
+          "candidate_minus_reference": -0.03600127779931372,
+          "scene_cluster_bootstrap_ci95": [
+            -0.07331865838977761,
+            -0.0011891054138118316
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        },
+        "boundary_f1": {
+          "metric": "boundary_f1",
+          "candidate_minus_reference": 0.008094476223475266,
+          "scene_cluster_bootstrap_ci95": [
+            0.005199546973357624,
+            0.011022086018659333
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        },
+        "boundary_band_abs_rel": {
+          "metric": "boundary_band_abs_rel",
+          "candidate_minus_reference": 0.00617187443514467,
+          "scene_cluster_bootstrap_ci95": [
+            6.790172960316017e-05,
+            0.01142097527032948
+          ],
+          "scenes": 62,
+          "images": 218,
+          "replicates": 5000,
+          "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+        }
+      },
+      "per_seed": [
+        {
+          "seed": 320112,
+          "metrics": {
+            "abs_rel": {
+              "metric": "abs_rel",
+              "candidate_minus_reference": 0.010591772265940023,
+              "scene_cluster_bootstrap_ci95": [
+                0.0014720651459160486,
+                0.01919215091982726
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "rmse_m": {
+              "metric": "rmse_m",
+              "candidate_minus_reference": 0.032040440445864814,
+              "scene_cluster_bootstrap_ci95": [
+                0.0019175770510463624,
+                0.06085499251185787
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "delta1": {
+              "metric": "delta1",
+              "candidate_minus_reference": -0.03631871504254888,
+              "scene_cluster_bootstrap_ci95": [
+                -0.0750533543201357,
+                5.187071308097179e-05
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_f1": {
+              "metric": "boundary_f1",
+              "candidate_minus_reference": 0.014636020326135566,
+              "scene_cluster_bootstrap_ci95": [
+                0.010212698062425436,
+                0.01912387355657861
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_band_abs_rel": {
+              "metric": "boundary_band_abs_rel",
+              "candidate_minus_reference": 0.008293177283638698,
+              "scene_cluster_bootstrap_ci95": [
+                0.0011867960500165158,
+                0.014492163727560958
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            }
+          }
+        },
+        {
+          "seed": 320113,
+          "metrics": {
+            "abs_rel": {
+              "metric": "abs_rel",
+              "candidate_minus_reference": 0.010167497053071359,
+              "scene_cluster_bootstrap_ci95": [
+                0.0012683884846815226,
+                0.01856051738335629
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "rmse_m": {
+              "metric": "rmse_m",
+              "candidate_minus_reference": 0.03350986901867377,
+              "scene_cluster_bootstrap_ci95": [
+                0.005421079415964127,
+                0.059325962192331765
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "delta1": {
+              "metric": "delta1",
+              "candidate_minus_reference": -0.042295843101421995,
+              "scene_cluster_bootstrap_ci95": [
+                -0.08200083835171315,
+                -0.004861661739322263
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_f1": {
+              "metric": "boundary_f1",
+              "candidate_minus_reference": 0.005872621865401236,
+              "scene_cluster_bootstrap_ci95": [
+                0.0033740297289191505,
+                0.008041197046693182
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_band_abs_rel": {
+              "metric": "boundary_band_abs_rel",
+              "candidate_minus_reference": 0.007421055479657721,
+              "scene_cluster_bootstrap_ci95": [
+                0.0015594748791205662,
+                0.012546262315527341
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            }
+          }
+        },
+        {
+          "seed": 320114,
+          "metrics": {
+            "abs_rel": {
+              "metric": "abs_rel",
+              "candidate_minus_reference": 0.007040928635705077,
+              "scene_cluster_bootstrap_ci95": [
+                -0.0008697577253829765,
+                0.014236745414684083
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "rmse_m": {
+              "metric": "rmse_m",
+              "candidate_minus_reference": 0.014827672273830568,
+              "scene_cluster_bootstrap_ci95": [
+                -0.004799372388275213,
+                0.032585754015346365
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "delta1": {
+              "metric": "delta1",
+              "candidate_minus_reference": -0.029389275253970303,
+              "scene_cluster_bootstrap_ci95": [
+                -0.0631428503936777,
+                0.002276598041349626
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_f1": {
+              "metric": "boundary_f1",
+              "candidate_minus_reference": 0.0037747864788890122,
+              "scene_cluster_bootstrap_ci95": [
+                0.0005654198405359932,
+                0.007182661118174276
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            },
+            "boundary_band_abs_rel": {
+              "metric": "boundary_band_abs_rel",
+              "candidate_minus_reference": 0.0028013905421375883,
+              "scene_cluster_bootstrap_ci95": [
+                -0.0029592085154600076,
+                0.007673232229433955
+              ],
+              "scenes": 62,
+              "images": 218,
+              "replicates": 5000,
+              "scope": "paired image difference with scene-cluster resampling; does not measure training-seed uncertainty"
+            }
+          }
+        }
+      ],
+      "distribution": {
+        "images": 218,
+        "mean_change": 0.009266732651572157,
+        "median_change": 0.003283196536752842,
+        "images_lower_absrel": 93,
+        "images_higher_absrel": 125,
+        "unchanged_images": 0,
+        "change_quantiles": {
+          "min": -0.07607507267530048,
+          "q25": -0.009921792916709185,
+          "median": 0.003283196536752842,
+          "q75": 0.017161488219744364,
+          "max": 0.18338527083930548
+        },
+        "largest10_share_of_gross_improvement": 0.3225063210428941,
+        "scope": "paired image error changes; gross improvement denominator excludes worsened images; not a significance test"
+      }
     }
   },
   "trajectories": [
@@ -780,6 +3353,141 @@
       "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
     },
     {
+      "method": "EF2",
+      "seed": 320112,
+      "best_epoch": 26,
+      "final_epoch": 36,
+      "best_abs_rel": 0.10524097512475862,
+      "final_abs_rel": 0.10748734227672388,
+      "final_minus_best": 0.002246367151965259,
+      "post_best_max_abs_rel": 0.1111366553199041,
+      "train_loss_at_best": 0.08550373726948915,
+      "final_train_loss": 0.08120815636690196,
+      "post_best_points": 5,
+      "amp_skipped_updates": 0,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "EF2",
+      "seed": 320113,
+      "best_epoch": 24,
+      "final_epoch": 34,
+      "best_abs_rel": 0.10535169061336812,
+      "final_abs_rel": 0.10537869736818592,
+      "final_minus_best": 2.700675481780157e-05,
+      "post_best_max_abs_rel": 0.11220784538195001,
+      "train_loss_at_best": 0.08745854493856843,
+      "final_train_loss": 0.081935210686106,
+      "post_best_points": 5,
+      "amp_skipped_updates": 0,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "EF2",
+      "seed": 320114,
+      "best_epoch": 20,
+      "final_epoch": 30,
+      "best_abs_rel": 0.10519376732500797,
+      "final_abs_rel": 0.1110611023830394,
+      "final_minus_best": 0.005867335058031428,
+      "post_best_max_abs_rel": 0.11144441680336833,
+      "train_loss_at_best": 0.08894171051848906,
+      "final_train_loss": 0.08373336176964191,
+      "post_best_points": 5,
+      "amp_skipped_updates": 0,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "F2",
+      "seed": 320112,
+      "best_epoch": 60,
+      "final_epoch": 70,
+      "best_abs_rel": 0.09489725261771668,
+      "final_abs_rel": 0.09501304314824134,
+      "final_minus_best": 0.00011579053052465649,
+      "post_best_max_abs_rel": 0.09533855179416686,
+      "train_loss_at_best": 0.09167822547244034,
+      "final_train_loss": 0.09080195195159424,
+      "post_best_points": 5,
+      "amp_skipped_updates": null,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "F2",
+      "seed": 320113,
+      "best_epoch": 78,
+      "final_epoch": 80,
+      "best_abs_rel": 0.0957454125033888,
+      "final_abs_rel": 0.0957470399371215,
+      "final_minus_best": 1.6274337326926958e-06,
+      "post_best_max_abs_rel": 0.0957470399371215,
+      "train_loss_at_best": 0.09084875876506858,
+      "final_train_loss": 0.0908315290198169,
+      "post_best_points": 1,
+      "amp_skipped_updates": null,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "F2",
+      "seed": 320114,
+      "best_epoch": 58,
+      "final_epoch": 68,
+      "best_abs_rel": 0.09508290927606664,
+      "final_abs_rel": 0.0951782594939973,
+      "final_minus_best": 9.535021793066756e-05,
+      "post_best_max_abs_rel": 0.0954160967633341,
+      "train_loss_at_best": 0.09207824205066137,
+      "final_train_loss": 0.09110954098493843,
+      "post_best_points": 5,
+      "amp_skipped_updates": null,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "EF3",
+      "seed": 320112,
+      "best_epoch": 26,
+      "final_epoch": 36,
+      "best_abs_rel": 0.10597451330711512,
+      "final_abs_rel": 0.10845017161678046,
+      "final_minus_best": 0.0024756583096653406,
+      "post_best_max_abs_rel": 0.11083263652455316,
+      "train_loss_at_best": 0.08483451307852925,
+      "final_train_loss": 0.08122988136895194,
+      "post_best_points": 5,
+      "amp_skipped_updates": 0,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "EF3",
+      "seed": 320113,
+      "best_epoch": 24,
+      "final_epoch": 34,
+      "best_abs_rel": 0.10545619547826605,
+      "final_abs_rel": 0.10587071736523089,
+      "final_minus_best": 0.00041452188696483594,
+      "post_best_max_abs_rel": 0.10821373300307495,
+      "train_loss_at_best": 0.08688538391756433,
+      "final_train_loss": 0.08228703271888158,
+      "post_best_points": 5,
+      "amp_skipped_updates": 0,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "EF3",
+      "seed": 320114,
+      "best_epoch": 24,
+      "final_epoch": 34,
+      "best_abs_rel": 0.10595565961060559,
+      "final_abs_rel": 0.10916641685631609,
+      "final_minus_best": 0.003210757245710502,
+      "post_best_max_abs_rel": 0.11162700306693454,
+      "train_loss_at_best": 0.08546124576902472,
+      "final_train_loss": 0.08178597903024386,
+      "post_best_points": 5,
+      "amp_skipped_updates": 0,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
       "method": "F3",
       "seed": 320112,
       "best_epoch": 68,
@@ -823,6 +3531,276 @@
       "post_best_points": 5,
       "amp_skipped_updates": null,
       "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "ESS1",
+      "seed": 320112,
+      "best_epoch": 8,
+      "final_epoch": 24,
+      "best_abs_rel": 0.10549683497760601,
+      "final_abs_rel": 0.11471284804655041,
+      "final_minus_best": 0.0092160130689444,
+      "post_best_max_abs_rel": 0.11471284804655041,
+      "train_loss_at_best": 0.09084404474269579,
+      "final_train_loss": 0.06587503200955366,
+      "post_best_points": 8,
+      "amp_skipped_updates": 1,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "ESS1",
+      "seed": 320113,
+      "best_epoch": 4,
+      "final_epoch": 24,
+      "best_abs_rel": 0.1086852720871648,
+      "final_abs_rel": 0.1127737471448075,
+      "final_minus_best": 0.004088475057642704,
+      "post_best_max_abs_rel": 0.11897352469009027,
+      "train_loss_at_best": 0.09838296808108714,
+      "final_train_loss": 0.06596320823635551,
+      "post_best_points": 10,
+      "amp_skipped_updates": 0,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "ESS1",
+      "seed": 320114,
+      "best_epoch": 8,
+      "final_epoch": 24,
+      "best_abs_rel": 0.10823608509309633,
+      "final_abs_rel": 0.11066404878894213,
+      "final_minus_best": 0.002427963695845803,
+      "post_best_max_abs_rel": 0.11481940037118112,
+      "train_loss_at_best": 0.0896141767708433,
+      "final_train_loss": 0.06583093035727275,
+      "post_best_points": 8,
+      "amp_skipped_updates": 0,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "SS1",
+      "seed": 320112,
+      "best_epoch": 22,
+      "final_epoch": 32,
+      "best_abs_rel": 0.09581819501346228,
+      "final_abs_rel": 0.1010952959681726,
+      "final_minus_best": 0.005277100954710318,
+      "post_best_max_abs_rel": 0.1010952959681726,
+      "train_loss_at_best": 0.0898101256847175,
+      "final_train_loss": 0.07993275047226629,
+      "post_best_points": 5,
+      "amp_skipped_updates": 2,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "SS1",
+      "seed": 320113,
+      "best_epoch": 14,
+      "final_epoch": 24,
+      "best_abs_rel": 0.09571780093422984,
+      "final_abs_rel": 0.09877835319704453,
+      "final_minus_best": 0.0030605522628146947,
+      "post_best_max_abs_rel": 0.10760706363584933,
+      "train_loss_at_best": 0.09223369111273069,
+      "final_train_loss": 0.08781368692165024,
+      "post_best_points": 5,
+      "amp_skipped_updates": 0,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "SS1",
+      "seed": 320114,
+      "best_epoch": 14,
+      "final_epoch": 24,
+      "best_abs_rel": 0.09592679807114755,
+      "final_abs_rel": 0.09945182623326805,
+      "final_minus_best": 0.003525028162120497,
+      "post_best_max_abs_rel": 0.11028462138063523,
+      "train_loss_at_best": 0.09098770956232809,
+      "final_train_loss": 0.08093685195805501,
+      "post_best_points": 5,
+      "amp_skipped_updates": 0,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "EP2",
+      "seed": 320112,
+      "best_epoch": 62,
+      "final_epoch": 72,
+      "best_abs_rel": 0.10146246318358457,
+      "final_abs_rel": 0.1016734046618088,
+      "final_minus_best": 0.00021094147822423026,
+      "post_best_max_abs_rel": 0.10266231134513401,
+      "train_loss_at_best": 0.07487425993178912,
+      "final_train_loss": 0.07390093096439926,
+      "post_best_points": 5,
+      "amp_skipped_updates": 1,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "EP2",
+      "seed": 320113,
+      "best_epoch": 24,
+      "final_epoch": 34,
+      "best_abs_rel": 0.1050672510360076,
+      "final_abs_rel": 0.10622152719439548,
+      "final_minus_best": 0.0011542761583878819,
+      "post_best_max_abs_rel": 0.11082143417497893,
+      "train_loss_at_best": 0.08680613685005459,
+      "final_train_loss": 0.08138705940474877,
+      "post_best_points": 5,
+      "amp_skipped_updates": 0,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "EP2",
+      "seed": 320114,
+      "best_epoch": 60,
+      "final_epoch": 70,
+      "best_abs_rel": 0.10120193069907875,
+      "final_abs_rel": 0.10151384257057477,
+      "final_minus_best": 0.00031191187149602617,
+      "post_best_max_abs_rel": 0.10249040747912525,
+      "train_loss_at_best": 0.07548478982400027,
+      "final_train_loss": 0.07440955234462301,
+      "post_best_points": 5,
+      "amp_skipped_updates": 1,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "P2",
+      "seed": 320112,
+      "best_epoch": 76,
+      "final_epoch": 80,
+      "best_abs_rel": 0.09589185106282494,
+      "final_abs_rel": 0.0958943782606887,
+      "final_minus_best": 2.527197863755326e-06,
+      "post_best_max_abs_rel": 0.0958943782606887,
+      "train_loss_at_best": 0.09207799418650219,
+      "final_train_loss": 0.09190272587630736,
+      "post_best_points": 2,
+      "amp_skipped_updates": null,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "P2",
+      "seed": 320113,
+      "best_epoch": 78,
+      "final_epoch": 80,
+      "best_abs_rel": 0.09463233868770944,
+      "final_abs_rel": 0.09466538717463327,
+      "final_minus_best": 3.3048486923828446e-05,
+      "post_best_max_abs_rel": 0.09466538717463327,
+      "train_loss_at_best": 0.09028131188098439,
+      "final_train_loss": 0.09024869336825724,
+      "post_best_points": 1,
+      "amp_skipped_updates": null,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "P2",
+      "seed": 320114,
+      "best_epoch": 76,
+      "final_epoch": 80,
+      "best_abs_rel": 0.09440391478440475,
+      "final_abs_rel": 0.09444018755749566,
+      "final_minus_best": 3.627277309090071e-05,
+      "post_best_max_abs_rel": 0.09444018755749566,
+      "train_loss_at_best": 0.0910467582026842,
+      "final_train_loss": 0.09100473398404063,
+      "post_best_points": 2,
+      "amp_skipped_updates": null,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "EP3",
+      "seed": 320112,
+      "best_epoch": 22,
+      "final_epoch": 32,
+      "best_abs_rel": 0.1046165424455749,
+      "final_abs_rel": 0.1068256633754074,
+      "final_minus_best": 0.0022091209298324976,
+      "post_best_max_abs_rel": 0.10741045960497926,
+      "train_loss_at_best": 0.0886020786040164,
+      "final_train_loss": 0.08311676905463018,
+      "post_best_points": 5,
+      "amp_skipped_updates": 0,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "EP3",
+      "seed": 320113,
+      "best_epoch": 20,
+      "final_epoch": 30,
+      "best_abs_rel": 0.10533520323511156,
+      "final_abs_rel": 0.10662869394674822,
+      "final_minus_best": 0.0012934907116366606,
+      "post_best_max_abs_rel": 0.10903880079624342,
+      "train_loss_at_best": 0.090402865675851,
+      "final_train_loss": 0.08460998094190345,
+      "post_best_points": 5,
+      "amp_skipped_updates": 1,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "EP3",
+      "seed": 320114,
+      "best_epoch": 40,
+      "final_epoch": 50,
+      "best_abs_rel": 0.10243401525130487,
+      "final_abs_rel": 0.1039039694436874,
+      "final_minus_best": 0.001469954192382536,
+      "post_best_max_abs_rel": 0.10480979737533969,
+      "train_loss_at_best": 0.07963551313614721,
+      "final_train_loss": 0.07657082012145937,
+      "post_best_points": 5,
+      "amp_skipped_updates": 1,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "P3",
+      "seed": 320112,
+      "best_epoch": 68,
+      "final_epoch": 78,
+      "best_abs_rel": 0.0940247701796349,
+      "final_abs_rel": 0.09425622098568594,
+      "final_minus_best": 0.00023145080605103951,
+      "post_best_max_abs_rel": 0.0944771153730256,
+      "train_loss_at_best": 0.08887380326692938,
+      "final_train_loss": 0.08848982610363687,
+      "post_best_points": 5,
+      "amp_skipped_updates": null,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "P3",
+      "seed": 320113,
+      "best_epoch": 50,
+      "final_epoch": 60,
+      "best_abs_rel": 0.09516770618204021,
+      "final_abs_rel": 0.09580835956193831,
+      "final_minus_best": 0.000640653379898104,
+      "post_best_max_abs_rel": 0.0986746046941334,
+      "train_loss_at_best": 0.09056115856771865,
+      "final_train_loss": 0.08970343940076217,
+      "post_best_points": 5,
+      "amp_skipped_updates": null,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
+    },
+    {
+      "method": "P3",
+      "seed": 320114,
+      "best_epoch": 68,
+      "final_epoch": 78,
+      "best_abs_rel": 0.09539308661559975,
+      "final_abs_rel": 0.09586754521148054,
+      "final_minus_best": 0.0004744585958807862,
+      "post_best_max_abs_rel": 0.09632655735064095,
+      "train_loss_at_best": 0.08937150313546381,
+      "final_train_loss": 0.08905815249195959,
+      "post_best_points": 5,
+      "amp_skipped_updates": null,
+      "interpretation": "Online fitting loss and eval-mode validation differ; a gap alone is not proof of overfitting."
     }
   ],
   "B0": {
@@ -858,7 +3836,7 @@
     "aggregation": "unweighted image means; pooled boundary scores explicitly named; no images omitted from depth metrics"
   },
   "selected": "F3",
-  "selection_provisional": true,
+  "selection_provisional": false,
   "selection_rule": {
     "primary": "three-seed mean validation AbsRel",
     "relative_tie": 0.002,
@@ -888,8 +3866,35 @@
     "outputs/part3_improvement/residual_study_20261118/runs/frozen_features_seed320112/result.json": "55eb6c00562a63f7bcb9fd739078d1d02a2d1c97d295c48190a35ad20a223e51",
     "outputs/part3_improvement/residual_study_20261118/runs/frozen_features_seed320113/result.json": "338458ca7a647ce60468ffeb373568bf370bb5e6e37e0f68d9afc379c299d3e6",
     "outputs/part3_improvement/residual_study_20261118/runs/frozen_features_seed320114/result.json": "ed1f304cc6c8ca5cbec542768b66b70bd2d6072361815e7a338f38233444687a",
+    "outputs/part3_improvement/encoder_residual_20261125/runs/EF2_seed320112/result.json": "5d9c5148802a87b194c75224aadc9175081b19c58b993b1bc82836b28113e319",
+    "outputs/part3_improvement/encoder_residual_20261125/runs/EF2_seed320113/result.json": "1ce262c2250e1030009ade0536906305739464718793b792063eb72b5fe14220",
+    "outputs/part3_improvement/encoder_residual_20261125/runs/EF2_seed320114/result.json": "c30f235fcadd68bc9278a52233fbb67c18d16d69d8f1a61c035ef4caa3ac7ca1",
+    "outputs/part3_improvement/fusion_lora_20261119/followups/factorial_F2_seed320112/result.json": "20a9b9979400512b1f34757fa9207ab7fde3e86a5bc630a8885ee3de1b41f016",
+    "outputs/part3_improvement/fusion_lora_20261119/followups/factorial_F2_seed320113/result.json": "11b42bee4ef5d7451c6f3b7a8679422a0df4d6ca2e93defe212bc200891793e2",
+    "outputs/part3_improvement/fusion_lora_20261119/followups/factorial_F2_seed320114/result.json": "a7e7df58b35ee00575e0086510848d4e97f27d0926d92195192990bc124667ec",
+    "outputs/part3_improvement/encoder_residual_20261125/runs/EF3_seed320112/result.json": "4cecb277f6069b1264542992905ccc0d0fe5bc5bd1d67d7180e9038ff36e6e15",
+    "outputs/part3_improvement/encoder_residual_20261125/runs/EF3_seed320113/result.json": "9a6ca1b318a0d1dfec15ba0901381a9c8642b7bca04e93e7b94c79b7c4dda937",
+    "outputs/part3_improvement/encoder_residual_20261125/runs/EF3_seed320114/result.json": "6460d069920a6fd37c2160b23d0d880e190d4834eb71c8d7325af33c891d102f",
     "outputs/part3_improvement/fusion_lora_20261119/followups/factorial_F3_seed320112/result.json": "54de47820daf639f0fb4cee12292197fb84765b80b62d1a080c230fc97946494",
     "outputs/part3_improvement/fusion_lora_20261119/followups/factorial_F3_seed320113/result.json": "2ad0b22c205eee4ab553c15cd2b2b0ec6d3d3f55c7040da5ab7a4c9a4b7dcc42",
-    "outputs/part3_improvement/fusion_lora_20261119/followups/factorial_F3_seed320114/result.json": "ab6ddfa10370dc9244716ddc0846a6dfa6c78d09ac0cac0b38bd304230cfacea"
+    "outputs/part3_improvement/fusion_lora_20261119/followups/factorial_F3_seed320114/result.json": "ab6ddfa10370dc9244716ddc0846a6dfa6c78d09ac0cac0b38bd304230cfacea",
+    "outputs/part3_improvement/encoder_residual_20261125/runs/ESS1_seed320112/result.json": "83b7b5ce1e458e515195fc1bc5418dc4b81f9b46d7bddb7893521c84277a892b",
+    "outputs/part3_improvement/encoder_residual_20261125/runs/ESS1_seed320113/result.json": "e0b19c6b1bde1dbaf34e3fb647d98d2c3716fe4dc6046e79278e15f57e235c4d",
+    "outputs/part3_improvement/encoder_residual_20261125/runs/ESS1_seed320114/result.json": "7cfad093df8e82ce1a220ddaceafff60cf37d535d26add62384a488e3c086f78",
+    "outputs/part3_improvement/stylesketch_20261120/runs/SS1_seed320112/result.json": "a01efa199d5ab8d0a4e547943f37dfac4cad6a14047f3efbd07f19d118efec28",
+    "outputs/part3_improvement/stylesketch_20261120/runs/SS1_seed320113/result.json": "bfececc465e402399ce33e518ef6e6bce948e926db8e59e2dd74d18273b5d5d9",
+    "outputs/part3_improvement/stylesketch_20261120/runs/SS1_seed320114/result.json": "a32beec04ce112879680a9d84b3ca3054664e6752473013b271474af5ebbb512",
+    "outputs/part3_improvement/encoder_residual_20261125/runs/EP2_seed320112/result.json": "9d095aa8615164b216ae41dacb7c533bb931e9c0e7a0d17c81810e5bb4f0f733",
+    "outputs/part3_improvement/encoder_residual_20261125/runs/EP2_seed320113/result.json": "631ec455865234f7ac24f343c4869b99801afe90d32f0a9a4561f318f401c182",
+    "outputs/part3_improvement/encoder_residual_20261125/runs/EP2_seed320114/result.json": "1917d6249e81aed57a02fa26327e155f9ddefae337f390bc26b6472ff11c6441",
+    "outputs/part3_improvement/fusion_lora_20261119/followups/factorial_P2_seed320112/result.json": "f3ae077166586ceb631aa412bb250932fb92b5a553c5bdf446477db0523738c3",
+    "outputs/part3_improvement/fusion_lora_20261119/followups/factorial_P2_seed320113/result.json": "b3bbe767124890dc07512a982fc42b6005e04b267ed56c2546227fbea2769162",
+    "outputs/part3_improvement/fusion_lora_20261119/followups/factorial_P2_seed320114/result.json": "4b81e071f48a1fdf98353648f9046d8e00d9862a8634fcf88df404763c580144",
+    "outputs/part3_improvement/encoder_residual_20261125/runs/EP3_seed320112/result.json": "8b90e53be025645d09959b52dd0927ac10aa035f0dd20d8df0657a05fb207921",
+    "outputs/part3_improvement/encoder_residual_20261125/runs/EP3_seed320113/result.json": "2f99f29d93465585478811b0ce5edd5116b6620fffd76b1c6680205d8905c7e6",
+    "outputs/part3_improvement/encoder_residual_20261125/runs/EP3_seed320114/result.json": "b3e0a99d3de6bb5ce473a5d865c5df288a2b8fc866a72e7223e660ad85b2a702",
+    "outputs/part3_improvement/fusion_lora_20261119/followups/factorial_P3_seed320112/result.json": "32edb6917666d395ac00203593ae8b9e6bb13bfd590156a53995d8d8f00476ed",
+    "outputs/part3_improvement/fusion_lora_20261119/followups/factorial_P3_seed320113/result.json": "8e799aca6f42ae28bef4c8af3139bcf0a1cffc97576669bd932649ec479ded77",
+    "outputs/part3_improvement/fusion_lora_20261119/followups/factorial_P3_seed320114/result.json": "e4d8e4318e1ddb034a79f528d5543572407ecefdf860fd8eb6c57e95b4a2c940"
   }
 }

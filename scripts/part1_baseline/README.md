@@ -1,6 +1,6 @@
 # Part 1：Geometry & Frame-Wise Depth
 
-[总导航](../../PARTS.md) · [表格结果](../../results/by_part/part1_baseline/README.md)
+[总导航](../../PARTS.md) · [表格结果](../../results/part1/README.md)
 
 ## StereoSGBM：传统密集匹配
 

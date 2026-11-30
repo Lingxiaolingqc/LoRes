@@ -2,7 +2,7 @@
 
 import numpy as np
 from scipy.ndimage import binary_erosion,distance_transform_edt
-from p3_depth.temporal.fusion import log_edge_strength
+from p3_depth.evaluation.edges import log_edge_strength
 
 
 def boundary_masks(prediction,gt,region,valid,relative_jump=.1):

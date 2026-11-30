@@ -1,0 +1,18 @@
+{
+  "results/part2/nyu_summary.json": {
+    "source": "outputs/part2_models/unidepth/test/analysis/summary.json",
+    "sha256": "a7de755ac86ffce8c5dd3de19191116aceb0b66deca4d4a4415e99327cf91149"
+  },
+  "results/part2/nyu_per_image.csv": {
+    "source": "outputs/part2_models/unidepth/test/analysis/per_image.csv",
+    "sha256": "eb84c7b0c0f00ddb02d564fd468e58a6da337b23242667e7a4b929664fc09f4b"
+  },
+  "results/part2/vda_mode_resources.csv": {
+    "source": "outputs/part2_models/vda_modes/test/course_rollercoaster_70/submission_analysis/mode_resources.csv",
+    "sha256": "dcb9d842abb218a390e5adbcecede37c6de2bbfa4fea5e27e7cffc6a36c61abc"
+  },
+  "results/part2/da_vda_resources.csv": {
+    "source": "outputs/part2_models/video_comparison/course_rollercoaster_70/submission_analysis/resources.csv",
+    "sha256": "e90de12f9f87d1a932f171da791b902e1f8dc4682c8aa2af0b0fc09c1f38129f"
+  }
+}

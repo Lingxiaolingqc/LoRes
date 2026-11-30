@@ -10,6 +10,8 @@ from p3_depth.residual.records import sha,write_json
 KEYS=['abs_rel','rmse_m','delta1','boundary_f1','boundary_band_abs_rel']
 
 def main():
+    import argparse
+    argparse.ArgumentParser(description=__doc__).parse_args()
     study,_=load(ROOT);frozen,_=check_freeze(ROOT,study);out=ROOT/study['output'];parent=ROOT/study['parent_output'];groups={};sources={}
     def add(name,path):
         result=json.loads((path/'result.json').read_text(encoding='utf8'));assert result['status']=='complete' and result['metrics']['images']==654

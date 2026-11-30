@@ -54,7 +54,7 @@ def source_files(root):
              'src/p3_depth/models/runtime.py', 'src/p3_depth/evaluation/course.py',
              'src/p3_depth/evaluation/depth.py', 'src/p3_depth/evaluation/boundary.py',
              'src/p3_depth/evaluation/rgb_depth_edges.py',
-             'src/p3_depth/temporal/fusion.py']
+             'src/p3_depth/evaluation/edges.py']
     optional=[root/'configs'/name for name in ('residual_confirmation.json',
                'residual_combinations.json', 'residual_followup_selection.json')]
     return [root / x for x in names] + [path for path in optional if path.exists()] + sorted((root / 'src/p3_depth/residual').glob('*.py')) + sorted((root / 'scripts/part3_improvement').glob('*residual*.py'))

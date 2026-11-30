@@ -158,3 +158,22 @@ def check_freeze(root):
     for p,v in audit['files'].items():
         stat=Path(p).stat();assert (stat.st_size,stat.st_mtime_ns)==(v['size'],v['mtime_ns']),p
     return r
+
+def check_recorded_freeze(root):
+    """Analysis-only: verify archived training sources; do not authorize training."""
+    import hashlib
+    import zipfile
+    out = outdir(root)
+    record = json.loads((out / 'frozen.json').read_text())
+    if record['config'] != load(root):
+        raise ValueError('Recorded study configuration differs')
+    with zipfile.ZipFile(out / 'source.zip') as archive:
+        if set(archive.namelist()) != set(record['sources']):
+            raise ValueError('Archived source membership differs')
+        for path, expected in record['sources'].items():
+            if hashlib.sha256(archive.read(path)).hexdigest() != expected:
+                raise ValueError('Archived source changed: ' + path)
+    for path, key in [('subsets.json', 'subsets_sha256'), ('data_audit.json', 'data_audit_sha256')]:
+        if sha(out / path) != record[key]:
+            raise ValueError('Recorded study identity differs: ' + path)
+    return record

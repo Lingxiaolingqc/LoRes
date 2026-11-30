@@ -1,0 +1,11 @@
+{
+  "images": 654,
+  "gt_edge_pixels": 2295868,
+  "prediction_edge_pixels": 1290091,
+  "pooled_precision": 0.7576760089016976,
+  "pooled_recall": 0.39954431178099087,
+  "pooled_f1": 0.5231936116555705,
+  "gt_edge_weighted_capped_distance_px": 5.327799844663724,
+  "images_without_gt_edges": 0,
+  "macro_f1": 0.45685213581756623
+}

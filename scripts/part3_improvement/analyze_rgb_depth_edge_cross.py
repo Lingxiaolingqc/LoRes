@@ -253,7 +253,7 @@ def main():
     selected=json.loads((a.source/'example_selection.json').read_text())
     if any(int(s['sample_id'].split('_')[-1])-1 not in vals for s in selected):raise ValueError('Example outside validation')
     a.output.mkdir(parents=True);start=time.perf_counter();cv2.setNumThreads(1)
-    files=[Path(__file__).resolve(),Path(base.__file__).resolve(),ROOT/'src/p3_depth/evaluation/depth_edge_detectors.py',ROOT/'src/p3_depth/evaluation/rgb_depth_edges.py',ROOT/'src/p3_depth/temporal/fusion.py']
+    files=[Path(__file__).resolve(),Path(base.__file__).resolve(),ROOT/'src/p3_depth/evaluation/depth_edge_detectors.py',ROOT/'src/p3_depth/evaluation/rgb_depth_edges.py',ROOT/'src/p3_depth/evaluation/edges.py']
     meta=dict(status='running',started_utc=datetime.now(timezone.utc).isoformat(),split=config,
         source_directory=str(a.source.resolve()),source_metadata_sha256=base.sha(a.source/'metadata.json'),rgb_settings=rgb_settings,
         protocol=dict(depth_transform='log meters, no per-image scaling',smoothing='Gaussian 5x5 sigma 1',derivative_scale=DERIVATIVE_SCALE,primary_depth_target=PRIMARY,depth_targets=TARGETS,tolerances=TOLS),

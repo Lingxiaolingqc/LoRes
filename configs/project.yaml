@@ -22,7 +22,8 @@ schedule:
   method_freeze_end_of_week: 9
   finalization_week: 10
   buffer_days: [2, 3]
-  deadline_date: null
+  deadline_date: '2026-12-11T23:59:00+08:00'
+  deadline_source: project_AIAA3201_reminder.pdf (December 11, 23:59)
   first_week_dates: null
 compute:
   os: Windows 11

@@ -11,7 +11,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'src'))
-from p3_depth.sample_efficiency.protocol import load, outdir, jobs, name, check_freeze
+from p3_depth.sample_efficiency.protocol import load, outdir, jobs, name, check_freeze, check_recorded_freeze
 from p3_depth.residual.records import sha, write_json, now
 
 METRICS = ['abs_rel', 'rmse_m', 'delta1', 'boundary_f1', 'boundary_band_abs_rel']
@@ -802,6 +802,7 @@ def main():
     parser.add_argument('--render-checkpoints', metavar='RUN_LABEL', help='Render saved best/final fixed samples for one completed development run (no inference)')
     parser.add_argument('--render-stage-parent', metavar='S_RUN_LABEL', help='Compare saved S best/final with their frozen L best parent (no inference)')
     parser.add_argument('--export-records', action='store_true', help='Copy verified compact records to results/ for version control')
+    parser.add_argument('--saved-study', action='store_true', help='Analysis only: verify archived frozen sources after repository reorganization; training still requires live source identity')
     parser.add_argument('--test', action='store_true', help='Analyze frozen 654-image test outputs; never run inference or choose checkpoints')
     parser.add_argument('--render-test-checkpoints', metavar='RUN_LABEL', help='With --test, render saved B0/best/final fixed test images for one run (no inference)')
     args = parser.parse_args()
@@ -809,7 +810,9 @@ def main():
         parser.error('Increment, checkpoint and stage-parent panels currently render development validation only')
     if args.render_test_checkpoints and not args.test:
         parser.error('--render-test-checkpoints requires --test')
-    cfg = load(ROOT); check_freeze(ROOT); study = outdir(ROOT)
+    cfg = load(ROOT)
+    (check_recorded_freeze if args.saved_study else check_freeze)(ROOT)
+    study = outdir(ROOT)
     if args.test:
         if args.render_test_checkpoints: render_test_checkpoints(study,cfg,args.render_test_checkpoints)
         analyze_test(study,cfg,args.render,args.export_records)

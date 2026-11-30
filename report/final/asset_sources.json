@@ -1,0 +1,61 @@
+{
+  "stereo.png": {
+    "sources": {
+      "outputs/part1_baseline/stereo/all/Jadeplant/predictions/Jadeplant.npy": "26ea3357cd1a66f8b0e70c71e128eef852ff69ecba45f7c728c3c86fbb4d871d",
+      "outputs/part1_baseline/stereo/all/Jadeplant/masks/Jadeplant.npy": "e1c46e59e2f92847a2c8bb98fcc6de5a717a04d25bf0d2f56d8dcfeda3472847",
+      "data/middlebury/MiddEval3-data-Q/MiddEval3/trainingQ/Jadeplant/im0.png": "f8248440b1c3421e01343983a0724db70e64af32235e9d145d1c808615417a76",
+      "data/middlebury/MiddEval3-GT0-Q/MiddEval3/trainingQ/Jadeplant/disp0GT.pfm": "0228d78b98a2736c89e6620388b83e5a16d85d7bb64b22591a50e5edcd48d310",
+      "data/middlebury/MiddEval3-data-Q/MiddEval3/trainingQ/Jadeplant/calib.txt": "7344b0bf4cd4ee185723942eb6bf8fe34667a0b2cebdf5a8351fe77ed0ea0813"
+    },
+    "sha256": "e7f3001ebf38e18d43c8ee42509f517598b6d7366f3b2857f1346a343158ba5b",
+    "display": "0-4m common depth range; invalid gray; binary validity white"
+  },
+  "video.png": {
+    "source": "outputs/part2_models/video_comparison/course_rollercoaster_70/submission_analysis/fixed_frames.png",
+    "sha256": "7ebc0652ba53f619bc86936c88c513b6296a02d6dedba22a17901887f8be97c9"
+  },
+  "sample_efficiency.png": {
+    "sources": {
+      "outputs/part3_improvement/sample_efficiency_20261127/test_analysis/summary.json": "5344c3fc18775177ab6baec3c48bd873b787ee295b89b44400c79e437ab85010"
+    },
+    "sha256": "70c23ea9862b390a0ec4f75d25d654717d00f448ab7f153e7debde2825ed03ab",
+    "display": "No new inference; means and sample SD; history plot fixed y range .075-.145."
+  },
+  "curves.png": {
+    "sources": {
+      "outputs/part3_improvement/sample_efficiency_20261127/runs/R_n400_seed320112/history.json": "aa208d213e40f6c01089ede7df4cf3fa8642ea2ede601eda6a5d24b86194c152",
+      "outputs/part3_improvement/sample_efficiency_20261127/runs/R_n400_seed320113/history.json": "34f19aa959b0212c19592b2d392d339a88e45d5fb78854e61f29bc07d7065a60",
+      "outputs/part3_improvement/sample_efficiency_20261127/runs/R_n400_seed320114/history.json": "c1a884d6d5789faad652aac1dea49c955f9ffdb8a79ce13189e80e6cfa71e246",
+      "outputs/part3_improvement/sample_efficiency_20261127/runs/L_n400_seed320112/history.json": "e8d9cc72c4b0943f507a7fa0644b243e04d41990ad7f783d9db1bfa1ac9a4bca",
+      "outputs/part3_improvement/sample_efficiency_20261127/runs/L_n400_seed320113/history.json": "017ec05da9fff7356be95af8c780fa8ef673c0a52958a06388045addbcf941d0",
+      "outputs/part3_improvement/sample_efficiency_20261127/runs/L_n400_seed320114/history.json": "33ad75e007fef071081898583dda232132a86a9bd35569b8d93e33d6907739bd",
+      "outputs/part3_improvement/sample_efficiency_20261127/runs/J_n400_seed320112/history.json": "8a917a3ac3a1b35fd8e56f78760b61d1e178d5f287b6c0d3bf970b063f2feed5",
+      "outputs/part3_improvement/sample_efficiency_20261127/runs/J_n400_seed320113/history.json": "c4de44c6e03d1cdbaaebf774c6f030e1deaaf64da9b75fcf3799058cade8e8ca",
+      "outputs/part3_improvement/sample_efficiency_20261127/runs/J_n400_seed320114/history.json": "338b202b06e6c6e2412ae9b8d9f7ad52341cd015bde5375e4110dc09b2ae284b",
+      "outputs/part3_improvement/sample_efficiency_20261127/runs/S_n400_seed320112/history.json": "12c203b2984be42306224d7d451095b51e30decbdca273fb94dae951c83227c9",
+      "outputs/part3_improvement/sample_efficiency_20261127/runs/S_n400_seed320113/history.json": "26c80988066c321c6793cc1bdfa9da75c0c40cc8faebc1f1ae44fda98e0f9616",
+      "outputs/part3_improvement/sample_efficiency_20261127/runs/S_n400_seed320114/history.json": "08243a95ab1419f2f2a63b5dce06b99110157a4edd6ebc60ed94a8622054adf0"
+    },
+    "sha256": "b8cbf318e594c3f236245fb24be1524b616e82c4d0e179509f22cde8800f929c",
+    "display": "All recorded points visible; shared full y-range; one line per seed."
+  },
+  "failure.png": {
+    "sources": {
+      "outputs/part3_improvement/sample_efficiency_20261127/final_test/B0/original/fixed_predictions.npz": "168e30e22145d5c5c8ecefe0f06c161598be330860b9336ba9e6d3e7412abbc5",
+      "outputs/part3_improvement/sample_efficiency_20261127/final_test/J_n577_seed320112/best/fixed_predictions.npz": "6b53d6b1cf650a693a8e7c6e92497700a534f4944cc2fae19847b975b1af1fc0"
+    },
+    "sha256": "d328e9d73abdeed1b31f28e4305e592169ed316a5056a71e1c8fee89fee7c341",
+    "display": "RGB/GT from official MAT; shared depth 0-10m; error clipped for display at 0.5m; gray outside course domain; AR=per-image course AbsRel"
+  },
+  "application.png": {
+    "source": "outputs/application/metric_blur/nyuv2_0001_comparison.png",
+    "sha256": "4299c352d37b8446b0071dd950b6f7850c8cd4fb8a13b0121d0757586522035f"
+  },
+  "nyu.png": {
+    "sources": {
+      "outputs/part3_improvement/sample_efficiency_20261127/final_test/B0/original/fixed_predictions.npz": "168e30e22145d5c5c8ecefe0f06c161598be330860b9336ba9e6d3e7412abbc5"
+    },
+    "sha256": "b7084b80ce7460eb47e89758d3297dae581887514990223e1d5c9ced0811ba56",
+    "display": "RGB/GT from official MAT; shared depth 0-10m; error clipped for display at 1m; gray outside course domain; AR=per-image course AbsRel"
+  }
+}

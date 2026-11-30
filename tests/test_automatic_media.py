@@ -15,7 +15,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
 from _common import checksum, write_json, write_csv
 from _paths import output_path
-from _media import nyu_gallery, video_preview, flow_preview
+from _media import nyu_gallery, video_preview
 
 
 class AutomaticMediaTests(unittest.TestCase):
@@ -71,16 +71,6 @@ class AutomaticMediaTests(unittest.TestCase):
         self.assertTrue((run/'visualizations/index.html').is_file())
         self.assertEqual(before,[checksum(p) for p in sorted((run/'predictions').iterdir())])
 
-    def test_flow_video_preserves_frame_count_and_irregular_timestamps(self):
-        cache,cm=self.video_fixture();run=self.root/'flow';run.mkdir()
-        arrays={'backward':np.zeros((2,48,64,2),np.float32),'common_mask':np.ones((2,48,64),bool)}
-        for name,array in arrays.items():np.save(run/(name+'.npy'),array)
-        write_json(run/'metadata.json',{'cache_metadata':cm,'artifacts_sha256':{name:checksum(run/(name+'.npy')) for name in arrays}})
-        flow_preview(cache,run)
-        meta=json.loads((run/'visualizations/metadata.json').read_text())
-        self.assertEqual(meta['frames'],3);self.assertTrue(meta['raw_arrays_modified'] is False)
-        flow_preview(cache,run)
-        self.assertEqual(checksum(run/'visualizations/flow.mp4'),meta['video_sha256'])
 
     def test_defaults_are_part_specific_and_identifiers_cannot_escape(self):
         self.assertEqual(output_path('video_dav2',model='dav2_relative',split='dev',clip='tokyo'),ROOT/'outputs/part1_baseline/dav2_relative/dev/tokyo')

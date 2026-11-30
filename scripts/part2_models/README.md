@@ -1,12 +1,12 @@
 # Part 2：Metric & Temporally Consistent Depth
 
-[总导航](../../PARTS.md) · [表格结果](../../results/by_part/part2_models/README.md)
+[总导航](../../PARTS.md) · [表格结果](../../results/part2/README.md)
 
 ## UniDepthV2 ViT-S：为什么单图能输出米
 
 它也是 ViT 网络：RGB → DINOv2 ViT-S/14 特征 → CameraHead 估计相机内参 → 为像素生成射线 → DepthHead 根据图像和射线预测三维距离。官方代码用点 P=radius×ray，再取 Z 分量作为 result['depth']；项目使用的正是这个以米表示的相机轴向深度。
 
-米制能力来自官方训练的度量监督，以及学到的物体、场景和相机统计规律。本项目只加载官方权重，并未训练模型。预测相机参数有助于解释图像几何，但不能单独消除尺度歧义：投影 u=fX/Z+cx 中同时把 X、Z 放大相同倍数，图像位置不变。因此输出单位是米，并不保证每张图都测准，仍需要 NYUv2 真值评测。
+米制能力来自官方训练的度量监督，以及学到的物体、场景和相机统计规律。Part 2 仅加载官方权重；Part 3 另外开展适配训练。预测相机参数有助于解释图像几何，但不能单独消除尺度歧义：投影 u=fX/Z+cx 中同时把 X、Z 放大相同倍数，图像位置不变。因此输出单位是米，并不保证每张图都测准，仍需要 NYUv2 真值评测。
 
 DA V2 与 UniDepthV2 都有 ViT 编码器；输出含义的区别来自完整模型结构、训练目标、数据及 checkpoint，并非“只有 UniDepth 才是 ViT”。当前视频使用 DA relative checkpoint；DA 官方也有另一套 metric checkpoint，但不是本次视频配置。
 
@@ -20,7 +20,7 @@ DA V2 与 UniDepthV2 都有 ViT 编码器；输出含义的区别来自完整模
 
 项目把整段帧缓存交给官方 infer_video_depth；官方内部每次 forward 输入 [1,32,3,H,W]，输出 [1,32,H,W]。DINOv2 先提取每帧特征，带 temporal attention 的时空预测头在 32 个帧槽之间交换信息。这个 32 是时间窗口长度，不是 32 个互不相关的训练样本。
 
-当前使用 relative checkpoint。窗口、关键帧、补齐、窗口间尺度/偏移对齐和拼接全部来自官方实现；我们的 DA 光流融合没有改动 VDA。
+当前使用 relative checkpoint。窗口、关键帧、补齐、窗口间尺度/偏移对齐和拼接全部来自官方实现；本项目的 UniDepth 适配不改变 VDA。
 
 固定版本常量为 INFER_LEN=32、OVERLAP=10、KEYFRAMES=[0,12,24,25,26,27,28,29,30,31]、INTERP_LEN=8。每次推进 22 个槽。后续窗口前 10 槽取上一窗口实际输入的这些关键帧，组成两个尺度锚点和八个连续重叠槽；并非简单重用前窗最后 10 帧。
 

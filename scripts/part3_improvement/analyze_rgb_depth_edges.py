@@ -326,7 +326,7 @@ def main():
     args.output.mkdir(parents=True)
     cv2.setNumThreads(1)
     start=time.perf_counter()
-    files=[Path(__file__),ROOT/'src/p3_depth/evaluation/rgb_depth_edges.py',ROOT/'src/p3_depth/temporal/fusion.py']
+    files=[Path(__file__),ROOT/'src/p3_depth/evaluation/rgb_depth_edges.py',ROOT/'src/p3_depth/evaluation/edges.py']
     metadata=dict(status='running',started_utc=datetime.now(timezone.utc).isoformat(),
                   task='RGB/GT association only; no training, depth inference or test-image reads',
                   split_file_sha256=sha(args.split),split=config,settings=dict(targets=TARGETS,jumps=JUMPS,tolerances=TOLERANCES,primary_target=.05,primary_jump=.1,primary_tolerance=2),

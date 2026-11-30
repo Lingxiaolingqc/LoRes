@@ -11,7 +11,7 @@
 
 仓库所有者于 2026-10-20 授权：本项目交给助手完成的改动，在验证通过后直接 commit 并 push 到当前任务分支，无需逐次请求确认。助手应在完成后报告提交号、目标分支和验证结果。
 
-1. 在 `docs/task_board.md` 选择任务，写清目标、输入、输出和验收标准。
+1. 在 `docs/experiment_index.md` 选择任务，写清目标、输入、输出和验收标准。
 2. 保存当前工作，从最新 `main` 建一个任务分支。
 3. 实现一个可检查的功能，先跑小样本。
 4. 提交代码、配置、运行说明与小体积结果；查看暂存 diff，确认没有本机路径或大文件。
@@ -28,7 +28,7 @@ git commit -m "Add single-pair stereo baseline"
 git push -u origin feat/stereo-baseline
 ```
 
-分支示例：`feat/depth-evaluation`、`feat/da-v2-inference`、`feat/video-pipeline`、`feat/flow-fusion`。
+分支示例：`feat/depth-evaluation`、`feat/da-v2-inference`、`feat/video-pipeline`、`feat/unidepth-adaptation`。
 
 `main` 保存已检查过的代码或清楚标注状态的文档。未完成工作可使用 Draft PR。发生冲突时保留双方修改意图，解决后重新运行相关检查，不用强制推送覆盖对方提交。
 

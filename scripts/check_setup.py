@@ -11,10 +11,10 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = (
     "README.md", ".gitignore", "pyproject.toml", "CONTRIBUTING.md",
-    "docs/weekly_plan.md", "docs/week1_plan.md", "docs/data_format.md",
-    "docs/evaluation_protocol.md", "docs/open_questions.md", "docs/task_board.md",
+    "PARTS.md", "docs/reproduction.md", "docs/data_format.md",
+    "docs/evaluation_protocol.md", "docs/submission.md", "results/README.md",
     "configs/project.yaml", "configs/paths.example.yaml", "configs/models.example.yaml",
-    "configs/ablations/matrix.yaml", "environments/model_sources.yaml",
+    "configs/sample_efficiency_20261127.json", "environments/model_sources.yaml",
     "src/p3_depth/__init__.py",
 )
 HEADERS = {

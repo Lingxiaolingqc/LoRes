@@ -134,7 +134,7 @@ def main():
         'settings':SETTINGS,'definition':'max four-neighbor abs log-depth difference > log(1.1); both endpoints; 3x3 eroded fixed GT domain; Euclidean 2px match',
         'interpretation':'project depth-discontinuity metric, not a claim of reproducing a published boundary benchmark',
         'per_image_sha256':checksum(output/'per_image.csv'),'summary_sha256':checksum(output/'summary.json'),
-        'implementation_sha256':{name:checksum(ROOT/name) for name in ['scripts/part2_models/evaluate_nyuv2_boundaries.py','src/p3_depth/evaluation/boundary.py','src/p3_depth/temporal/fusion.py','src/p3_depth/evaluation/depth.py']}})
+        'implementation_sha256':{name:checksum(ROOT/name) for name in ['scripts/part2_models/evaluate_nyuv2_boundaries.py','src/p3_depth/evaluation/boundary.py','src/p3_depth/evaluation/edges.py','src/p3_depth/evaluation/depth.py']}})
     print(json.dumps(summary,indent=2))
 
 

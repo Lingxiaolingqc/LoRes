@@ -1,30 +1,28 @@
-# 实验复现与提交材料
+# Submission checklist
 
-采用 Spring 2027 新版任务说明。实验代码、评测和图表入口按 [重跑指南](rerun_by_part.md) 与 [分析流程](analysis_workflow.md) 执行；报告制作和文件打包不属于实验步骤。
+Source: project_AIAA3201_reminder.pdf (8 pages) and Spring 2027 Project 3 taskbook revised 2026-10-31, kept in the parent Projects folder. The reminder specifies December 11, 23:59.
 
-## 报告与已有交付物
+## Deliverables
 
-- 当前报告源码：[研究顺序版](../report/sample_20261109_research/README.md)。本机 PDF 为 `outputs/submission_20261109_research/MMDEVC_Project3_Research_Report.pdf`，正文 8 页、参考文献 1 页。
-- 已有扩展视频包：`outputs/submission_20261109_extension/depth_results_extended.zip`。其中包含上一版扩展报告，未替换为最新研究顺序版；提交时单独选择当前 PDF。
-- 原始数组、视频、PDF 和个人验收指南均不随 Git 同步。报告中的紧凑统计和图片随 Git 保留。
+Upload an outer ZIP to Canvas containing:
 
-历史报告验证、打包、输出迁移工具已移出当前代码树，生成时实现可从 Git 版本 `d55270f` 追溯。已有 provenance 记录和 ZIP 保持原始含义，不能改写哈希来冒充新一次运行。
+1. A real PDF report: CVPR style, 6–8 body pages, references excluded.
+2. A real `depth_results.zip` with predictions/comparisons, quantitative tables, difficult cases and the application demonstration.
+3. `GitHub_Link.txt` pointing to the public repository and the exact submitted commit.
 
-## 从新运行收集提交文件
+Source code belongs in the public GitHub repository; the reminder says not to put raw code on Canvas. A GitHub link does not replace the PDF or the required Project 3 results ZIP. Do not include datasets, pretrained weights, personal acceptance notes or duplicate old reports.
 
-完成各 Part、指标复算、补充实验和实际看图后，按课程要求收集：
+The report abstract ends with the repository URL. Related work must discuss/cite all twelve references specified in the taskbook. The main text covers Part 1 and Part 2 foundations, then the UniDepth adaptation study, ablations, quantitative/qualitative results, efficiency, at least three actual difficult cases and an application.
 
-1. 当前 PDF 和公开 GitHub 仓库链接。
-2. 指定视频的 DA/VDA 对比、主方法和消融对比视频。
-3. 背景虚化应用视频；若使用新阈值，注明阈值及其事后选择性质。
-4. 与报告对应的指标表、运行元数据、困难案例及必要的补充比较。
+## Current scope
 
-视频由实验入口直接生成，可使用系统压缩工具整理为课程要求的 ZIP，无需运行专用报告脚本。打包后检查文件可以打开，表格/帧号/设置对应同一轮实验，不混入数据集、模型权重或个人笔记。
+- Part 1: SGBM with explicit LR control, and frame-wise DA.
+- Part 2: UniDepth metric NYU, VDA relative video, offline/streaming resource control.
+- Part 3: Residual/LoRA design selection, R/L/J/S nested-data study and best/final analysis.
+- Application: metric-depth-aware background blur.
 
-官方 rollercoaster 只有 70 帧，任务文字要求 100 帧；报告已说明使用全部 70 帧且不重复或插帧。这是项目所有者的处理决定，不代表教师确认。视频没有深度 GT；时序诊断下降和虚化变化都不等于深度准确率提升。
+The required video has only 70 frames in the pinned official repository; disclose use of all 70. This is the project owner's handling decision, not a recorded teacher exception.
 
-## 成员最终确认
+## Final review
 
-A 复核数据、单位、GT 区域和课程评测；B 复核视频对应、稳定性、效率和应用。双方阅读报告中的贡献与助手协助说明，并检查 PDF 和视频能在另一台电脑打开。
-
-当前工作分支是 `feat/depth-video-pipeline`。合并 main、通过课程渠道提交或发布 arXiv，由成员决定。生成结果、代码测试通过与成员验收分别记录。
+The generated package is a review copy until members check the prose, contributions, links and media on another computer. Public main and the submitted commit must match. Canvas upload and arXiv publication are separate actions; no upload or publication is performed by packaging.

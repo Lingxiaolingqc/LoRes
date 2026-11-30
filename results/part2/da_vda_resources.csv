@@ -1,0 +1,3 @@
+model,frames,inference_seconds,amortized_ms,peak_allocated_mib,timing_scope
+DA V2 Small,70,2.56876990001183,36.69671285731186,268.97705078125,"synchronized cache RGB to raw depth, official preprocessing and temporal stitching included; excludes load, decode and disk writes"
+VDA Small,70,5.19647659995826,74.2353799994037,2386.35498046875,"synchronized cache RGB to raw depth, official preprocessing and temporal stitching included; excludes load, decode and disk writes"
