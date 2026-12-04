@@ -6,10 +6,8 @@
 !.env.example
 
 # Large local inputs, generated artifacts and upstream checkouts
-/data/*
-!/data/README.md
-/checkpoints/*
-!/checkpoints/README.md
+/data/
+/checkpoints/
 /outputs/*
 !/outputs/README.md
 /third_party/*
