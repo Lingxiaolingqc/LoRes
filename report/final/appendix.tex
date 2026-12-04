@@ -1,6 +1,6 @@
 \documentclass[10pt,twocolumn,letterpaper]{article}
 \usepackage[T1]{fontenc}
-\usepackage[final,pagenumbers]{cvpr}
+\usepackage[pagenumbers]{cvpr}
 \usepackage{graphicx,amsmath,amssymb,booktabs}
 \usepackage[breaklinks,colorlinks,linkcolor=blue,urlcolor=blue]{hyperref}
 \graphicspath{{figures/}}
@@ -13,9 +13,9 @@
 \maketitle
 \appendix
 \section{Initial Residual: what changes actually helped?}
-These validation experiments support the Residual and LoRA choices in Section 5 of the main report. Tables use 577 fitting images (187 scenes) and 218 validation images (62 disjoint scenes). They are design-selection evidence, not independent test confirmations. This appendix adds no training or test inference.
+These validation experiments support the Residual and LoRA choices in \href{https://github.com/Lingxiaolingqc/LoRes/blob/main/report/final/main.pdf}{Section 3.2 of the main report}. Tables use 577 fitting images (187 scenes) and 218 validation images (62 disjoint scenes). They are design-selection evidence, not independent test confirmations. This appendix adds no training or test inference.
 
-The main report's crop, 0.001--10 m clipping and equal per-image aggregation apply. F1 is image-macro boundary F1; Band AR is AbsRel within 2 pixels of GT depth edges; RMSE is in meters. Validation B0 (unchanged UniDepth): AbsRel .120846, RMSE .475687, $\delta_1$ .864816, F1 .451155, Band AR .183047. This differs from the test population.
+The main report's Section 4.2 crop, 0.001--10 m clipping and equal per-image aggregation apply. F1 is image-macro boundary F1; Band AR is AbsRel within 2 pixels of GT depth edges; RMSE is in meters. Validation B0 (unchanged UniDepth): AbsRel .120846, RMSE .475687, $\delta_1$ .864816, F1 .451155, Band AR .183047. This differs from the test population.
 
 R0 uses RGB/depth, a small CNN and additive output $D_0+\Delta D$. Training uses AbsRel, AdamW, batch 8, lr $3\cdot10^{-4}$, an 80-epoch cosine horizon, validation every 2 epochs, minimum 24 epochs and patience of 5 evaluations. Validation uses evaluation mode. Screening uses seed 320112; confirmation adds 320113/320114. Each factor uses R0 as its reference.
 
