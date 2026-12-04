@@ -16,7 +16,7 @@ from p3_depth.residual.records import sha,write_json,snapshot
 def main():
     import argparse
     argparse.ArgumentParser(description=__doc__).parse_args()
-    study=json.loads((ROOT/'configs/residual_study.json').read_text(encoding='utf-8'))
+    study=json.loads((ROOT/'configs/design/residual_study.json').read_text(encoding='utf-8'))
     directory=ROOT/study['output']
     output=directory/'input_diagnostics'
     output.mkdir(exist_ok=True)

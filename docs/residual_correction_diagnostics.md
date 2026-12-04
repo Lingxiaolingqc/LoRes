@@ -32,7 +32,7 @@ Image-level diagnostic quantities are averaged equally across 654 images, then a
 
 ## Read the completed analysis
 
-Open the [findings, three-seed tables and limitations](../results/residual_diagnostics_20261204/README.md). Compact per-image records, source identities and verification records are committed in that same directory. The [report figure](../report/final/figures/residual_corrections.png) shows the fixed examples. Reading these files needs no datasets, model downloads or inference.
+Open the [findings, three-seed tables and limitations](../results/part3/residual_diagnostics/README.md). Compact per-image records and source identities are preserved in that directory's records.zip and hash manifest; the complete original checks remain in the historical archive. The [report figure](../report/final/figures/residual_corrections.png) shows the fixed examples. Reading these files needs no datasets, model downloads or inference.
 
 Full panels and fixed raw arrays remain under `outputs/part3_improvement/residual_diagnostics_20261204/` on the original machine. They are generated artifacts, so a fresh Git clone does not contain them.
 

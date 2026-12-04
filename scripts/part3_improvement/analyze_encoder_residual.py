@@ -128,7 +128,7 @@ def summarize(study):
 
 
 def export_records(study,report):
-    out=ROOT/study['output']; target=ROOT/'results/encoder_residual_records_20261125'
+    out=ROOT/study['output']; target=out/'exported_records'
     paths=[out/name for name in ('design_frozen.json','preflight.json','reference_audit.json','numerical_source.zip','queue.json','features/metadata.json','cleanup.jsonl','failures.jsonl','command_failures.jsonl','residual_selection.json')]
     paths+=list((out/'analysis').rglob('*'))
     for name in report['completed']:
@@ -141,7 +141,7 @@ def export_records(study,report):
         dest=native_path(target/src.relative_to(out)); dest.parent.mkdir(parents=True,exist_ok=True); dest.write_bytes(src.read_bytes())
     text=['# Encoder-feature residual study','',
           'Fixed queue: ES0 -> EF2 -> EF3 -> ESS1 -> EP2 -> EP3; 577 fitting / 218 validation, three seeds.',
-          'No test, all-795 refit, LoRA or sample-efficiency runs. See docs/encoder_residual_plan.md for adaptations.',
+          'No test, all-795 refit, LoRA or sample-efficiency runs. See docs/design_experiments.md for adaptations.',
           '','Completed: '+', '.join(report['completed']), 'Pending: '+', '.join(report['pending']),
           '', '| Method | AbsRel mean +/- SD | RMSE | delta1 | Boundary F1 | Band AbsRel | Parameters |',
           '|---|---:|---:|---:|---:|---:|---:|']

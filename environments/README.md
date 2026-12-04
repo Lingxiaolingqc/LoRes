@@ -1,15 +1,28 @@
-# Environment and official model sources
+# Environment and pretrained models
 
-Use the [verified CUDA environment](cuda.md) and [course-order reproduction commands](../docs/reproduction.md) for the final study. The recorded Windows run used Python 3.13.5 and an RTX 4060 Laptop GPU; dependency versions are in [cuda_environment.json](cuda_environment.json). The package itself supports Python 3.10 or newer, and `scripts/check_setup.py` runs without optional model dependencies.
+The recorded Windows experiments used Python 3.13.5, PyTorch 2.10.0+cu128, torchvision 0.25.0+cu128 and an RTX 4060 Laptop GPU (8,188 MiB physical memory). [cuda_environment.json](cuda_environment.json) records the measured environment; it is not a guarantee for another device.
 
-| Course use | Official implementation | Checkpoint record |
-| --- | --- | --- |
-| Part 1: frame-wise DA V2 Small, relative depth | [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2) | [model_sources.yaml](model_sources.yaml) |
-| Part 2 and Part 3: UniDepthV2 Small, metric depth | [UniDepth](https://github.com/lpiccinelli-eth/UniDepth) | [model_sources.yaml](model_sources.yaml) |
-| Part 2: VDA Small, relative video depth | [Video Depth Anything](https://github.com/DepthAnything/Video-Depth-Anything) | [model_sources.yaml](model_sources.yaml) |
+From the repository root in PowerShell:
 
-The pinned source revisions, checkpoint hashes and download locations are recorded in [model_sources.yaml](model_sources.yaml) and [model_assets.json](model_assets.json). [depth_models.md](depth_models.md) and [unidepth.md](unidepth.md) retain earlier setup and model checks, including metric-checkpoint experiments outside the final video comparison. The formal relative-video run used 70 real frames from the pinned example video; its preparation and evaluation commands are in [reproduction.md](../docs/reproduction.md).
+```powershell
+python -m venv .venv-cuda
+$py = ".\.venv-cuda\Scripts\python.exe"
+& $py -m pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cu128
+& $py -m pip install -r environments/cuda-dependencies.txt --index-url https://pypi.org/simple
+& $py -m pip install -e ".[data,stereo,nyu,video]"
+& $py -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+```
 
-For Middlebury reading and diagnosis, `python -m pip install -e ".[data,stereo]"` supplies the optional data and OpenCV dependencies; no GPU or opencv-contrib package is required. The [Middlebury data record](../docs/middlebury_data.md) documents the original input checks. Model files, datasets and local paths are not stored in Git.
+The final command should report CUDA availability and the actual device. The package declares Python 3.10+, but the measured model environment above used 3.13. Model inference was run without xFormers or upstream training-only custom operators. Stereo uses CPU OpenCV.
 
-`configs/models.example.yaml` is an example of model choices, not a runnable inference configuration. Its `null` values are intentionally unfilled; the pinned sources and actual experiment configurations above define completed runs.
+| Use | Model | Output |
+|---|---|---|
+| Part 1 video | Depth Anything V2 Small | Relative, inverse-depth-like |
+| Part 2 images and Part 3 | UniDepthV2 ViT-S | Camera-axis Z in meters |
+| Part 2 video | Video Depth Anything Small, offline/streaming | Relative depth |
+
+[model_sources.yaml](model_sources.yaml) records official revisions and checkpoint sources. [model_assets.json](model_assets.json) supplies the download and hash checks used by model commands. Historical optional metric DA/VDA entries remain identified separately; they are not the reported relative-video comparison.
+
+Follow [reproduction](../docs/reproduction.md#environment-and-data) to clone the pinned source, download weights and prepare inputs. Preserve upstream licenses. The installation manifest and measured environment are distinct: `cuda-dependencies.txt` is used by pip, while `cuda_environment.json` records the original machine and installed versions.
+
+For reported timing, keep the original model variant, FP16 setting and input size. NYUv2 output is 480x640; video input-size 364 produces a 364x644 model grid and the course cache is 360x640. Do not run training alongside timing measurements.

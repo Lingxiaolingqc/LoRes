@@ -18,12 +18,8 @@
 # Provenance hashes refer to the exact saved bytes, including line endings.
 results/**/*.json -text whitespace=cr-at-eol
 
-# Preserve exact experiment-record hashes, including CSV line endings.
-results/residual_records_20261118/** -text whitespace=cr-at-eol
-
 # Selection-study snapshots freeze exact source bytes before publication.
-configs/fusion_lora_study.json -text whitespace=cr-at-eol
-docs/fusion_lora_study_plan.md -text whitespace=cr-at-eol
+configs/design/fusion_lora_study.json -text whitespace=cr-at-eol
 src/p3_depth/adaptation_study/** -text whitespace=cr-at-eol
 # These existing sources were frozen with CRLF bytes; Python content is unchanged.
 src/p3_depth/residual_inputs/__init__.py -text whitespace=cr-at-eol
@@ -40,19 +36,16 @@ scripts/part3_improvement/run_lora_study.py -text whitespace=cr-at-eol
 
 # Independent StyleSketch candidate uses byte-exact pretraining source snapshots.
 src/p3_depth/stylesketch_residual/** -text whitespace=cr-at-eol
-configs/stylesketch_residual.json -text whitespace=cr-at-eol
-docs/stylesketch_residual_plan.md -text whitespace=cr-at-eol
+configs/design/stylesketch_residual.json -text whitespace=cr-at-eol
 scripts/part3_improvement/run_stylesketch_residual.py -text whitespace=cr-at-eol
 scripts/part3_improvement/analyze_stylesketch_residual.py -text whitespace=cr-at-eol
 scripts/part3_improvement/run_stylesketch_low_memory.py -text whitespace=cr-at-eol
 
 # Encoder feature study preserves pretraining numerical source bytes.
 src/p3_depth/encoder_residual/** -text whitespace=cr-at-eol
-configs/encoder_residual.json -text whitespace=cr-at-eol
-docs/encoder_residual_plan.md -text whitespace=cr-at-eol
+configs/design/encoder_residual.json -text whitespace=cr-at-eol
 scripts/part3_improvement/run_encoder_residual.py -text whitespace=cr-at-eol
 scripts/part3_improvement/analyze_encoder_residual.py -text whitespace=cr-at-eol
-results/encoder_residual_records_20261125/** -text whitespace=cr-at-eol
 scripts/part3_improvement/render_encoder_residual.py -text whitespace=cr-at-eol
 
 # Sample-efficiency configurations and records preserve frozen bytes.
@@ -62,4 +55,8 @@ docs/sample_efficiency_plan_20261127.md -text whitespace=cr-at-eol
 scripts/part3_improvement/run_sample_efficiency.py -text whitespace=cr-at-eol
 scripts/part3_improvement/analyze_sample_efficiency.py -text whitespace=cr-at-eol
 scripts/part3_improvement/evaluate_sample_efficiency.py -text whitespace=cr-at-eol
-results/sample_efficiency_records_20261127/** -text whitespace=cr-at-eol
+
+# Published numerical tables and compressed evidence retain their original bytes.
+results/part3/**/*.csv -text whitespace=cr-at-eol
+configs/design/decoder_reference_features.json -text whitespace=cr-at-eol
+*.zip binary

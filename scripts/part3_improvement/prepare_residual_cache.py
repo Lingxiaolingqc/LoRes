@@ -11,7 +11,7 @@ from p3_depth.residual.cache import prepare_cache
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--config', default='configs/residual_study.json')
+    parser.add_argument('--config', default='configs/design/residual_study.json')
     parser.add_argument('--split', choices=['development', 'test'], default='development')
     parser.add_argument('--limit', type=int)
     args = parser.parse_args()

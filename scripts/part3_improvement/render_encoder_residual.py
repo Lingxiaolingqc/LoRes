@@ -46,8 +46,8 @@ def main():
     def hook(module,args,output):
         for block in study['encoder_blocks']:encoded[f'b{block:02d}']=output[0][block-1].permute(0,3,1,2).detach()
     handle=adapter.model.pixel_encoder.register_forward_hook(hook)
-    old_study=json.loads((ROOT/'configs/fusion_lora_study.json').read_text())
-    ss_study=json.loads((ROOT/'configs/stylesketch_residual.json').read_text())
+    old_study=json.loads((ROOT/'configs/design/fusion_lora_study.json').read_text())
+    ss_study=json.loads((ROOT/'configs/design/stylesketch_residual.json').read_text())
     fm=json.loads((out/'features/metadata.json').read_text()); positions={index:i for i,index in enumerate(fm['ids'])}
     checkpoints={};scores=[];bench=[];previews=[];parities=[]
     with NYUv2Labeled(ROOT/study['data']) as data,torch.inference_mode():

@@ -65,7 +65,7 @@ def run(root, study):
     parity = official_parity(out/'official/conv.py')
     audit_references(root, study)
     pack, features, internal = load_pack(root, study)
-    old_features = json.loads((root/'results/fusion_lora_records_20261119/retained_cache_metadata/stage_cache__development__metadata.json').read_text())
+    old_features = json.loads((root/'configs/design/decoder_reference_features.json').read_text())
     shared_hashes = {name: pack['feature_metadata']['sha256'][name+'.npy'] for name in ('init', 'mid', 'late')}
     assert all(digest == old_features['sha256'][name+'.npy'] for name, digest in shared_hashes.items())
     torch.manual_seed(7320112)

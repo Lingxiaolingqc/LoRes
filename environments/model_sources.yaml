@@ -12,7 +12,7 @@ sources:
       revision: 3bc65d4e14a6786a61acec16453c50e12bf5f338
       filename: depth_anything_v2_metric_hypersim_vits.pth
       sha256: b782898d8a3e8be1f639de33837ed85e9b4b73e40f8f5e5cd99067588d722545
-    verified_environment: environments/cuda.md
+    verified_environment: environments/README.md
     status: nyuv2_standard_test_654_cuda_verified
   unidepth:
     repository: https://github.com/lpiccinelli-eth/UniDepth
@@ -23,7 +23,7 @@ sources:
       file: model.safetensors
       sha256: 93705cb3295dd7476b44911b8a55f5215bf74e8d5eccd27cecdb1b338270a648
       config_sha256: ecc1f898690debe387d10329cca5d9d66a0a447ce83c3a2a7ae3673c7ce43cfe
-    verified_environment: environments/cuda.md
+    verified_environment: environments/README.md
     status: nyuv2_standard_test_654_cuda_verified
   video_depth_anything:
     repository: https://github.com/DepthAnything/Video-Depth-Anything
@@ -37,5 +37,5 @@ sources:
       revision: 256875362cff76724b920335dfb4b29dd611f66e
       filename: video_depth_anything_vits.pth
       sha256: 13379300b739e659f076a59d52e9801bd8d38c541a7e71f73bbca4dcfb013609
-    verified_environment: environments/cuda.md
+    verified_environment: environments/README.md
     status: relative_dev100_test70_offline_cuda_verified

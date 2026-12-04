@@ -65,7 +65,7 @@ def benefit_distribution(reference,candidate):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--config',default='configs/residual_study.json')
+    parser.add_argument('--config',default='configs/design/residual_study.json')
     args=parser.parse_args()
     study=json.loads((ROOT/args.config).read_text(encoding='utf-8'))
     directory=ROOT/study['output']

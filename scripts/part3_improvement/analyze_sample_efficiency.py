@@ -575,7 +575,7 @@ def convergence_plots(out, rows, baseline, cfg):
 
 def export_records(study, complete):
     """Publish compact numerical evidence; leave weights, arrays and logs local."""
-    destination = ROOT / 'results/sample_efficiency_records_20261127'
+    destination = study / 'exported_records'
     destination.mkdir(exist_ok=True)
     relatives = ['frozen.json', 'source.zip', 'subsets.json', 'data_audit.json', 'preflight.json',
                  'command_failures.jsonl', 'environment.json', 'queue.json', 'queue_failures.jsonl',
@@ -684,7 +684,7 @@ def analyze_test(study, cfg, render=False, export=False):
         plots(out, {}, rows, base['metrics'], cfg, phase='Official test (validation-selected best)')
         render_test_cases(out, study, complete, cfg, frozen)
     if export:
-        destination = ROOT/'results/sample_efficiency_records_20261127'
+        destination = study/'exported_records'
         relatives = ['test_frozen.json','test_complete.json','live_bridge.json','test_failures.jsonl','test_queue_launch.json']
         relatives += [p.relative_to(study).as_posix() for p in out.glob('*.json')]
         relatives += [p.relative_to(study).as_posix() for p in out.glob('*.csv')]
@@ -801,7 +801,7 @@ def main():
     parser.add_argument('--render-increments', action='store_true', help='Render adjacent data-count comparisons of the same fixed samples/seed (no inference)')
     parser.add_argument('--render-checkpoints', metavar='RUN_LABEL', help='Render saved best/final fixed samples for one completed development run (no inference)')
     parser.add_argument('--render-stage-parent', metavar='S_RUN_LABEL', help='Compare saved S best/final with their frozen L best parent (no inference)')
-    parser.add_argument('--export-records', action='store_true', help='Copy verified compact records to results/ for version control')
+    parser.add_argument('--export-records', action='store_true', help='Copy numerical records to the local study/exported_records directory')
     parser.add_argument('--saved-study', action='store_true', help='Analysis only: verify archived frozen sources after repository reorganization; training still requires live source identity')
     parser.add_argument('--test', action='store_true', help='Analyze frozen 654-image test outputs; never run inference or choose checkpoints')
     parser.add_argument('--render-test-checkpoints', metavar='RUN_LABEL', help='With --test, render saved B0/best/final fixed test images for one run (no inference)')

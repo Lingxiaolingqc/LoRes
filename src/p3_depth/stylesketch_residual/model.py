@@ -2,7 +2,7 @@
 
 Preserves conv_block, up_conv, Attention_block and CBAM operations. UniDepth
 feature pairing, reduced widths and the shared additive depth head are adaptations.
-See docs/stylesketch_residual_plan.md for exact attribution and differences.
+See docs/design_experiments.md for exact attribution and differences.
 """
 import torch
 from torch import nn

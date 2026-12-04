@@ -7,12 +7,12 @@ from p3_depth.residual.records import sha, write_json, now, identity
 
 
 def load(root):
-    return json.loads((root/'configs/stylesketch_residual.json').read_text(encoding='utf8'))
+    return json.loads((root/'configs/design/stylesketch_residual.json').read_text(encoding='utf8'))
 
 
 def source_paths(root):
-    names = ['configs/stylesketch_residual.json', 'configs/edge_association_split.json',
-             'docs/stylesketch_residual_plan.md', 'scripts/part3_improvement/run_stylesketch_residual.py',
+    names = ['configs/design/stylesketch_residual.json', 'configs/edge_association_split.json',
+             'docs/design_experiments.md', 'scripts/part3_improvement/run_stylesketch_residual.py',
              'src/p3_depth/models/runtime.py', 'src/p3_depth/data/nyuv2.py',
              'src/p3_depth/residual/model.py', 'src/p3_depth/residual/job_schedule.py',
              'src/p3_depth/residual/evaluation.py', 'src/p3_depth/residual/records.py',
@@ -30,7 +30,7 @@ def audit_references(root, study):
         assert sha(root/name) == digest, ('Prior numerical source changed', name)
     split = json.loads((root/study['split']).read_text())
     parent = json.loads((root/study['parent_output']/'cache/development/metadata.json').read_text())
-    original_study = json.loads((root/'configs/fusion_lora_study.json').read_text())
+    original_study = json.loads((root/'configs/design/fusion_lora_study.json').read_text())
     assert original_study['training'] == study['training'] and original_study['protocol'] == study['protocol']
     records = []
     for name in ('F3', 'P3', 'G3'):
@@ -61,7 +61,7 @@ def freeze(root, study, preflight):
     hashes = {p.relative_to(root).as_posix(): sha(p) for p in source_paths(root)}
     official = out/'official/source.json'
     record = {'at': now(), 'status': 'fixed_before_formal_training', 'study': study,
-              'config_sha256': sha(root/'configs/stylesketch_residual.json'), 'source_sha256': hashes,
+              'config_sha256': sha(root/'configs/design/stylesketch_residual.json'), 'source_sha256': hashes,
               'official_source_sha256': sha(official), 'preflight_sha256': sha(out/'preflight.json'),
               'feature_metadata_sha256': sha(out/'features/metadata.json'),
               'reference_audit_sha256': sha(out/'reference_audit.json'),

@@ -114,6 +114,8 @@ def main():
 if __name__ == '__main__':
     try:
         main()
+    except SystemExit:
+        raise
     except BaseException:
         study, _ = load(ROOT)
         append_json(ROOT/study['output']/'engineering_failures.jsonl',

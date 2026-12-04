@@ -49,14 +49,13 @@ def append_json(path, value):
 
 
 def source_files(root):
-    names = ['configs/residual_study.json', 'configs/edge_association_split.json',
-             'docs/residual_research_plan.md', 'src/p3_depth/data/nyuv2.py',
+    names = ['configs/design/residual_study.json', 'configs/edge_association_split.json',
+             'docs/design_experiments.md', 'src/p3_depth/data/nyuv2.py',
              'src/p3_depth/models/runtime.py', 'src/p3_depth/evaluation/course.py',
              'src/p3_depth/evaluation/depth.py', 'src/p3_depth/evaluation/boundary.py',
              'src/p3_depth/evaluation/rgb_depth_edges.py',
              'src/p3_depth/evaluation/edges.py']
-    optional=[root/'configs'/name for name in ('residual_confirmation.json',
-               'residual_combinations.json', 'residual_followup_selection.json')]
+    optional=[root/'configs/design/residual_confirmation.json']
     return [root / x for x in names] + [path for path in optional if path.exists()] + sorted((root / 'src/p3_depth/residual').glob('*.py')) + sorted((root / 'scripts/part3_improvement').glob('*residual*.py'))
 
 

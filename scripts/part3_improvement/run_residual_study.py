@@ -12,14 +12,14 @@ from p3_depth.residual.training import evaluate_bases, run_training
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--config', default='configs/residual_study.json')
+    parser.add_argument('--config', default='configs/design/residual_study.json')
     parser.add_argument('--action', choices=['bases', 'edges', 'train', 'screen', 'confirm'], required=True)
     parser.add_argument('--candidate', default='R0')
     parser.add_argument('--seed', type=int)
     parser.add_argument('--smoke', action='store_true')
     parser.add_argument('--resume', action='store_true')
     parser.add_argument('--candidates', nargs='+', help='Bounded subset of the recorded screening matrix')
-    parser.add_argument('--selection',default='configs/residual_confirmation.json',help='Recorded shortlist used by --action confirm')
+    parser.add_argument('--selection',default='configs/design/residual_confirmation.json',help='Recorded shortlist used by --action confirm')
     args = parser.parse_args()
     study = json.loads((ROOT / args.config).read_text(encoding='utf-8'))
     from p3_depth.residual.locking import study_lock

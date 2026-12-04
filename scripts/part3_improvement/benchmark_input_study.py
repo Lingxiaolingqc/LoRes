@@ -65,7 +65,7 @@ def cached_prediction(root,study,index,rgb,refiner,config,edge_calibration):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--config',default='configs/residual_inputs_study.json')
+    parser.add_argument('--config',default='configs/design/residual_inputs_study.json')
     parser.add_argument('--checkpoints',nargs='+',required=True)
     parser.add_argument('--tag',default='selected_methods')
     args=parser.parse_args();study=json.loads((ROOT/args.config).read_text(encoding='utf-8'))

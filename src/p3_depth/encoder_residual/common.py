@@ -7,7 +7,7 @@ from p3_depth.residual.records import sha, write_json, now
 
 
 def load(root):
-    return json.loads((root/'configs/encoder_residual.json').read_text(encoding='utf8'))
+    return json.loads((root/'configs/design/encoder_residual.json').read_text(encoding='utf8'))
 
 
 def reference_path(root, study, name, seed):
@@ -24,7 +24,7 @@ def audit_references(root, study):
     frozen = json.loads((root/study['reference_output']/'residual_frozen.json').read_text())
     for name, digest in frozen['source_sha256'].items():
         assert sha(root/name) == digest, ('Reference source changed', name)
-    old = json.loads((root/'configs/fusion_lora_study.json').read_text())
+    old = json.loads((root/'configs/design/fusion_lora_study.json').read_text())
     assert study['training'] == old['training'] and study['protocol'] == old['protocol']
     records = []
     for candidate in study['queue']:
@@ -50,8 +50,8 @@ def audit_references(root, study):
 
 
 def source_paths(root):
-    names = ['configs/encoder_residual.json','configs/edge_association_split.json',
-             'docs/encoder_residual_plan.md','scripts/part3_improvement/run_encoder_residual.py',
+    names = ['configs/design/encoder_residual.json','configs/edge_association_split.json',
+             'docs/design_experiments.md','scripts/part3_improvement/run_encoder_residual.py',
              'src/p3_depth/models/runtime.py','src/p3_depth/data/nyuv2.py',
              'src/p3_depth/residual_inputs/model.py','src/p3_depth/residual_inputs/evaluation.py',
              'src/p3_depth/adaptation_study/model.py','src/p3_depth/stylesketch_residual/model.py',

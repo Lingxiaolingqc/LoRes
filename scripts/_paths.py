@@ -2,7 +2,7 @@
 import re
 from _common import ROOT, read_yaml, repo_path
 
-CURRENT_VIDEO_MANIFEST = 'manifests/videos_current.csv'
+CURRENT_VIDEO_MANIFEST = 'manifests/videos.csv'
 
 
 def output_path(key, paths_config='configs/paths.local.yaml', **fields):

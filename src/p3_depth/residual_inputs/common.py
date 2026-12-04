@@ -4,15 +4,15 @@ from pathlib import Path
 from p3_depth.residual.records import sha, identity, write_json, native_path, snapshot as parent_snapshot
 
 def load(root):
-    study=json.loads((root/'configs/residual_inputs_study.json').read_text(encoding='utf8'))
+    study=json.loads((root/'configs/design/residual_inputs_study.json').read_text(encoding='utf8'))
     parent=json.loads((root/study['parent_config']).read_text(encoding='utf8'))
     return study,parent
 
 def snapshot(root,output):
     record=parent_snapshot(root,output)
-    paths=[root/'configs/residual_inputs_study.json',root/'docs/residual_inputs_plan_20261119.md',
+    paths=[root/'configs/design/residual_inputs_study.json',root/'docs/design_experiments.md',
            *sorted((root/'src/p3_depth/residual_inputs').glob('*.py')),
-           *sorted((root/'scripts/part3_improvement').glob('*input_study*.py')),root/'scripts/part3_improvement/analyze_input_test.py']
+           *sorted((root/'scripts/part3_improvement').glob('*input_study*.py'))]
     for path in paths:
         name=path.relative_to(root).as_posix();target=native_path(output/'source_at_run'/name)
         target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(path.read_bytes())

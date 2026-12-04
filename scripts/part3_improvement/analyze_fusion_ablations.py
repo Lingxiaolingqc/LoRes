@@ -99,7 +99,7 @@ def main():
         if len(study['candidates'][winner['method']]['branches'])==3:
             zero=winner['method']+'_zero_mid'
             assert zero in groups and sorted(r['seed'] for r in groups[zero])==study['confirmation_seeds'], 'Run selected zero-middle control before final freeze'
-        source=[*[ROOT/name for name in ('configs/fusion_lora_study.json',study['parent_config'],study['split'],
+        source=[*[ROOT/name for name in ('configs/design/fusion_lora_study.json',study['parent_config'],study['split'],
                     'src/p3_depth/data/nyuv2.py','src/p3_depth/models/runtime.py',
                     'src/p3_depth/evaluation/course.py','src/p3_depth/evaluation/depth.py',
                     'src/p3_depth/evaluation/boundary.py','src/p3_depth/evaluation/rgb_depth_edges.py')],

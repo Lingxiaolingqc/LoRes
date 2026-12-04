@@ -59,6 +59,8 @@ def main():
 
 if __name__=='__main__':
     try: main()
+    except SystemExit:
+        raise
     except BaseException as exc:
         out=ROOT/load(ROOT)['output']; out.mkdir(parents=True,exist_ok=True)
         append_json(out/'command_failures.jsonl',{'arguments':sys.argv,'error':repr(exc),'traceback':traceback.format_exc()})

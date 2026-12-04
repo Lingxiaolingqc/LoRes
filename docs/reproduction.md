@@ -6,7 +6,7 @@ Use a fresh checkout for a new full run. The existing local outputs are complete
 
 ### 1. Environment and local directories
 
-Run the commands below from the repository root in PowerShell. Install the environment using [CUDA setup](../environments/cuda.md), then install the project with its data dependencies:
+Run the commands below from the repository root in PowerShell. Install the environment using [environment setup](../environments/README.md), then install the project with its data dependencies:
 
 ```powershell
 $py = ".\.venv-cuda\Scripts\python.exe"
@@ -21,10 +21,9 @@ $localDirectories = @(
 foreach ($directory in $localDirectories) {
     New-Item -ItemType Directory -Path $directory -Force | Out-Null
 }
-& $py -X utf8 scripts/check_setup.py
 ```
 
-These are the default local paths; they are not included in a fresh clone. If you use external storage, edit `configs/paths.local.yaml` and use those paths for preparation. `check_setup.py` checks the repository scaffold, not dataset contents, downloaded models or GPU readiness.
+These are the default local paths; they are not included in a fresh clone. If you use external storage, edit `configs/paths.local.yaml` and use those paths for preparation.
 
 ### 2. Official source code and pretrained weights
 
@@ -63,8 +62,8 @@ For existing installations, reuse verified files. The model entrypoints check th
 
 | Input | Required location under the default paths | Preparation details |
 |---|---|---|
-| Middlebury trainingQ | The input and GT archives extracted under `data/middlebury/` | [Download links and directory layout](middlebury_data.md#extraction-layout) |
-| NYUv2 labeled data | `data/nyuv2/nyu_depth_v2_labeled.mat` and `data/nyuv2/splits.mat` | [Download links and official split](nyuv2_data.md#files-and-standard-split) |
+| Middlebury trainingQ | The input and GT archives extracted under `data/middlebury/` | [Download links and directory layout](data.md#middlebury) |
+| NYUv2 labeled data | `data/nyuv2/nyu_depth_v2_labeled.mat` and `data/nyuv2/splits.mat` | [Download links and official split](data.md#nyuv2) |
 | Course video | `data/videos/raw/course_rollercoaster_70.mp4` | Copy the clip from the pinned VDA checkout using the command below |
 
 After placing the two NYUv2 files, extract the RGB/depth pairs and copy the supplied video:
@@ -74,7 +73,7 @@ After placing the two NYUv2 files, extract the RGB/depth pairs and copy the supp
 Copy-Item -LiteralPath "third_party/Video-Depth-Anything/assets/example_videos/davis_rollercoaster.mp4" -Destination "data/videos/raw/course_rollercoaster_70.mp4"
 ```
 
-NYUv2 preparation creates `processed/rgb` and `processed/depth`, validates all 1,449 pairs and preserves the official 795/654 split. Use a new inspection output directory when rerunning. The pinned video contains 70 frames at 24 fps; Part 1 prepares its timestamped cache and verifies the registered source. Dataset/sample identities belong in `manifests/`, which stays in Git. See the [video protocol](relative_video.md) for interpretation and display settings.
+NYUv2 preparation creates `processed/rgb` and `processed/depth`, validates all 1,449 pairs and preserves the official 795/654 split. Use a new inspection output directory when rerunning. The pinned video contains 70 frames at 24 fps; Part 1 prepares its timestamped cache and verifies the registered source. Dataset/sample identities belong in `manifests/`, which stays in Git. See the [video protocol](evaluation_protocol.md#video-and-efficiency) for interpretation and display settings.
 
 ### 4. Generated outputs
 
@@ -128,11 +127,11 @@ A new run freezes the current source and is a reproduction attempt, not the orig
 
 Compact JSON/CSV and source snapshots are under [results](../results/README.md). Full saved arrays/checkpoints are local. `analyze_sample_efficiency.py --saved-study --test` verifies the historical archived source and reconstructs analysis from saved outputs without training. To rerun exact historical training, use its recorded source revision; live source checks intentionally reject a mismatch.
 
-Earlier design controls have separate configurations and schedules. Follow their linked plans in [experiment_index.md](experiment_index.md), and keep new runs in an independent checkout/output location. Do not run GPU training and timing benchmarks together.
+Earlier design controls have separate configurations and schedules. Follow the [design experiment protocol](design_experiments.md), and keep new runs in an independent checkout/output location. Do not run GPU training and timing benchmarks together.
 
 ## Explanation of the completed adaptation study
 
-After the final test run, [Residual correction diagnostics](residual_correction_diagnostics.md) inspect the n=577 best checkpoints without retraining. For the completed analysis, open the [results and interpretations](../results/residual_diagnostics_20261204/README.md); no local data or weights are needed to read those records.
+After the final test run, [Residual correction diagnostics](residual_correction_diagnostics.md) inspect the n=577 best checkpoints without retraining. For the completed analysis, open the [results and interpretations](../results/part3/residual_diagnostics/README.md); no local data or weights are needed to read those records.
 
 Recalculation requires the completed study's data, pretrained weights, best checkpoints, frozen source records and saved test metrics/predictions. Follow the [diagnostic commands](residual_correction_diagnostics.md#recalculate-from-a-completed-study): `preflight`, `infer`, `summarize`, then optional `clean`. Pass a new `--output` directory to every phase, and `--study` when using a different completed study. The diagnostic checks both historical and current source layouts. Numerical source, checkpoint or analysis changes cannot reuse an existing diagnostic directory.
 
@@ -142,4 +141,4 @@ Recalculation requires the completed study's data, pretrained weights, best chec
 & $py -X utf8 scripts/application/render_metric_blur.py
 ```
 
-This consumes the final study's saved fixed predictions. It generates paired PNGs and provenance. Report compilation and submission assembly are documented separately in [submission.md](submission.md).
+This consumes the final study's saved fixed predictions. It generates paired PNGs and provenance. Report compilation and submission requirements are in the [report guide](../report/README.md).

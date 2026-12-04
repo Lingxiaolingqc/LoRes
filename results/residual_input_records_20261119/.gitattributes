@@ -1,3 +1,0 @@
-# Preserve indexed evidence bytes, including CSV line endings, on every platform.
-# Generated logs are archival evidence; do not apply source whitespace checks.
-** -text -whitespace

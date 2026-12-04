@@ -14,4 +14,4 @@ CLI entrypoints live in scripts; this folder holds code they import.
 | encoder_residual | Encoder-feature alternatives |
 | sample_efficiency | Final R/L/J/S study, stopping rules and checkpoints |
 
-Source snapshots inside results are historical experiment evidence, separate from this active implementation.
+Source snapshots in the result archives preserve historical experiment implementations. This directory contains the active implementation used by the reproduction commands.

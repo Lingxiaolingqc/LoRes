@@ -1,6 +1,6 @@
 # Sample-Size and Training-Convergence Study (2026-11-27)
 
-This document records the research design frozen on 2026-11-27: compare fixed Residual, LoRA, and combined training routes across labeled-data amounts, including best performance, training stability and speed, stopping-point performance, and incremental gain. Development experiments preceded a frozen NYUv2 evaluation on all 654 official test images. Original experiment and freeze records remain unchanged. The [final analysis](../results/sample_efficiency_records_20261127/test_analysis/final_report.md) records the completed outcomes.
+This document records the research design frozen on 2026-11-27: compare fixed Residual, LoRA, and combined training routes across labeled-data amounts, including best performance, training stability and speed, stopping-point performance, and incremental gain. Development experiments preceded a frozen NYUv2 evaluation on all 654 official test images. Original experiment and freeze records remain unchanged. The [final analysis](../results/part3/sample_efficiency/test_analysis/final_report.md) records the completed outcomes.
 
 ## Methods and data
 
@@ -59,4 +59,4 @@ Each training item runs in its own process and all items run serially. At every 
 
 Retain full configurations, source snapshots, best/final weights, histories, per-image metrics, failures, and recovery records. Before cleaning any data cache, check dependencies and recorded hashes. Never delete original data, official weights, or old experiments. Model weights and large caches remain local; experiment code and compact records are in the repository.
 
-The final records show that all 72 training stages and shared B0, development analysis, image review, and full frozen test evaluation were completed. Data-size performance, convergence and stopping speeds, combination gains, and limitations are in the [final analysis](../results/sample_efficiency_records_20261127/test_analysis/final_report.md). Starting a background queue, passing a smoke check, or generating images alone was not treated as completion.
+The final records show that all 72 training stages and shared B0, development analysis, image review, and full frozen test evaluation were completed. Data-size performance, convergence and stopping speeds, combination gains, and limitations are in the [final analysis](../results/part3/sample_efficiency/test_analysis/final_report.md). Starting a background queue, passing a smoke check, or generating images alone was not treated as completion.

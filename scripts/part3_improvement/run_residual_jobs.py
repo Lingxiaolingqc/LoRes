@@ -22,7 +22,7 @@ class Tee:
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--config',default='configs/residual_study.json')
+    parser.add_argument('--config',default='configs/design/residual_study.json')
     parser.add_argument('--jobs',nargs='+',required=True,help='Immutable JSON files saved before viewing their results')
     parser.add_argument('--resume',action='store_true')
     args=parser.parse_args();study=json.loads((ROOT/args.config).read_text(encoding='utf-8'))

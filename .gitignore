@@ -10,6 +10,7 @@
 /checkpoints/
 /outputs/
 /third_party/
+/tests/
 
 # Python environments and build/cache files
 .venv/
