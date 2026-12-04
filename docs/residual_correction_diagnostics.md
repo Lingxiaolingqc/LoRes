@@ -30,15 +30,43 @@ R/L overlap counts pixels improved over B0 by both, only R, only L or neither. C
 
 Image-level diagnostic quantities are averaged equally across 654 images, then across three seeds, with sample SD. Conditional overlap rates pool pixels within each seed. These descriptive observations supplement the earlier scene-bootstrap performance comparisons; they are not new model-selection tests.
 
-## Reproduction
+## Read the completed analysis
 
-Requires the completed final study, original data/weights and saved best checkpoints. The script checks checkpoint identities, relevant historical numerical source, unchanged model buffers, and agreement with every saved per-image AbsRel/RMSE/delta1. It also checks the saved fixed predictions. The historical relocation of `log_edge_strength` is accepted only after verifying that its function syntax and the importing module are unchanged except for the import path.
+Open the [findings, three-seed tables and limitations](../results/residual_diagnostics_20261204/README.md). Compact per-image records, source identities and verification records are committed in that same directory. The [report figure](../report/final/figures/residual_corrections.png) shows the fixed examples. Reading these files needs no datasets, model downloads or inference.
+
+Full panels and fixed raw arrays remain under `outputs/part3_improvement/residual_diagnostics_20261204/` on the original machine. They are generated artifacts, so a fresh Git clone does not contain them.
+
+## Recalculate from a completed study
+
+Use the model environment from [reproduction](reproduction.md). Recalculation needs the following local inputs:
+
+| Input | Required content |
+|---|---|
+| NYUv2 and original UniDepth | Prepared RGB/depth pairs, pinned official source and pretrained weights |
+| Completed sample-efficiency study | `frozen.json`, `source.zip`, `test_frozen.json` and the recorded experiment configuration |
+| Selected checkpoints | `runs/{R,L,S,J}_n577_seed{320112,320113,320114}/best.pt`, plus each run's configuration |
+| Existing test outputs | `final_test/B0/original/` and each selected run's `best/` result, metrics, per-image scores and fixed predictions |
+
+Complete Part 3's training and test sequence first if these inputs are absent. Recalculation performs 13 inference passes over the same 654 images; it does not train models. Use a new diagnostic output directory to keep the published analysis intact:
 
 ```powershell
 $py = ".\.venv-cuda\Scripts\python.exe"
-& $py -X utf8 scripts/part3_improvement/analyze_residual_corrections.py infer
-& $py -X utf8 scripts/part3_improvement/analyze_residual_corrections.py summarize
-& $py -X utf8 scripts/part3_improvement/analyze_residual_corrections.py clean
+$study = "outputs/part3_improvement/sample_efficiency_20261127"
+$diagnostics = "outputs/part3_improvement/residual_diagnostics_rerun"
+& $py -X utf8 scripts/part3_improvement/analyze_residual_corrections.py preflight --study $study --output $diagnostics
+if ($LASTEXITCODE -ne 0) { throw "Diagnostic preflight failed" }
+& $py -X utf8 scripts/part3_improvement/analyze_residual_corrections.py infer --study $study --output $diagnostics
+if ($LASTEXITCODE -ne 0) { throw "Diagnostic inference failed" }
+& $py -X utf8 scripts/part3_improvement/analyze_residual_corrections.py summarize --study $study --output $diagnostics
+if ($LASTEXITCODE -ne 0) { throw "Diagnostic summary failed" }
+# Optional: remove temporary full-dataset prediction arrays after success.
+& $py -X utf8 scripts/part3_improvement/analyze_residual_corrections.py clean --study $study --output $diagnostics
 ```
 
-Configuration: `configs/residual_diagnostics_20261204.json`. Output: `outputs/part3_improvement/residual_diagnostics_20261204/`. Compact analysis and interpretations: [records](../results/residual_diagnostics_20261204/README.md). Only named temporary B0/R/L prediction arrays are cleaned; fixed arrays, summaries, reproduction checks and original study artifacts remain available.
+`--config` defaults to `configs/residual_diagnostics_20261204.json`; `--study` and `--output` override its paths without editing the recorded configuration. Relative paths are resolved from the repository root. Pass the same options to every phase. The diagnostic covers the declared n=577 best models; other sample counts require a separate analysis design.
+
+`preflight` checks numerical sources, checkpoint identities and output compatibility without loading a model or creating output records. New studies use exact hashes for the current boundary module and edge helper. Historical studies also permit the recorded helper relocation, after checking archive hashes, the unchanged boundary implementation and both edge functions. Inference additionally checks unchanged model buffers, every saved per-image AbsRel/RMSE/delta1 and the fixed predictions.
+
+The originating Git commit stays in `identity.json`. A later documentation-only commit does not invalidate an otherwise identical analysis. Changed analysis code, numerical sources, configuration or checkpoints cannot be mixed into an existing output directory; use a new `--output`. Never edit freeze hashes to bypass a mismatch. The original published output remains tied to its original analysis version.
+
+`summarize` writes tables and panels from the matching inference outputs. `clean` removes only named temporary B0/R/L prediction arrays; fixed arrays, summaries, reproduction checks and original study artifacts remain available.

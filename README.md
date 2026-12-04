@@ -27,20 +27,30 @@ The pinned VDA example has 70 real frames at 24 fps, while the task asks for 100
 
 ## Layout
 
+Included in the repository:
+
 ```text
 scripts/        runnable data, inference, training, evaluation and analysis commands
 src/p3_depth/   actual shared algorithms, model wrappers, losses and metrics
 configs/        settings, fixed splits and experiment specifications
 manifests/      dataset and sample identities
 environments/   pinned official source/checkpoint versions and installation
+docs/           preparation, reproduction and evaluation instructions
 results/        compact records and navigation by course part
 report/final/   current CVPR report source and evidence figures
 tests/          numerical and protocol checks
-data/           local datasets (not in Git)
-checkpoints/    local weights (not in Git)
-third_party/    pinned official implementations (not in Git)
-outputs/        generated arrays, weights, media and submission ZIPs (not in Git)
 ```
+
+The following local directories are created during preparation or execution and are ignored by Git:
+
+| Directory | Contents | Created by |
+|---|---|---|
+| `data/` | Middlebury, NYUv2 and the supplied video | Preparation commands and dataset extraction |
+| `checkpoints/` | Pretrained model weights | Preparation commands and the weight downloader |
+| `third_party/` | Pinned official model repositories | Preparation commands and `git clone` |
+| `outputs/` | Predictions, training checkpoints, figures, videos and submission files | Experiment commands as they save outputs |
+
+Follow [environment and data preparation](docs/reproduction.md#environment-and-data) before running experiments. It lists the directories to create, required downloads and their locations. Paths can be changed in `configs/paths.local.yaml`.
 
 `src` is required experiment code imported by scripts. Historical record folders retain original names and hashes. In `fusion_lora_records_20261119`, fusion means UniDepth feature fusion. Archived source snapshots describe the runs that produced those records.
 

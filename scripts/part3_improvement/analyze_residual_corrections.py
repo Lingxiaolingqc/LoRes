@@ -8,6 +8,7 @@ import argparse
 import ast
 import csv
 import gc
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -88,30 +89,62 @@ def old_folder(study, label):
     return study/'final_test'/label/('original' if label == 'B0' else 'best')
 
 
-def initialize(cfg, out, study):
-    frozen=read(study/'test_frozen.json'); train=read(study/'frozen.json')
-    assert sha(study/'frozen.json') == frozen['source_freeze_sha256']
-    assert len(frozen['test_ids']) == 654 and frozen['fixed_test_preview_ids'] == cfg['fixed_visual_ids']
-    # Verify the numerical modules against the archived training identity. Do not
-    # weaken training's freeze checks or rewrite any historical provenance.
+def verify_numerical_sources(root, study, train):
+    """Accept exact current sources or the verified historical edge relocation."""
     modules=['src/p3_depth/sample_efficiency/model.py','src/p3_depth/residual/model.py',
              'src/p3_depth/adaptation_study/model.py','src/p3_depth/adaptation_study/lora.py',
              'src/p3_depth/residual_inputs/data.py','src/p3_depth/models/runtime.py',
              'src/p3_depth/data/nyuv2.py','src/p3_depth/evaluation/course.py',
-             'src/p3_depth/evaluation/depth.py','src/p3_depth/evaluation/boundary.py']
+             'src/p3_depth/evaluation/depth.py']
     for p in modules:
-        if p == 'src/p3_depth/evaluation/boundary.py':
-            # Main's directory cleanup moved this helper without changing it.
-            with zipfile.ZipFile(study/'source.zip') as z:
-                old=z.read(p).decode('utf8').replace('from p3_depth.temporal.fusion import log_edge_strength',
-                    'from p3_depth.evaluation.edges import log_edge_strength')
-                assert old.splitlines()==(ROOT/p).read_text(encoding='utf8').splitlines()
-                def function(text):
-                    return next(ast.dump(n,include_attributes=False) for n in ast.parse(text).body
-                        if isinstance(n,ast.FunctionDef) and n.name=='log_edge_strength')
-                assert function(z.read('src/p3_depth/temporal/fusion.py').decode()) == function((ROOT/'src/p3_depth/evaluation/edges.py').read_text())
-        else: assert sha(ROOT/p) == train['sources'][p], p
-    modules.append('src/p3_depth/evaluation/edges.py')
+        assert sha(root/p) == train['sources'][p], f'Frozen numerical source changed: {p}'
+    boundary='src/p3_depth/evaluation/boundary.py'
+    edges='src/p3_depth/evaluation/edges.py'
+    if sha(root/boundary) == train['sources'][boundary]:
+        # Fresh studies archive the relocated helper directly.
+        assert sha(root/edges) == train['sources'].get(edges), f'Frozen numerical source changed: {edges}'
+    else:
+        legacy='src/p3_depth/temporal/fusion.py'
+        with zipfile.ZipFile(study/'source.zip') as archive:
+            def archived_source(name):
+                content=archive.read(name)
+                assert hashlib.sha256(content).hexdigest() == train['sources'].get(name), f'Archived source changed: {name}'
+                return content.decode('utf8')
+            old=archived_source(boundary)
+            old_import='from p3_depth.temporal.fusion import log_edge_strength'
+            assert old_import in old, 'Boundary mismatch is not the historical import relocation'
+            relocated=old.replace(old_import, 'from p3_depth.evaluation.edges import log_edge_strength')
+            assert relocated.splitlines() == (root/boundary).read_text(encoding='utf8').splitlines(), 'Boundary implementation changed'
+            old_edges=archived_source(legacy)
+        def function(text, name):
+            return next(ast.dump(n,include_attributes=False) for n in ast.parse(text).body
+                        if isinstance(n,ast.FunctionDef) and n.name==name)
+        current_edges=(root/edges).read_text(encoding='utf8')
+        for name in ('edge_strength', 'log_edge_strength'):
+            assert function(old_edges,name) == function(current_edges,name), f'Relocated helper changed: {name}'
+    return modules+[boundary,edges]
+
+
+def check_output_identity(out, identity, *, create=False):
+    """Keep recorded provenance intact; unrelated commits do not change results."""
+    path=out/'identity.json'
+    if path.exists():
+        previous=read(path)
+        comparable=lambda record: {k:v for k,v in record.items() if k!='git_commit'}
+        assert comparable(previous)==comparable(identity), (
+            'Diagnostic inputs or code changed; use --output with a new directory. '
+            'Existing records are preserved.')
+    elif out.exists() and any(out.iterdir()):
+        raise ValueError('Output is not empty and has no diagnostic identity; choose a new --output directory')
+    elif create:
+        write_json(path,identity)
+
+
+def initialize(cfg, out, study, config_path=CONFIG, *, create_identity=True):
+    frozen=read(study/'test_frozen.json'); train=read(study/'frozen.json')
+    assert sha(study/'frozen.json') == frozen['source_freeze_sha256']
+    assert len(frozen['test_ids']) == 654 and frozen['fixed_test_preview_ids'] == cfg['fixed_visual_ids']
+    modules=verify_numerical_sources(ROOT,study,train)
     assert sha(ROOT/'scripts/part3_improvement/evaluate_sample_efficiency.py') == frozen['evaluation_script_sha256']
     entries={('B0' if x['job']=='B0' else f"{x['job']['method']}_n{x['job']['count']}_seed{x['job']['seed']}"):x for x in frozen['entries']}
     checks={}
@@ -122,14 +155,11 @@ def initialize(cfg, out, study):
             checks[label]=sha(p)
             if method=='S':
                 assert read(study/'runs'/label/'config.json')['parent_lora_sha256']==entries[f'L_n577_seed{seed}']['checkpoints']['best.pt']
-    identity=dict(config=cfg, config_sha256=sha(CONFIG), test_freeze_sha256=sha(study/'test_frozen.json'),
+    identity=dict(config=cfg, config_sha256=sha(config_path), test_freeze_sha256=sha(study/'test_frozen.json'),
         checkpoints=checks, source_sha256={p:sha(ROOT/p) for p in modules},
         inference_source_sha256=sha(ROOT/'scripts/part3_improvement/evaluate_sample_efficiency.py'),
         analysis_source_sha256=sha(Path(__file__)), git_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip())
-    if (out/'identity.json').exists():
-        previous=read(out/'identity.json')
-        assert previous==identity, 'Diagnostic identity changed; use a separate output directory'
-    else: write_json(out/'identity.json',identity)
+    check_output_identity(out,identity,create=create_identity)
     return frozen
 
 
@@ -237,8 +267,8 @@ def run_pass(label, cfg, out, study, frozen, scratch):
         del pipe;gc.collect();torch.cuda.empty_cache()
 
 
-def infer(cfg,out,study):
-    frozen=initialize(cfg,out,study);scratch=out/'scratch';scratch.mkdir(exist_ok=True)
+def infer(cfg,out,study,config_path=CONFIG):
+    frozen=initialize(cfg,out,study,config_path);scratch=out/'scratch';scratch.mkdir(exist_ok=True)
     with study_lock(study/'gpu_worker'):
         run_pass('B0',cfg,out,study,frozen,scratch)
         for seed in cfg['seeds']:
@@ -366,13 +396,36 @@ def clean(out):
         p.unlink()
 
 
-def main():
+def arguments(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('phase',choices=['infer','summarize','clean'])
-    args=parser.parse_args();cfg=read(CONFIG);out=ROOT/cfg['output'];study=ROOT/cfg['study']
-    out.mkdir(parents=True,exist_ok=True)
-    if args.phase=='infer':infer(cfg,out,study)
-    elif args.phase=='summarize':summarize(cfg,out,study)
+    parser.add_argument('phase',choices=['preflight','infer','summarize','clean'])
+    parser.add_argument('--config',type=Path,default=CONFIG,help='Diagnostic JSON; paths are relative to the repository root')
+    parser.add_argument('--study',type=Path,help='Completed sample-efficiency study to inspect')
+    parser.add_argument('--output',type=Path,help='Separate diagnostic output directory; pass the same path to all phases')
+    args=parser.parse_args(argv)
+    args.config=(ROOT/args.config).resolve()
+    cfg=read(args.config)
+    if args.study is not None:cfg['study']=args.study.as_posix()
+    if args.output is not None:cfg['output']=args.output.as_posix()
+    if (cfg['count']!=577 or cfg['checkpoint']!='best' or cfg['methods']!=['R','L','S','J']
+            or cfg['seeds']!=[320112,320113,320114]):
+        parser.error('This diagnostic requires n=577 best checkpoints, methods R/L/S/J and seeds 320112/320113/320114')
+    out=(ROOT/cfg['output']).resolve();study=(ROOT/cfg['study']).resolve()
+    if out==study or out.is_relative_to(study) or study.is_relative_to(out):
+        parser.error('--output must be separate from the training/test study')
+    return args,cfg,out,study
+
+
+def main():
+    args,cfg,out,study=arguments()
+    if args.phase=='preflight':
+        initialize(cfg,out,study,args.config,create_identity=False)
+        print('PASS: sources, checkpoints and output identity; no inference or output writes')
+    elif args.phase=='infer':infer(cfg,out,study,args.config)
+    elif args.phase=='summarize':
+        assert (out/'identity.json').is_file(), 'Run infer in this output directory first'
+        initialize(cfg,out,study,args.config,create_identity=False)
+        summarize(cfg,out,study)
     else:clean(out)
 
 

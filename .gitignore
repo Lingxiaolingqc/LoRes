@@ -8,10 +8,8 @@
 # Large local inputs, generated artifacts and upstream checkouts
 /data/
 /checkpoints/
-/outputs/*
-!/outputs/README.md
-/third_party/*
-!/third_party/README.md
+/outputs/
+/third_party/
 
 # Python environments and build/cache files
 .venv/
