@@ -1,7 +1,7 @@
 {
   "scope": "Historical design selection; 577 fitting/218 validation; no new training or test inference",
   "generated_from_repository_commit": "126c6c5f5dd2dd4021908d0a0033b049ffa7e118",
-  "appendix_tex_sha256": "d0490af98bb9d9f69d0bcd81a8cc1617e476685be4c80f0bcceb3b38ec4ae744",
+  "appendix_tex_sha256": "01e1a77523c460ae059b5c588932becb245fba55c85d4f605ed3461febd571c8",
   "sources_sha256": {
     "results/part3/design/initial/records.zip::analysis/comparison.csv": "b0d82091096160c347c9bdbee6aa5a5b547079c3c8e5dab3a6d3ada1b8865ab3",
     "configs/design/residual_study.json": "ea87ef8f4f48ba2016e8dd218c2c62bf3cb4e18e8299764f2aac6fb86a320c9e",
@@ -47,5 +47,6 @@
     "LSEED"
   ],
   "figure": "figures/design_selection_case.png",
-  "appendix_pdf_sha256": "a29b5fe8233aae8d225e468dd3d348a9cad510f2f7da80105c1732c865aba493"
+  "appendix_pdf_sha256": "a29b5fe8233aae8d225e468dd3d348a9cad510f2f7da80105c1732c865aba493",
+  "appendix_tex_hash_scope": "Committed Git blob bytes (LF); a Windows checkout may convert text line endings."
 }
