@@ -10,6 +10,8 @@ J577 has the lowest mean test best AbsRel in this study, while validation J577-m
 
 ## Design evidence
 
+The [design-selection appendix](../../report/final/appendix.pdf) presents the step-by-step comparison tables and interpretation. The directories below retain the underlying configurations, curves and per-image numerical evidence.
+
 | Experiment | Results |
 |---|---|
 | Initial input/architecture/output/loss controls | [Initial Residual](design/initial/README.md) |

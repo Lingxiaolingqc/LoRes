@@ -1,5 +1,7 @@
 # Residual and LoRA design experiments
 
+For the reported comparisons and selection rationale, read the [design-selection appendix](../report/final/appendix.pdf). The tables distinguish initial one-seed screens from three-seed confirmation and keep validation design scores separate from the final test study.
+
 These experiments support the design-selection section of the report. They use 577 fitting images and 218 scene-disjoint validation images from the fixed [split](../configs/edge_association_split.json). The bounded candidates and numerical settings are in [configs/design](../configs/design). Design choices use validation AbsRel and the declared tie rule; boundary scores, cost and failures are reported alongside it.
 
 ## Experiment families

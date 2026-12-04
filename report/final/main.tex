@@ -151,7 +151,7 @@ LoRA updates a projection as $W'=W+(\alpha/r)BA$, freezing $W$. Encoder/decoder 
 
 J jointly trains this LoRA and F3, totaling 100,817 parameters. Gradients reach LoRA through original depth and the residual feature path. S freezes the matching L validation-best checkpoint and trains a new F3; only 27,089 parameters are trainable in that stage, while inference retains both components and training cost includes the full parent.
 
-Selection follows the predeclared validation AbsRel/tie rule. Historical scores are not equally budgeted final comparisons.
+Selection follows the predeclared validation AbsRel/tie rule. Historical scores are not equally budgeted final comparisons. The separate \href{https://github.com/Lingxiaolingqc/LoRes/blob/main/report/final/appendix.pdf}{design-selection appendix} expands the factor controls, candidate search and boundary tradeoffs.
 
 \subsection{Final training protocol}
 Nested sets contain 100/200/300/400/500/577 fitting images, sharing IDs across all routes and seeds 320112/113/114. The 100-image set covers 100 scenes and all 22 categories; sets of 200 or more cover all 187 fitting scenes. Larger sets contain smaller ones, so 100-to-200 increases both image count and scene coverage.
