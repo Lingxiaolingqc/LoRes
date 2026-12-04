@@ -61,6 +61,10 @@ Compact JSON/CSV and source snapshots are under [results](../results/README.md).
 
 Earlier design controls have separate configurations and schedules. Follow their linked plans in [experiment_index.md](experiment_index.md), and keep new runs in an independent checkout/output location. Do not run GPU training and timing benchmarks together.
 
+## Explanation of the completed adaptation study
+
+After the final test run, [Residual correction diagnostics](residual_correction_diagnostics.md) inspect the existing n=577 best checkpoints without retraining. Run `analyze_residual_corrections.py infer`, then `summarize`, then `clean`. These commands add raw correction maps and matched error/overlap statistics in a separate output folder. They do not overwrite the source-frozen study.
+
 ## Application
 
 ```powershell

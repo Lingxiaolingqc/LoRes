@@ -21,6 +21,8 @@ NYUv2 course test protocol: 654 images, fixed crop/range, no GT scale fitting. O
 
 All 72 stages at 100/200/300/400/500/577 images completed. Zero-data B0 is one shared baseline. All stopped by patience; 31/72 meet the predefined final stability criterion. Best and final checkpoints are reported separately. [Full analysis](results/sample_efficiency_records_20261127/test_analysis/final_report.md).
 
+[Residual correction diagnostics](results/residual_diagnostics_20261204/README.md) inspect the frozen n=577 models: signed correction maps, matched error gains, boundary/interior statistics, overlap with LoRA and the joint model's residual branch. This is post-hoc analysis of existing checkpoints.
+
 The pinned VDA example has 70 real frames at 24 fps, while the task asks for 100. We use all 70 without duplicating exported frames and disclose this discrepancy. This video has no depth GT.
 
 ## Layout

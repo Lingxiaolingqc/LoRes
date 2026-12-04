@@ -4,7 +4,7 @@
 \usepackage{graphicx,amsmath,amssymb,booktabs}
 \usepackage[breaklinks,colorlinks,citecolor=blue,linkcolor=blue,urlcolor=blue]{hyperref}
 \graphicspath{{figures/}}
-\title{How Much Labeled Data Helps?\\Residual and Low-Rank Adaptation for Monocular Metric Depth}
+\title{LoRes: Low-Rank and Residual Adaptation\\for Sample-Efficient Monocular Metric Depth}
 \author{Qinchuan XIAO \qquad Jun Yu Eugene YIP\\HKUST (Guangzhou)\\AIAA3201 Project 3}
 \begin{document}
 \maketitle
@@ -15,6 +15,8 @@ We study depth estimation through classical stereo, pretrained image and video m
 Depth estimates are useful only when their representation and limitations are understood. Stereo obtains correspondences from calibrated views, while monocular prediction relies on learned priors. Convincing relative structure need not have correct metric scale. A lower average depth error also need not preserve thin object boundaries.
 
 Part 1 establishes StereoSGBM and frame-wise Depth Anything V2 (DA); Part 2 evaluates metric UniDepthV2 and Video Depth Anything (VDA). Part 3 compares output correction and internal adaptation of UniDepth as labeled data increases.
+
+We also inspect the learned corrections themselves: where they help or harm, how their gains overlap with LoRA, and whether the residual branch explains the joint model's inference advantage.
 
 We select designs on validation, hold them fixed across nested subsets, and compare accuracy, boundaries, stopping and cost.
 
@@ -193,6 +195,40 @@ More data does not guarantee monotonic test improvements. S500-to-S577 changes A
 
 
 
+\subsection{What does the Residual correct?}
+We diagnose all 654 test images with the three frozen n=577 validation-best seeds. This is post-hoc explanation, not a new selection exercise. We capture the raw additive correction before the positivity floor and verify reconstruction of the saved prediction. For before/after depths, define pixel gain
+\begin{equation}
+g=\frac{|\operatorname{clip}(D_b)-D_{\rm GT}|-|\operatorname{clip}(D_a)-D_{\rm GT}|}{D_{\rm GT}},
+\end{equation}
+using the course clipping and mask; positive means improvement. R's reference is B0, S's is its exact frozen L parent, and J's is its own jointly adapted base before adding the branch. J branch removal is an inference intervention on co-adapted weights, not a separately trained LoRA control.
+
+R's mean absolute correction is 0.1684$\pm$0.0135 m. It improves 61.3\% of pixels and worsens 38.6\%, at $10^{-6}$ AbsRel tolerance. Gaussian high-pass RMS divided by total correction RMS is 0.204$\pm$0.012 at $\sigma=8$ pixels, consistent with broad spatial changes plus local components. This roughness diagnostic does not measure semantic edge recovery.
+
+R's boundary-band AbsRel gain is .02527, versus .02136 in the interior. Interior pixels contribute 94.7\% of total gain but occupy 95.9\% of the region. R also improves depths near boundaries; this need not recover the discontinuities themselves.
+
+Across seeds, 77.8$\pm$2.0\% of R-improved pixels also improve under L, which independently improves 60.7\% of all pixels. Improvement-set intersection-over-union is .641$\pm$.012. Yet 13.6\% improve only under R and 13.1\% only under L: substantial overlap coexists with complementary gains and does not establish complete redundancy.
+
+\begin{center}\begin{minipage}{\linewidth}\centering\small
+\begin{tabular}{lrrr}\toprule
+Route & $|\Delta D|$ (m) & Gain & Band gain\\\midrule
+R & .16838 & .021571 & .025268\\
+S & .00887 & .000289 & .002380\\
+J & .01644 & .000173 & .005862\\\bottomrule
+\end{tabular}
+\captionof{table}{Residual magnitude and AbsRel gains against each route's own pre-residual prediction, n=577, three-seed means. References differ by route.}
+\end{minipage}\end{center}
+
+S's positive pixel benefits (.002097) are largely offset by harms (.001808). One seed selects step 0 and has exactly zero correction; the other two have positive net gains. J similarly combines benefits of .003562 with harms of .003389. These cancellations explain small net gains despite nonzero local changes.
+
+J's own base already achieves mean AbsRel .084121, versus L's .085892; the branch changes it to .083948, harming one seed and helping two. It improves boundary-band error in every seed but reduces F1 in all three, from mean .480219 to .462641. Most of J's inference advantage over L precedes its additive branch. This does not isolate its training-time role: training without the branch might learn a different base. We retain the originally selected checkpoints.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.76\textwidth]{residual_corrections.png}
+\caption{Actual residual outputs for all three predeclared test examples, n=577, seed 320112. Blue moves predictions nearer; red moves them farther, with a shared $[-.5,.5]$ m scale. R makes broad corrections; S/J mostly make much smaller changes. R helps room 0001 but worsens kitchen 0770; dining-room 1449 mixes foreground gains and local harm. Correction size alone does not show correctness. Paired GT/depth/error-gain panels and raw output arrays accompany the report.}
+\label{fig:corrections}
+\end{figure*}
+
 \section{Stopping, Cost and Difficult Cases}
 All stages stopped by patience before the cap. Only 31/72 satisfy our operational stability rule: at least 500 remaining steps with all subsequent validation AbsRel within 1\% of the run's best. Unreached stability is recorded as missing, never zero. Best, stopping and stable convergence are distinct events.
 
@@ -264,7 +300,6 @@ Public code separates commands from implementation. Fixed splits, source snapsho
 The cited authors retain credit for the established models and adaptation modules. Codex assisted with implementation, execution, analysis and drafting. Both named members are responsible for reviewing and presenting the project.
 
 \section{Conclusion}
-Lightweight adaptation improves average NYUv2 metric accuracy with a limited fitting pool. LoRA is already effective at 100 images; combining it with a Residual has data-dependent benefits. More parameters, more samples and lower dense error do not automatically yield sharper boundaries or stable stopped models. Our results support reporting accuracy, boundaries, costs and failed endpoints together.
-\clearpage
+Lightweight adaptation improves NYUv2 metric accuracy with limited labeled data. LoRA is effective at 100 images; combining it with a Residual has data-dependent benefits. Correction diagnostics reveal overlapping gains and cancellation of local benefits by harms. Improved depths near boundaries need not recover discontinuities. Accuracy, boundary quality, cost and failed endpoints should therefore be reported together.
 {\small\bibliographystyle{ieeenat_fullname}\bibliography{references}}
 \end{document}

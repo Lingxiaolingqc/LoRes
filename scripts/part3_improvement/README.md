@@ -8,6 +8,7 @@ The final experiment is R/L/J/S sample efficiency. Read [the frozen plan](../../
 | run_sample_efficiency.py | Nested subsets, preflight, baseline, training or serial queue |
 | evaluate_sample_efficiency.py | Inference bridge, identity freeze and test endpoints |
 | analyze_sample_efficiency.py | Per-image comparisons, scene intervals, curves and panels |
+| analyze_residual_corrections.py | Frozen n=577 residual maps, boundary/interior gains, R/L overlap and J branch intervention |
 | run_residual_study.py / run_input_study.py | Initial factors and input combinations |
 | run_fusion_ablations.py / run_lora_study.py | Feature fusion controls and LoRA parameter search |
 | run_stylesketch_residual.py | Official-inspired SS1 candidate |

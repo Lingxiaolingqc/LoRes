@@ -1,0 +1,16 @@
+{
+  "label": "S_n577_seed320113",
+  "images": 654,
+  "at": "2026-12-04T09:55:53.073796+00:00",
+  "elapsed_seconds": 104.42708970000967,
+  "peak_allocated_mib": 334.205078125,
+  "buffers_unchanged": true,
+  "files": {
+    "nyuv2_0001.npz": "d97c9c4b96af8fb3a862a5efdfa6888b0b42980496edb431cf6d9c7f432de484",
+    "nyuv2_0770.npz": "b94a5613d94ebca51851ac3465bf3afb0029ed67bb448537ad727947f2ca7502",
+    "nyuv2_1449.npz": "5dc9b39a92c197ed7cb4808ec1b58818d5a4f88ba9f03f1f4d30eb99db2679bc",
+    "parent_regions.csv": "cf7a10171bbc81f45cd799eb90243bc91e2ab532064b1113acde327c68110bed",
+    "regions.csv": "6e0841d212c57f3c0f775f72027046de1589718dc56fd198a15b5dd4c29b0849",
+    "reproduction.csv": "98e7d06ad278b06fd234ec709db04313958c6e8ead7ec90364d1333a0b871550"
+  }
+}

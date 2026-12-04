@@ -57,5 +57,20 @@
     },
     "sha256": "b7084b80ce7460eb47e89758d3297dae581887514990223e1d5c9ced0811ba56",
     "display": "RGB/GT from official MAT; shared depth 0-10m; error clipped for display at 1m; gray outside course domain; AR=per-image course AbsRel"
+  },
+  "residual_corrections.png": {
+    "sources": {
+      "outputs/part3_improvement/residual_diagnostics_20261204/runs/R_n577_seed320112/nyuv2_0001.npz": "05ed8ce246cea56b94a1f13ca7c0cfc2ea805577a65af3573b6587f25eccbe5e",
+      "outputs/part3_improvement/residual_diagnostics_20261204/runs/R_n577_seed320112/nyuv2_0770.npz": "8b0e50ff1866d2bf5b09d704f214dd42c0ee5799c6bb3333c434a7a8e4c37500",
+      "outputs/part3_improvement/residual_diagnostics_20261204/runs/R_n577_seed320112/nyuv2_1449.npz": "fa85c82c7e14abdfcb38e0f3cb5b862f4f4543a18038bfb07b36951155ebaef6",
+      "outputs/part3_improvement/residual_diagnostics_20261204/runs/S_n577_seed320112/nyuv2_0001.npz": "1d49f90d278c09db5ef5010a5711ddc61c50f304916fb2093d1c3cb666cfdc3a",
+      "outputs/part3_improvement/residual_diagnostics_20261204/runs/S_n577_seed320112/nyuv2_0770.npz": "859b84d702b9b5697434b1af1bcf1f4ce60357f22de69fc322d5e3290f681ddc",
+      "outputs/part3_improvement/residual_diagnostics_20261204/runs/S_n577_seed320112/nyuv2_1449.npz": "6292f7a93aa0cf1ea17566f4b1d26c5103c59540bc41479e2b09f1565caa54a4",
+      "outputs/part3_improvement/residual_diagnostics_20261204/runs/J_n577_seed320112/nyuv2_0001.npz": "86fa1a80c4f43235cc9286a4148958a25c96fb48d98653670088475db6bc940a",
+      "outputs/part3_improvement/residual_diagnostics_20261204/runs/J_n577_seed320112/nyuv2_0770.npz": "9ec06261dad2de944bde405165f3a501057f8e607830634b94301e90cdf92f3a",
+      "outputs/part3_improvement/residual_diagnostics_20261204/runs/J_n577_seed320112/nyuv2_1449.npz": "46575fe1fce56d1672c3848ef3cc66932939a27b0afaa25d279deefa01a818a3"
+    },
+    "sha256": "8e77c68163da3c1a96ee80ef3e1a553b6f9134eb6450848b889e2793421a15bf",
+    "display": "All three predeclared test IDs, first seed 320112, n=577 validation-best. Raw residual before positivity floor, exact bilinear upsampling. Shared -0.5 to +0.5 m scale; negative nearer, positive farther. R baseline B0; S baseline exact L parent; J baseline own adapted base."
   }
 }

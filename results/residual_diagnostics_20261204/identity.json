@@ -1,0 +1,68 @@
+{
+  "config": {
+    "scope": "Post-hoc explanation of frozen n=577 validation-best models; no selection, training or test-time fitting",
+    "study": "outputs/part3_improvement/sample_efficiency_20261127",
+    "output": "outputs/part3_improvement/residual_diagnostics_20261204",
+    "count": 577,
+    "seeds": [
+      320112,
+      320113,
+      320114
+    ],
+    "methods": [
+      "R",
+      "L",
+      "S",
+      "J"
+    ],
+    "checkpoint": "best",
+    "fixed_visual_ids": [
+      1,
+      770,
+      1449
+    ],
+    "visual_seed": 320112,
+    "gain_epsilon_absrel": 1e-06,
+    "highpass_gaussian_sigma_px": 8,
+    "correction_display_limit_m": 0.5,
+    "gain_display_limit_absrel": 0.15,
+    "hypotheses": [
+      "R corrections may be spatially smooth, improving depth values more than discontinuities.",
+      "R and L may improve overlapping pixels, leaving less useful correction for S.",
+      "J may depend on its residual branch even if its total advantage over independently trained L is modest."
+    ],
+    "interpretation": "Map and overlap diagnostics are descriptive. J branch removal is an inference intervention on co-adapted weights, not a retrained LoRA control. Gaussian high-pass RMS is a scale-dependent roughness diagnostic, not an orthogonal energy fraction."
+  },
+  "config_sha256": "7e24ca9070d316f511f3939f826ddd51047fa6b4810e41903d88daa3bd256541",
+  "test_freeze_sha256": "17d91070624666a7c7754d275bffaf20e53bdff912efa4cc5bfc1f6e1a28788a",
+  "checkpoints": {
+    "R_n577_seed320112": "cc888aceb2e1e5adbe8a010d007d1c494b98e143430c3bd55029248305e680b0",
+    "R_n577_seed320113": "97bfa134ba1bd4d0e55370e1d2c06f4abfbe8e1bd6dbac7c80c896093991c9ce",
+    "R_n577_seed320114": "d9db6b6e18277262e6753b0f744d47688e899bb5254797e1845b057a4615b6b5",
+    "L_n577_seed320112": "7544ddef2d65f8ffb89f556f5cc64f1157e165392ec9d1c90e3652fc77c824ce",
+    "L_n577_seed320113": "f2e09b7df0577a932a71b9363626810e51f39c6c6cfbf2f3c2bff870855010d4",
+    "L_n577_seed320114": "82ea67278193d3239276a792e78cf971515b4a035385afc5efe8b757ae8a5d4a",
+    "S_n577_seed320112": "cfa25d5bf5db89e6c156747225a33964922ff3fc6b4a0aad91eda8f91e3ac545",
+    "S_n577_seed320113": "220d44b4369da9641cf146bea81e408a9bc77251d24afddf866553afc0bdac46",
+    "S_n577_seed320114": "82bed47e54d49aface557223218195318f48fc4b393f572d87f5670627f11c53",
+    "J_n577_seed320112": "1fc55344891f054bd3c45e7ab3920af5b9e87bec82f34603613dd3e5179b754c",
+    "J_n577_seed320113": "ab641b3f2ec3af20d371d12f5aea1a1c11877993331288d5012c3e4cdbc606e6",
+    "J_n577_seed320114": "a4526f2631889e69d8adf4b62f506ee89877ba71ae0039577aa86b0d95aee1ea"
+  },
+  "source_sha256": {
+    "src/p3_depth/sample_efficiency/model.py": "a74542584b6374cb155fc5a47b63958a3772edc1d2f54e49431c636899a8fd09",
+    "src/p3_depth/residual/model.py": "c4942301aa5c8b0a731b85f1452128cdec6a633bfd8f9ae2f93b5fa5e74ee828",
+    "src/p3_depth/adaptation_study/model.py": "e980b98e1f3761f5274d92822dfc69bce89a46527c5fc943f562feefcc27eddd",
+    "src/p3_depth/adaptation_study/lora.py": "b10b9d6624db2f628252a4a57db6f285a8186d732ecf74f0eb94bd11cd346b55",
+    "src/p3_depth/residual_inputs/data.py": "b471d2ced6ced09434282a95abce9dca3fd3dd5e89f1efb698c6f36f1ca8a3cb",
+    "src/p3_depth/models/runtime.py": "2d93b6074a2b524e5c3a96cb0034d7fd5cd26599d7b9d1b2d34860381325eb99",
+    "src/p3_depth/data/nyuv2.py": "712d14614738689ca3333d297894c620e27fb779e32f98ab282b228fac83f8c6",
+    "src/p3_depth/evaluation/course.py": "dae680a3446415548b53c7a74f5424f2d22097ea40f72ee03898fae3df11ebaf",
+    "src/p3_depth/evaluation/depth.py": "e2c0c1b533680f67077dd3dbcd9b00cd1cbdec8cf41b6fc0ce0b5ff3000f0433",
+    "src/p3_depth/evaluation/boundary.py": "5a286a9f8da2b500fc026e0767b9e1263f5b5abe80e4767234051b0498b73c69",
+    "src/p3_depth/evaluation/edges.py": "821308ef3cf4c023cad3b8df97d2b300c149879179d5a44fc16c0c4b4fef54ba"
+  },
+  "inference_source_sha256": "f699a436672dc074443fc01ed8ef9b4c5eb9850910cafb8d9e4515d5e3f6198b",
+  "analysis_source_sha256": "dad918a70f6b3f300f0fdc8a6e2c8c23265fd8f3597664fcad8671a1a6e50e1e",
+  "git_commit": "3b1b37c7de459c358cb93a7ee3809efad3c99cb8"
+}

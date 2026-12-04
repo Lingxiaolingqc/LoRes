@@ -10,6 +10,8 @@ J577 has the lowest mean test best AbsRel in this experiment, but validation J57
 
 ## Design evidence
 
+[Residual correction diagnostics](../residual_diagnostics_20261204/README.md) add a post-hoc explanation of the n=577 results: raw correction maps, boundary/interior benefits and harms, overlap with LoRA, and the residual branch within jointly trained weights. [Protocol](../../docs/residual_correction_diagnostics.md).
+
 | Step | Records |
 |---|---|
 | Inputs / architecture / output / loss controls | [Initial Residual](../residual_records_20261118/) |

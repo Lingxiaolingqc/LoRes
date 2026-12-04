@@ -1,0 +1,75 @@
+{
+  "scope": "Direct visual inspection of all three predeclared examples and all three residual routes; seed 320112; no ranking or model selection from these images.",
+  "display": "Shared raw-correction limits -0.5 to +0.5 m; shared clipped-AbsRel gain limits -0.15 to +0.15. White/neutral means small displayed change, not necessarily exact zero.",
+  "reference": "R versus B0; S versus its exact frozen LoRA parent; J versus its own adapted base with the residual branch removed.",
+  "cases": [
+    {
+      "sample_id": "nyuv2_0001",
+      "observation": "R applies a broad negative correction across the room; the gain map is predominantly positive, with localized harm near outlines. S and J changes are much smaller at the common scale and slightly worsen this image relative to their own pre-residual prediction.",
+      "values": {
+        "R": {
+          "image_absrel_gain": 0.04944928486643477,
+          "raw_mean_absolute_correction_m": 0.16659480333328247,
+          "source_sha256": "05ed8ce246cea56b94a1f13ca7c0cfc2ea805577a65af3573b6587f25eccbe5e"
+        },
+        "S": {
+          "image_absrel_gain": -0.002097943228601818,
+          "raw_mean_absolute_correction_m": 0.00783276092261076,
+          "source_sha256": "1d49f90d278c09db5ef5010a5711ddc61c50f304916fb2093d1c3cb666cfdc3a"
+        },
+        "J": {
+          "image_absrel_gain": -0.00021526514865669415,
+          "raw_mean_absolute_correction_m": 0.009092309512197971,
+          "source_sha256": "86fa1a80c4f43235cc9286a4148958a25c96fb48d98653670088475db6bc940a"
+        }
+      }
+    },
+    {
+      "sample_id": "nyuv2_0770",
+      "observation": "R moves much of the kitchen nearer and increases error across large wall/cabinet/worktop regions; local positive gains coexist with the negative net result. S and J make small corrections and modestly improve their respective parents on this image. This does not establish improvement over B0.",
+      "values": {
+        "R": {
+          "image_absrel_gain": -0.036407527888754475,
+          "raw_mean_absolute_correction_m": 0.10998903214931488,
+          "source_sha256": "8b0e50ff1866d2bf5b09d704f214dd42c0ee5799c6bb3333c434a7a8e4c37500"
+        },
+        "S": {
+          "image_absrel_gain": 0.0038688894001535678,
+          "raw_mean_absolute_correction_m": 0.00833218265324831,
+          "source_sha256": "859b84d702b9b5697434b1af1bcf1f4ce60357f22de69fc322d5e3290f681ddc"
+        },
+        "J": {
+          "image_absrel_gain": 0.0038266416878566254,
+          "raw_mean_absolute_correction_m": 0.007175612263381481,
+          "source_sha256": "9ec06261dad2de944bde405165f3a501057f8e607830634b94301e90cdf92f3a"
+        }
+      }
+    },
+    {
+      "sample_id": "nyuv2_1449",
+      "observation": "R reduces errors over much of the foreground chair/table area while some background and outline regions worsen. S has localized outline corrections with small net harm; J has small outline-linked corrections and a near-zero positive net gain. The panels do not show general recovery of missing thin structures.",
+      "values": {
+        "R": {
+          "image_absrel_gain": 0.01926228457615296,
+          "raw_mean_absolute_correction_m": 0.1053449958562851,
+          "source_sha256": "fa85c82c7e14abdfcb38e0f3cb5b862f4f4543a18038bfb07b36951155ebaef6"
+        },
+        "S": {
+          "image_absrel_gain": -0.0012218230348991822,
+          "raw_mean_absolute_correction_m": 0.01275679375976324,
+          "source_sha256": "6292f7a93aa0cf1ea17566f4b1d26c5103c59540bc41479e2b09f1565caa54a4"
+        },
+        "J": {
+          "image_absrel_gain": 8.228575327666159e-05,
+          "raw_mean_absolute_correction_m": 0.009443718008697033,
+          "source_sha256": "46575fe1fce56d1672c3848ef3cc66932939a27b0afaa25d279deefa01a818a3"
+        }
+      }
+    }
+  ],
+  "limits": [
+    "These three cases are not estimates of population frequency.",
+    "Large corrections may help or harm; output maps are not attribution to particular input feature channels.",
+    "J branch removal changes the inference computation of co-adapted weights; it does not reproduce independent LoRA training."
+  ]
+}
