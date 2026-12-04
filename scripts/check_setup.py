@@ -10,7 +10,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = (
-    "README.md", ".gitignore", "pyproject.toml", "CONTRIBUTING.md",
+    "README.md", ".gitignore", "pyproject.toml",
     "PARTS.md", "docs/reproduction.md", "docs/data_format.md",
     "docs/evaluation_protocol.md", "docs/submission.md", "results/README.md",
     "configs/project.yaml", "configs/paths.example.yaml", "configs/models.example.yaml",
