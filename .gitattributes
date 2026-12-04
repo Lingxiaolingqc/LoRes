@@ -58,5 +58,4 @@ scripts/part3_improvement/evaluate_sample_efficiency.py -text whitespace=cr-at-e
 
 # Published numerical tables and compressed evidence retain their original bytes.
 results/part3/**/*.csv -text whitespace=cr-at-eol
-configs/design/decoder_reference_features.json -text whitespace=cr-at-eol
 *.zip binary

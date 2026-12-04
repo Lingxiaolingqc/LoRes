@@ -1,6 +1,13 @@
 # Reproduction, in course order
 
-Use a fresh checkout for a new full run. The existing local outputs are completed, source-frozen evidence; do not delete their freeze files or change hashes to resume after a code change.
+Start from a fresh checkout on Windows with an NVIDIA CUDA GPU:
+
+```powershell
+git clone https://github.com/Lingxiaolingqc/LoRes.git
+Set-Location LoRes
+```
+
+Run the sections in order. Data, pretrained weights and generated outputs are not included in Git. No private files or earlier experiment runs are required for the main sequence. Keep the source unchanged after training starts so that resume and evaluation identity checks agree.
 
 ## Environment and data
 
@@ -23,7 +30,7 @@ foreach ($directory in $localDirectories) {
 }
 ```
 
-These are the default local paths; they are not included in a fresh clone. If you use external storage, edit `configs/paths.local.yaml` and use those paths for preparation.
+Use the default directory layout for this complete sequence. `paths.local.yaml` configures the Part 1/2 data locations and official model/checkpoint roots; it is not a global override for every experiment. Part 3 also reads data/cache/output paths from `configs/sample_efficiency_20261127.json`, and its split reader uses `data/nyuv2/splits.mat`. Keep those default paths (directory links to external storage are acceptable).
 
 ### 2. Official source code and pretrained weights
 
@@ -121,13 +128,13 @@ The original configuration points to shared cache locations whose names reflect 
 & $py -X utf8 scripts/part3_improvement/analyze_sample_efficiency.py --test --render
 ```
 
-A new run freezes the current source and is a reproduction attempt, not the original experiment identity. Shapes, gradients, frozen parameters and cached/live prediction agreement are checked before training. The 577/218/654 split and fixed sample IDs remain unchanged. No new all-795 refit is part of this sequence.
+The freeze command requires all 72 stages, numerical summaries and the cached/live inference bridge. A manually authored visual review is optional; absence is recorded as null and does not block numerical evaluation. A new run freezes the current source and is a reproduction attempt, not the original experiment identity. Shapes, gradients, frozen parameters and cached/live prediction agreement are checked before training. The 577/218/654 split and fixed sample IDs remain unchanged. No new all-795 refit is part of this sequence.
 
-## Saved historical evidence
+## Published results and design controls
 
-Compact JSON/CSV and source snapshots are under [results](../results/README.md). Full saved arrays/checkpoints are local. `analyze_sample_efficiency.py --saved-study --test` verifies the historical archived source and reconstructs analysis from saved outputs without training. To rerun exact historical training, use its recorded source revision; live source checks intentionally reject a mismatch.
+Open [results](../results/README.md) to read the reported tables without running models. Each `records.zip` contains original configurations, curves and per-image metrics; its manifest verifies those bytes. Extract it into a separate directory for inspection. It is not a pretrained-checkpoint download and should not be copied over a new run's outputs. The commands above train the selected methods and regenerate their predictions and figures.
 
-Earlier design controls have separate configurations and schedules. Follow the [design experiment protocol](design_experiments.md), and keep new runs in an independent checkout/output location. Do not run GPU training and timing benchmarks together.
+The earlier design comparisons have separate configurations and schedules. To reproduce them, follow [design experiments](design_experiments.md) in a second fresh checkout: their seven-feature cache has a different schema from the three-feature cache above. Do not combine the two workflows in one output tree or run training alongside timing measurements.
 
 ## Explanation of the completed adaptation study
 

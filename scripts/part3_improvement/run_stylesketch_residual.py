@@ -27,7 +27,7 @@ class Tee:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('phase', choices=['prepare', 'preflight', 'train'])
+    parser.add_argument('phase', choices=['source', 'prepare', 'preflight', 'disk-inputs', 'train'])
     parser.add_argument('--seeds', nargs='+', type=int)
     parser.add_argument('--resume', action='store_true')
     args = parser.parse_args()
@@ -35,13 +35,18 @@ def main():
     out = ROOT/study['output']
     out.mkdir(parents=True, exist_ok=True)
     with (out/(args.phase+'.log')).open('a', encoding='utf8') as log, redirect_stdout(Tee(sys.stdout, log)), redirect_stderr(Tee(sys.stderr, log)), study_lock(out):
-        if args.phase == 'prepare':
-            from p3_depth.stylesketch_residual.data import prepare
-            audit_references(ROOT, study)
-            prepare(ROOT, study)
+        if args.phase in ('source', 'prepare'):
+            from p3_depth.stylesketch_residual.data import prepare, prepare_official
+            prepare_official(ROOT, study)
+            if args.phase == 'prepare':
+                audit_references(ROOT, study)
+                prepare(ROOT, study)
         elif args.phase == 'preflight':
             from p3_depth.stylesketch_residual.preflight import run
             run(ROOT, study)
+        elif args.phase == 'disk-inputs':
+            from p3_depth.stylesketch_residual.low_memory import prepare
+            prepare(ROOT, study)
         else:
             from p3_depth.stylesketch_residual.training import train
             selected = args.seeds or study['seeds']

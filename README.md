@@ -4,7 +4,7 @@ AIAA3201 Project 3 · Qinchuan XIAO / Jun Yu Eugene YIP · Spring 2027 task spec
 
 We reproduce classical stereo and pretrained single-image/video depth baselines, then investigate feature-based residual correction and low-rank adaptation (LoRA) of UniDepthV2 with limited labeled data. We compare independent, joint and staged training, including accuracy, boundaries, training stability and cost.
 
-[Report](report/final/main.pdf) · [Run the experiments](docs/reproduction.md) · [Results](results/README.md) · [Historical archive](docs/history.md)
+[Report](report/final/main.pdf) · [Run the experiments](docs/reproduction.md) · [Results](results/README.md)
 
 ## Experiments and implementation
 
@@ -46,4 +46,4 @@ The specified VDA video contains 70 real frames at 24 fps in the pinned reposito
 
 Preparation creates ignored local `data/`, `checkpoints/` and `third_party/` directories. Experiments create `outputs/`. Follow [reproduction](docs/reproduction.md) for their contents and locations; set machine paths in `configs/paths.local.yaml`.
 
-The complete pre-cleanup source, development tests and process records remain accessible through the [archive](docs/history.md). Historical numerical identities are preserved; completed runs reject incompatible source changes.
+Start with the report, the result summaries or the reproduction guide above. Each reported study retains its configurations, training curves and per-image metrics in the corresponding result archive.

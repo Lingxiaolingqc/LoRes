@@ -18,6 +18,37 @@ MODULES = {'early': 'ups.0', 'early_skip': 'process_features.1',
            'late': 'ups.2', 'late_projected': 'depth_mlp.2'}
 
 
+def prepare_official(root, study):
+    """Obtain the pinned reference modules used by the official parity check."""
+    from urllib.request import urlopen
+    commit = '0214b46d51a7cd6e50674b4e4461adb3f720aedc'
+    blobs = {'stylesketch.py': '26be24f85449c00757c7867d5ce0a269046210de',
+             'conv.py': 'cecc7e852da56dd850de21541d073bbf73e2701d'}
+    folder = root/study['output']/'official'
+    folder.mkdir(parents=True, exist_ok=True)
+    records = []
+    for name, expected in blobs.items():
+        relative = 'sketch/stylesketch_utils/' + name
+        url = f'https://raw.githubusercontent.com/kwanyun/StyleSketch/{commit}/{relative}'
+        path = folder/name
+        if path.exists():
+            content = path.read_bytes()
+        else:
+            with urlopen(url, timeout=60) as response:
+                content = response.read()
+        actual = hashlib.sha1(b'blob ' + str(len(content)).encode() + b'\0' + content).hexdigest()
+        if actual != expected:
+            raise ValueError(f'Official StyleSketch blob differs: {name}')
+        if not path.exists():
+            path.write_bytes(content)
+        records.append({'path': relative, 'url': url, 'git_blob': actual,
+                        'sha256': hashlib.sha256(content).hexdigest()})
+    # Preserve existing provenance (including the original recorded response).
+    if not (folder/'source.json').exists():
+        write_json(folder/'source.json', {'commit': commit, 'files': records})
+    print('PASS pinned StyleSketch reference source; no training')
+
+
 def state_digest(model):
     digest = hashlib.sha256()
     for key, value in model.state_dict().items():

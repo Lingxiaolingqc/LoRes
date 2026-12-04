@@ -2,10 +2,12 @@
 
 The recorded Windows experiments used Python 3.13.5, PyTorch 2.10.0+cu128, torchvision 0.25.0+cu128 and an RTX 4060 Laptop GPU (8,188 MiB physical memory). [cuda_environment.json](cuda_environment.json) records the measured environment; it is not a guarantee for another device.
 
+The supported reproduction commands target Windows and an NVIDIA CUDA GPU. The training queues use Windows memory APIs; Linux/macOS execution is not validated. Install Python 3.13 before following the recorded environment.
+
 From the repository root in PowerShell:
 
 ```powershell
-python -m venv .venv-cuda
+py -3.13 -m venv .venv-cuda
 $py = ".\.venv-cuda\Scripts\python.exe"
 & $py -m pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cu128
 & $py -m pip install -r environments/cuda-dependencies.txt --index-url https://pypi.org/simple

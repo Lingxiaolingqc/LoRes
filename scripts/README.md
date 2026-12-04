@@ -9,4 +9,4 @@ Run commands from the repository root in the configured [environment](../environ
 | [Part 3](part3_improvement/README.md) | prepare_sample_cache, run_sample_efficiency, evaluate_sample_efficiency, analyze_sample_efficiency, analyze_residual_corrections |
 | [Application](application/README.md) | render_metric_blur |
 
-Root preparation scripts obtain model assets and prepare data. Underscore-prefixed files are imported helpers. Analysis/rendering scripts produce the reported statistics and figures from saved outputs. Design-selection experiments follow [their protocol](../docs/design_experiments.md). Development-only checks and old standalone entrypoints remain in the [archive](../docs/history.md).
+Root preparation scripts obtain model assets and prepare data. Underscore-prefixed files are imported helpers. Analysis/rendering scripts produce the reported statistics and figures from saved outputs. Design-selection experiments follow [their protocol](../docs/design_experiments.md).

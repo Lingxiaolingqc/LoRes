@@ -12,9 +12,9 @@
 | run_residual_study.py / run_residual_jobs.py | Initial factors and retained combination controls |
 | run_input_study.py | Additional input designs |
 | run_adaptation_selection.py | Decoder fusion selection and independent LoRA search |
-| run_stylesketch_residual.py | SS1 preparation, preflight and training |
+| run_stylesketch_residual.py | SS1 pinned source, features, preflight, disk inputs and training |
 | run_encoder_residual.py | ES0, EF2, EF3, ESS1, EP2 and EP3 |
 
 The shared feature/model implementations live in `src/p3_depth/`. Numerical preflights remain necessary for the training queues. The SS1 low-memory recovery entrypoint is retained for its recorded storage backend. Reports use distinct historical epoch budgets and final step budgets.
 
-All new output and optional record exports stay under the configured local study. Published results are not overwritten automatically. `analyze_sample_efficiency.py --saved-study --test` verifies archived source identities before reading historical saved outputs. Exact old training uses its recorded source rather than bypassing a freeze.
+All new output and optional record exports stay under the configured local study. Published results are not overwritten automatically. Follow the main guide for a new run; published numerical records can be inspected separately without data or model downloads.

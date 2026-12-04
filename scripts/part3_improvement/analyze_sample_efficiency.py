@@ -853,7 +853,7 @@ def main():
               'pending': pending, 'baseline': baseline, 'groups': groups,
               'freeze_sha256': sha(study / 'frozen.json'), 'analysis_script_sha256': sha(Path(__file__)),
               'shared_cache_cost': {'feature_extraction_seconds': feature_metadata['elapsed_seconds'],
-                                    'scope': 'Historical shared 795-image seven-feature extraction; includes more branches than F3 and is not a dedicated R benchmark',
+                                    'scope': feature_metadata.get('scope', 'Historical shared 795-image seven-feature extraction; includes more branches than F3 and is not a dedicated R benchmark'),
                                     'detailed_cost_record': 'shared_cache_costs.json' if cache_cost_record.exists() else None,
                                     'detailed_cost_record_sha256': sha(cache_cost_record) if cache_cost_record.exists() else None,
                                     'metadata_sha256': sha(ROOT / cfg['features'] / 'metadata.json')},

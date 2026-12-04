@@ -1,6 +1,6 @@
 # Data preparation and sample identities
 
-All paths below are relative to the repository root unless changed in `configs/paths.local.yaml`. Datasets, pretrained weights and extracted arrays stay local.
+All paths below are relative to the repository root. Use this default layout for the complete reproduction sequence; Part 3 also has paths in its experiment configurations. Datasets, pretrained weights and extracted arrays stay local.
 
 ## Middlebury
 
