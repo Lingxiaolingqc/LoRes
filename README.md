@@ -1,8 +1,8 @@
-# MMDEVC — Depth estimation and sample-efficient UniDepth adaptation
+# LoRes: Low-Rank and Residual Adaptation for Sample-Efficient Monocular Metric Depth
 
 AIAA3201 Project 3 · Qinchuan XIAO / Jun Yu Eugene YIP · Spring 2027 task specification, revised 2026-10-31.
 
-We reproduce classical stereo and pretrained single-image/video depth, then study how much labeled data is needed to adapt UniDepthV2 using a feature-based Residual, LoRA, joint training and staged training.
+We reproduce classical stereo and pretrained single-image/video depth baselines, then investigate feature-based residual correction and low-rank adaptation (LoRA) for improving UniDepthV2 with limited labeled data. We evaluate their individual effects and whether combining them through joint or staged training provides additional benefits.
 
 ## Start here
 
