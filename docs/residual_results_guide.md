@@ -1,32 +1,32 @@
-# Residual 实验：阅读、复现与记录
+# Residual Study: Reading, Reproduction, and Records
 
-本研究在冻结的官方 UniDepthV2 Small 输出上训练一个小型深度修正网络。基础模型不更新；LoRA 不属于这次实验。完整设计见 [研究计划](residual_research_plan.md)，实测进度见 [当前状态](../results/residual_study_status.md)。
+This study trained a small depth-correction network on outputs from frozen official UniDepthV2 Small. The base model was not updated; LoRA is outside this study. See the [study design](residual_research_plan.md) and [recorded status](../results/residual_study_status.md).
 
-## 先看什么
+## Reading order
 
-[中文阶段汇总](../results/residual_stage_summary_20261118.md)与[可直接拉取的实验记录](../results/residual_records_20261118/README.md)已保存。后者包含训练曲线、逐图指标和源码身份；大型权重与预测数组保留本地。
+The [stage summary](../results/residual_stage_summary_20261118.md) and [repository-accessible run records](../results/residual_records_20261118/README.md) are preserved. The latter includes training curves, per-image metrics, and source identities. Large weights and prediction arrays remain local.
 
-1. [报告段落](../results/residual_report_section.md)和[最终测试分析](../results/residual_final_test.md)：研究问题、模型、实验设计、三个种子的结果与成功/失败案例。正式训练和测试已完成。
-2. [单因素筛选](../results/residual_study_screening.md)：输入、架构、输出、损失和历史组合，包含失败与无变化结果。
-3. [三个种子](../results/residual_seed_confirmation.md) 与 [组合/去除对照](../results/residual_combinations.md)：判断收益是否稳定、组件组合是否还有价值。
-4. [数据量/学习曲线](../results/residual_data_size.md)、[分辨率](../results/residual_resolution.md)、[速度](../results/residual_runtime.md)：收益、过拟合和成本。
-5. [边界指标解释](../results/residual_boundary_interpretation.md)：边界区域误差降低不等于轮廓被重新恢复。
+1. [Report section](../results/residual_report_section.md) and [final test analysis](../results/residual_final_test.md): research question, model, design, three-seed results, and successful and failed cases. Formal training and testing were completed.
+2. [Single-factor screening](../results/residual_study_screening.md): input, architecture, output, loss, and historical combinations, including failed and unchanged results.
+3. [Three-seed confirmation](../results/residual_seed_confirmation.md) and [combination/ablation controls](../results/residual_combinations.md): whether gains are stable and whether combining components helps.
+4. [Data-size and learning-curve study](../results/residual_data_size.md), [resolution study](../results/residual_resolution.md), and [runtime](../results/residual_runtime.md): gains, overfitting, and cost.
+5. [Boundary-metric interpretation](../results/residual_boundary_interpretation.md): lower boundary-band error does not mean that contours were reconstructed.
 
-## 划分和最终方案
+## Split and final protocol
 
-NYUv2 官方训练集795张分成577张 fitting和218张 validation，场景不重叠。开发阶段只在577张上优化，在218张上选择设计。官方654张 test 不用于此次设计选择，但早期项目已经查看过它，因此不能称为从未接触过的盲测。
+The official NYUv2 training set of 795 images was divided into 577 fitting and 218 validation images from disjoint scenes. Development optimized on the 577 fitting images and selected designs on the 218 validation images. The official 654-image test set was not used for design selection in this study, but it had been viewed earlier in the project and therefore cannot be called a previously untouched blind test.
 
-最终锁定 R0 和内部特征 CNN，各跑320112、320113、320114三个种子，修正分辨率240x320。全795张重训固定 R0=2轮、内部特征CNN=76轮，来自三个开发运行最优轮数的中位数；学习率保留80轮余弦周期。最终只用最后一轮权重，不根据 test 挑选轮数或种子。代表性图片固定展示种子320112；三个种子的平均指标不是把预测图做 ensemble。
+R0 and the internal-feature CNN were fixed as the final methods, each with seeds 320112, 320113, and 320114 at a 240×320 correction resolution. Full-795 refits used fixed lengths of 2 epochs for R0 and 76 epochs for the internal-feature CNN, derived from the median best development epoch over the three seeds. The learning rate retained an 80-epoch cosine schedule. Final evaluations use the last iterate only; test results did not select an epoch or seed. Representative images use seed 320112. The three-seed mean is a mean over separately trained models, not a prediction ensemble.
 
-## 代码入口
+## Code entry points
 
-- 官方基础模型和适配：`third_party/UniDepth/`、`src/p3_depth/models/runtime.py`。
-- 自行实现的 Residual 模型、数据、训练和评测：`src/p3_depth/residual/`。
-- 运行/分析入口：`scripts/part3_improvement/*residual*.py`。
-- 固定方案：`configs/residual_study.json`、`residual_confirmation.json`、`residual_combinations.json`、`residual_followup_selection.json`、`residual_final_proposal.json`。
-- 具体组合、数据量、分辨率任务：`configs/residual_jobs/`。每个任务都包含划分、种子、预算和 checkpoint 选择规则。
+- Official base model and wrapper: `third_party/UniDepth/` and `src/p3_depth/models/runtime.py`.
+- Project Residual model, data, training, and evaluation: `src/p3_depth/residual/`.
+- Run and analysis entry points: `scripts/part3_improvement/*residual*.py`.
+- Frozen designs: `configs/residual_study.json`, `residual_confirmation.json`, `residual_combinations.json`, `residual_followup_selection.json`, and `residual_final_proposal.json`.
+- Combination, data-size, and resolution jobs: `configs/residual_jobs/`. Each job records its split, seed, budget, and checkpoint-selection rule.
 
-使用仓库已配置的 CUDA Python。下面按开发→冻结→重训→测试列出首次运行顺序。训练入口可用 resume 验证并复用完整运行；`bases` 已完成时应跳过，它会拒绝覆盖结果。不要删除记录来绕过配置或源码不一致检查。现有结果已经完整，阅读和重新分析不需要重训。
+Use the repository's configured CUDA Python. The commands below show the original development → freeze → refit → test order. The training entry point can validate and reuse complete runs with `--resume`. Skip `bases` when it is already complete; it intentionally refuses to overwrite results. Do not delete records to bypass configuration or source-identity checks. The recorded results are complete, so reading or reanalyzing them does not require retraining.
 
 ```powershell
 $py = ".\.venv-cuda\Scripts\python.exe"
@@ -38,15 +38,15 @@ $study = "outputs/part3_improvement/residual_study_20261118"
 & $py -X utf8 scripts/part3_improvement/run_residual_study.py --action confirm --resume
 ```
 
-接下来按记录运行组合、数据量、分辨率任务，用 `run_residual_jobs.py --jobs <对应JSON路径...> --resume`；各阶段用 `analyze_residual_followups.py --section combination` / `data_size` / `resolution` 分析。不要将不同训练预算的结果当成控制变量对照。
+Run the recorded combination, data-size, and resolution jobs with `run_residual_jobs.py --jobs <corresponding JSON paths...> --resume`. Analyze the respective stages with `analyze_residual_followups.py --section combination`, `data_size`, or `resolution`. Results from unequal training budgets are not controlled comparisons.
 
-完成开发证据后，首次冻结使用：
+For a first freeze after completing the development evidence, use:
 
 ```powershell
 & $py -X utf8 scripts/part3_improvement/run_residual_final.py --action freeze --proposal configs/residual_final_proposal.json
 ```
 
-冻结已存在时跳过这条命令；它有意拒绝覆盖。读取实际冻结文件中的六个任务进行重训：
+Skip that command if the freeze already exists; overwriting it is intentionally rejected. Read the six actual jobs in the frozen selection file for refitting:
 
 ```powershell
 $freeze = Get-Content -LiteralPath "$study/frozen_selection.json" -Raw | ConvertFrom-Json
@@ -61,22 +61,22 @@ if ($LASTEXITCODE -ne 0) { throw "Test evaluation failed" }
 & $py -X utf8 scripts/part3_improvement/render_refiner_cases.py
 ```
 
-冻结验证的是当前工作目录的数值源码、开发证据、划分和实际任务。换版本或换实验时应使用独立研究目录和明确的新配置，不应覆盖原证据。代码、固定配置和小型分析报告进入Git；数据、官方权重、训练权重和完整生成输出保留本地，分享复现时需同时提供对应数据/权重或按流程重跑。
+The freeze checks the numerical source in the current worktree, development evidence, split, and actual jobs. Use a separate study directory and explicit new configuration for a different version or experiment; do not overwrite original evidence. Code, fixed configurations, and compact analyses are in Git. Data, official weights, trained weights, and full generated outputs remain local. Sharing a reproduction also requires the corresponding data/weights or a rerun from the documented process.
 
-## 每次训练保留什么
+## Records retained for each training run
 
-研究输出根目录是 `outputs/part3_improvement/residual_study_20261118/`。
+The output root is `outputs/part3_improvement/residual_study_20261118/`.
 
-| 位置 | 内容 |
+| Location | Contents |
 |---|---|
-| `runs/<运行名>/` | 单因素与种子确认结果 |
-| `followups/<运行名>/` | 组合、数据量、分辨率、全开发集重训 |
-| `config.json`、`provenance.json`、`source_at_run/` | 实际设置、源码快照、版本与数据身份 |
-| `history.json`、`logs/` | 完整训练曲线和控制台记录 |
-| `best.pt`、`final.pt` | 已选择和最后迭代权重；最初筛选阶段保存被选中的权重 |
-| `validation/`、`visualizations/` | 开发评测逐图表、总体指标和固定案例 |
-| `final_test/<方法>/` | 最终逐图预测数组、指标和固定预览 |
-| `analysis/<阶段>/` | 对照表、场景bootstrap区间、图表、解释 |
-| `runs.jsonl`、`cleanup.jsonl` | 成功/失败运行以及删除前后的清理记录 |
+| `runs/<run_name>/` | Single-factor and seed-confirmation results |
+| `followups/<run_name>/` | Combinations, data sizes, resolutions, and full-development refits |
+| `config.json`, `provenance.json`, `source_at_run/` | Actual settings, source snapshot, version, and data identity |
+| `history.json`, `logs/` | Complete training curves and console records |
+| `best.pt`, `final.pt` | Selected and last-iterate weights; early screening retained selected weights |
+| `validation/`, `visualizations/` | Per-image development tables, aggregate metrics, and fixed cases |
+| `final_test/<method>/` | Final per-image prediction arrays, metrics, and fixed previews |
+| `analysis/<stage>/` | Comparison tables, scene-bootstrap intervals, figures, and interpretation |
+| `runs.jsonl`, `cleanup.jsonl` | Successful/failed runs and cleanup records before and after deletion |
 
-验收时先确认所读目录和数据划分，再看数值、图片以及记录中的限制。小型工程 smoke 和正确性测试通过不代表正式效果已经提高。冗余恢复点与可重建输入缓存可以在依赖完成后清理；原始数据、官方权重、必要训练权重和唯一结果证据保留。
+For acceptance, first verify the directory and data split, then inspect numbers, images, and recorded limitations. Passing small engineering smoke and correctness checks does not prove a formal accuracy gain. Redundant resume checkpoints and rebuildable input caches can be removed after dependent work completes; retain original data, official weights, necessary trained weights, and the sole evidence for each result.

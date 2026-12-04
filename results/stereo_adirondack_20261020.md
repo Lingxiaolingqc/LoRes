@@ -1,55 +1,45 @@
-# Adirondack StereoSGBM 首次基线 · 2026-10-20
+# First Adirondack StereoSGBM baseline · 2026-10-20
 
-已跑通单样本流程：左右 RGB → 灰度 StereoSGBM → 显式左右一致性检查 → 米制 Z 深度 → 原始数组/有效 mask → 指标与可视化。运行使用 CPU，无需 GPU。
+The single-pair pipeline ran from left/right RGB through grayscale StereoSGBM, an explicit left-right consistency check, metric Z depth, raw arrays and validity mask, then metrics and visualization. It ran on CPU without a GPU.
 
-这是 **Adirondack 开发样本上的初始固定参数结果**，不代表其余场景表现。未进行参数搜索或 GT 尺度对齐。B / Jun Yu Eugene YIP 的独立复现仍待完成。
+This is an **initial fixed-parameter result on the Adirondack development sample** and does not represent performance on the other scenes. There was no parameter search or GT scale alignment. Independent reproduction by B / Jun Yu Eugene YIP was not recorded as complete.
 
-## 可追溯运行
+## Traceable run
 
-- Run ID：`stereo_Adirondack_20261020_baseline`。
-- 代码提交：`9b274e66c1117979c65d6dc056fef333c7b3f6e4`；运行时工作树干净。后续结果记录提交不改变本次实现。
-- 输入：Middlebury v3 trainingQ，Adirondack，718 × 496；manifest split=`dev`。
-- 配置：[输入配置](../configs/stereo_sgbm.yaml)、[实际参数](runs/stereo_Adirondack_20261020_baseline/config_resolved.yaml)。匹配整数候选 0–79 px，block size=5，P1=200，P2=800，LR 阈值=1 px。
-- 详细记录：[metadata.json](runs/stereo_Adirondack_20261020_baseline/metadata.json)，含原始输入、实现与输出的 SHA-256。该记录内产物路径相对于原始 run 目录。
-- 完整本地产物：仓库内 `outputs/stereo_Adirondack_20261020_baseline/`；原始浮点预测没有上传，B 需用相同数据复跑或另行约定共享位置。
-- 环境：Windows 11，Python 3.13.5，opencv-python 4.13.0.92（cv2 4.13.0），NumPy 2.1.3、Pillow 11.0.0、PyYAML 6.0.2、Matplotlib 3.9.2。OpenCV 单线程、OpenCL 关闭。
+- Run ID: `stereo_Adirondack_20261020_baseline`.
+- Source commit: `9b274e66c1117979c65d6dc056fef333c7b3f6e4`; the worktree was clean during the run. Later result-record commits do not change this implementation.
+- Input: Middlebury v3 trainingQ, Adirondack, 718 × 496; manifest split=`dev`.
+- Configuration: [input configuration](../configs/stereo_sgbm.yaml) and local resolved configuration `outputs/stereo_Adirondack_20261020_baseline/config_resolved.yaml`. Integer disparity candidates were 0–79 px, block size=5, P1=200, P2=800, and LR threshold=1 px.
+- Detailed record: local `outputs/stereo_Adirondack_20261020_baseline/metadata.json`, including SHA-256 hashes of original inputs, implementation, and outputs. Artifact paths in that record are relative to the original run directory.
+- Complete local artifacts: `outputs/stereo_Adirondack_20261020_baseline/`. Raw floating-point predictions were not uploaded to Git; independent reproduction requires the same data or an agreed shared location.
+- Environment: Windows 11, Python 3.13.5, opencv-python 4.13.0.92 (cv2 4.13.0), NumPy 2.1.3, Pillow 11.0.0, PyYAML 6.0.2, and Matplotlib 3.9.2. OpenCV used one thread with OpenCL disabled.
 
-## 结果
+## Results
 
-| 指标 | 全部有效 GT | 非遮挡 GT |
+| Metric | All valid GT | Nonoccluded GT |
 | --- | ---: | ---: |
-| GT 区域像素数 | 354,918 | 325,114 |
-| 有效预测像素数 | 260,077 | 254,709 |
-| 预测覆盖率 | 73.2781% | 78.3445% |
-| 无效预测比例 | 26.7219% | 21.6555% |
-| 视差 Bad >1 px，含无效惩罚 | 32.8532% | 26.9419% |
-| 视差 Bad >2 px，含无效惩罚 | 29.9503% | 23.8892% |
-| 视差 MAE，有效预测内 | 0.89418 px | 0.66204 px |
-| 深度 AbsRel，有效预测内 | 0.009963 | 0.007412 |
-| 深度 RMSE，有效预测内 | 0.101455 m | 0.077884 m |
-| 深度 RMSE-log，有效预测内 | 0.044547 | 0.034379 |
-| 深度 δ1，有效预测内 | 98.6093% | 99.1202% |
+| GT-region pixels | 354,918 | 325,114 |
+| Pixels with valid predictions | 260,077 | 254,709 |
+| Prediction coverage | 73.2781% | 78.3445% |
+| Invalid-prediction fraction | 26.7219% | 21.6555% |
+| Disparity Bad >1 px, invalid penalized | 32.8532% | 26.9419% |
+| Disparity Bad >2 px, invalid penalized | 29.9503% | 23.8892% |
+| Disparity MAE, valid predictions | 0.89418 px | 0.66204 px |
+| Depth AbsRel, valid predictions | 0.009963 | 0.007412 |
+| Depth RMSE, valid predictions | 0.101455 m | 0.077884 m |
+| Depth RMSE-log, valid predictions | 0.044547 | 0.034379 |
+| Depth δ1, valid predictions | 98.6093% | 99.1202% |
 
-**RMSE / AbsRel / δ 只描述有预测的像素，必须与 coverage 一起看。** Bad1/Bad2 的分母始终为固定 GT 区域，无效预测计为错误。没有剔除图像边缘或按预测 mask 缩小 GT 区域。完整精度字段见 [CSV](tables/stereo_Adirondack_20261020_baseline.csv) 与 [JSON](runs/stereo_Adirondack_20261020_baseline/metrics.json)；公式见 [评测口径](../docs/stereo_baseline.md)。
+**RMSE, AbsRel, and δ describe only pixels with predictions and must be read alongside coverage.** Bad1/Bad2 always use the fixed GT region as the denominator and count invalid predictions as errors. Image edges were not removed, and the prediction mask did not shrink the GT region. Full-precision fields are in the [CSV](tables/stereo_Adirondack_20261020_baseline.csv) and local `outputs/stereo_Adirondack_20261020_baseline/metrics.json`; formulas are in the [evaluation protocol](../docs/stereo_baseline.md).
 
-测得一次 CPU 预测耗时 **0.094628 s**，预热 1 次、测量 1 次，包含双向匹配、LR 和深度转换，不含 I/O、评测和绘图；这不是稳定性能 benchmark。
+One measured CPU prediction took **0.094628 s**, with 1 warmup and 1 measured call. It includes bidirectional matching, LR checking, and depth conversion, but excludes I/O, evaluation, and plotting; it is not a stable performance benchmark.
 
 ![Adirondack baseline](figures/stereo_Adirondack_20261020_baseline.png)
 
-图中左右边缘存在搜索范围造成的无效带，椅背、扶手和遮挡边界也有空洞及误匹配。显式 LR 检查不能排除所有双向一致的错误。深度图与 GT 共用固定米制色标，空洞保留 NaN；没有为改善外观而填洞。误差图只显示可评估预测，灰色区域需结合 mask 与覆盖率理解。
+The left and right borders contain invalid bands caused by the search range. Chair backs, armrests, and occlusion boundaries also have holes and mismatches. Explicit LR checking cannot remove every error that is consistent in both directions. The depth map and GT share a fixed metric color scale; holes remain NaN rather than being filled for appearance. The error image shows only evaluable predictions, so gray regions must be interpreted with the mask and coverage.
 
-## 已验证与复现
+## Verification and reproduction
 
-已通过：22 项单元/合成匹配测试、仓库结构检查、保存后 shape/dtype/NaN/mask 检查、定点视差除以 16 与米制公式的独立验证。独立解析原始 PFM 后复算 coverage、RMSE 和 Bad1 与保存表一致；5 个输入文件哈希与先前的数据检查相同。试跑和干净提交上的运行得到相同数组、指标、预览图；已有输出目录拒绝覆盖。
+Recorded checks passed: 22 unit/synthetic-matching tests, repository-structure checks, post-save shape/dtype/NaN/mask checks, and independent verification of dividing fixed-point disparity by 16 and applying the metric-depth formula. Independently parsing the original PFM yielded coverage, RMSE, and Bad1 values matching the saved table. Hashes of 5 input files matched the earlier data check. The pilot and clean-commit runs produced identical arrays, metrics, and preview images; an existing output directory was protected against overwrite.
 
-```sh
-git fetch origin
-git switch feat/stereo-baseline
-python -m pip install -e ".[data,stereo]"
-python -m unittest discover -s tests -v
-python scripts/run_stereo_baseline.py --sample Adirondack
-```
-
-运行前按 [数据准备说明](../docs/middlebury_data.md) 放置输入/GT，并配置本机 `configs/paths.local.yaml`。若本地没有该分支，使用 `git switch --track origin/feat/stereo-baseline`。默认命令创建新的输出目录；无需重用本次 run ID。
-
-下一步由 B 交叉复现；A 再确定其余 Middlebury 场景划分与 NYUv2 读取规范。扩展到多方法时，不能仅按各自有效预测的 RMSE 排名，必须保持共同 GT 区域并共同报告失效情况。
+This section retains the initial single-pair result from 2026-10-20. For a new run, use the [current reproduction commands](../docs/reproduction.md) and [Middlebury data instructions](../docs/middlebury_data.md); the formal 15-scene results are under [Part 1](part1/README.md). Comparisons across methods must use a common GT region and report invalid predictions, rather than ranking methods solely by RMSE on each method's retained pixels.

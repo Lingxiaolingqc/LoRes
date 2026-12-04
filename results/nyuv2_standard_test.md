@@ -1,45 +1,45 @@
-# NYUv2 标准测试结果：2026-10-28
+# NYUv2 standard test results: 2026-10-28
 
-三种固定 Small 模型均已运行标准 654 个 test ID，并从保存的原始预测重新计算全部指标。UniDepthV2 与 DA V2 Hypersim metric 直接输出米制 Z 深度；DA V2 relative 另作使用 GT 对齐的分析。数据准备、crop、单位与七指标沿用 [评测协议](../docs/evaluation_protocol.md)。
+All three fixed Small models ran on the standard 654 test IDs, and every metric was recalculated from saved raw predictions. UniDepthV2 and DA V2 Hypersim metric directly output metric Z depth; DA V2 relative was analyzed separately with GT alignment. Data preparation, crop, units, and the seven metrics follow the [evaluation protocol](../docs/evaluation_protocol.md).
 
-三者在同一 RTX 4060 Laptop 上使用 FP16，实际 encoder 输入均为 434×574，输出为原图 480×640。UniDepth 使用 resolution_level=0，DA 使用 short side=434。这是本项目记录的配置，不宣称与论文其他模型规模或默认分辨率的成绩相同。
+All three used FP16 on the same RTX 4060 Laptop GPU, with an actual 434×574 encoder input and 480×640 output. UniDepth used `resolution_level=0`; DA used a 434-pixel short side. These are the settings recorded for this project, not claims of equivalence to other model sizes or default resolutions in the papers.
 
-## 深度与边界
+## Depth and boundaries
 
-| 模型 / 评测方式 | AbsRel | RMSE (m) | full-GT δ1 | coverage | 边界 F1 |
+| Model / evaluation mode | AbsRel | RMSE (m) | full-GT δ1 | Coverage | Boundary F1 |
 | --- | --- | --- | --- | --- | --- |
 | UniDepthV2 ViT-S / direct metric | 0.112243 | 0.416660 | 0.893111 | 100% | 0.522902 |
 | DA V2 Small Hypersim / direct metric | 0.280108 | 0.815147 | 0.519935 | 100% | 0.505657 |
 | DA V2 Small relative / GT aligned | 0.062102 | 0.311352 | 0.953786 | 99.8471% | 0.575487 |
 
-完整七指标、full-GT δ1/2/3、逐图深度/边界记录和资源统计在 [结果目录](nyuv2_test_20261028/)。[summary.csv](nyuv2_test_20261028/summary.csv) 是汇总表；[provenance.json](nyuv2_test_20261028/provenance.json) 记录固定模型、运行配置、源代码及数据清单哈希。
+The [result directory](nyuv2_test_20261028/) contains all seven metrics, full-GT δ1/2/3, per-image depth and boundary records, and resource statistics. [summary.csv](nyuv2_test_20261028/summary.csv) is the summary table; [provenance.json](nyuv2_test_20261028/provenance.json) records the fixed models, run settings, source code, and dataset-manifest hashes.
 
-直接米制比较中，本次配置的 UniDepth 在 AbsRel、RMSE 和 δ1 上优于 DA Hypersim。相对模型使用了每张图的 GT 拟合尺度与偏移，不能与 direct metric 两行混为同一准确率排名。
+In the direct metric comparison, UniDepth outperforms DA Hypersim on AbsRel, RMSE, and δ1 under these settings. The relative model uses a GT-fitted scale and shift for each image, so it cannot share an accuracy ranking with the two direct metric rows.
 
-相对模型在 `nyuv2_0650` 得到负的 inverse-depth 拟合比例，无法产生符合已声明方向的对齐深度。该图作为失败保留：coverage=0、full-GT δ=0、条件误差未定义。相对模型的条件误差平均来自 653 张，full-GT 指标和 coverage 仍包含全部 654 张。原始预测未改动，未翻转方向或删除样本。
+For `nyuv2_0650`, the relative model's fitted inverse-depth scale was negative, so it could not yield an aligned depth map with the declared direction. The image remains as a failure: coverage=0, full-GT δ=0, and conditional errors are undefined. Conditional-error means for this model use 653 images; full-GT metrics and coverage still include all 654. Raw predictions were not altered, reversed, or removed.
 
-边界采用本项目明确的 depth-discontinuity 定义：四邻居最大绝对 log-depth 差超过 ln(1.1)，在固定 GT 区域内匹配，距离容差 2 px。表中 precision/recall/F1 按边缘像素汇总；缺失预测仍损失 GT recall。它不是对某篇论文边界指标数值的直接复现。
+Boundaries use this project's explicit depth-discontinuity definition: the maximum absolute four-neighbor log-depth difference exceeds ln(1.1), with matching inside the fixed GT region and a 2 px distance tolerance. Table precision, recall, and F1 are pooled over edge pixels; missing predictions still reduce GT recall. This is not a direct reproduction of a particular paper's boundary-metric value.
 
-## 资源与可视化
+## Resources and visualization
 
-| 模型 | 平均推理时间 | 吞吐率 | peak allocated / reserved |
+| Model | Mean inference time | Throughput | Peak allocated / reserved |
 | --- | --- | --- | --- |
 | UniDepthV2 ViT-S | 43.68 ms | 22.89 fps | 0.393 / 0.445 GiB |
 | DA V2 Small metric | 56.83 ms | 17.60 fps | 0.270 / 0.311 GiB |
 | DA V2 Small relative | 58.53 ms | 17.08 fps | 0.270 / 0.311 GiB |
 
-预热一个 train 图像后，在 654 张图上逐张同步计时。包括官方预处理、传输、模型与原尺寸恢复，排除文件读取、保存和评测；这是本机一次完整运行的记录。显存为 PyTorch 分配器统计，不含整台电脑其他进程。
+After warming up on one train image, inference was timed synchronously, one image at a time, across all 654 images. Timing includes official preprocessing, transfer, model execution, and restoration to the original size, but excludes file reading, saving, and evaluation. This is one complete run on the recorded machine. GPU memory is reported by the PyTorch allocator and excludes other processes on the computer.
 
-[比较图](nyuv2_test_20261028/comparison.png) 按可重复规则选取 UniDepth RMSE 中位样本 `0285`、最大误差样本 `0090`，以及 relative 对齐失败样本 `0650`。固定显示 0–10 m，显示裁剪不影响原始数值或指标。`0090` 的 UniDepth RMSE 为 3.9283 m，说明平均性能较好仍可能出现显著尺度误差。`0650` 画面包含镜面，反射可能影响预测与 GT 的对应解释；仅凭此图不能确定失败原因。
+The [comparison figure](nyuv2_test_20261028/comparison.png) uses a reproducible selection rule: median UniDepth RMSE sample `0285`, maximum-error sample `0090`, and relative-alignment failure `0650`. Display is fixed to 0–10 m; visual clipping does not change raw values or metrics. UniDepth RMSE for `0090` is 3.9283 m, showing that good average performance can coexist with a large scale error. Sample `0650` contains a mirror; reflections may complicate correspondence between predictions and GT, but the image alone cannot establish the failure cause.
 
-## 复现
+## Reproduction
 
-在 [CUDA 环境](../environments/cuda.md) 和固定模型资产准备好后，对 `unidepth`、`dav2_metric`、`dav2_relative` 分别执行，始终使用新输出目录：
+After preparing the [CUDA environment](../environments/cuda.md) and fixed model assets, run each of `unidepth`, `dav2_metric`, and `dav2_relative` in a new output directory:
 
 ```sh
-python scripts/run_nyuv2.py --model unidepth --subset test --device cuda --precision fp16 --output-dir outputs/reproduce/unidepth
-python scripts/verify_nyuv2_run.py --run outputs/reproduce/unidepth
-python scripts/evaluate_nyuv2_boundaries.py --run outputs/reproduce/unidepth --output-dir outputs/reproduce/unidepth_boundaries
+python scripts/part2_models/run_nyuv2.py --model unidepth --subset test --device cuda --precision fp16 --output-dir outputs/reproduce/unidepth
+python scripts/part2_models/verify_nyuv2_run.py --run outputs/reproduce/unidepth
+python scripts/part2_models/evaluate_nyuv2_boundaries.py --run outputs/reproduce/unidepth --output-dir outputs/reproduce/unidepth_boundaries
 ```
 
-成功标准：654 个唯一标准 test ID，预测/GT 哈希检查通过，所有保存指标复算一致。允许相对对齐失败，但必须明确计数、保留分母。深度推理版本分别记录为 `e3ed7d8`（两个直接米制模型）和 `1429c30`（相对模型）；相关实现文件的完整 SHA256 随结果保存。
+Success criteria are 654 unique standard test IDs, passing prediction/GT hash checks, and exact recalculation of all saved metrics. Relative alignment may fail, but failures must be counted explicitly and denominators retained. The depth-inference source revisions were `e3ed7d8` for the two direct metric models and `1429c30` for the relative model; full SHA-256 hashes of relevant implementation files are saved with the results.

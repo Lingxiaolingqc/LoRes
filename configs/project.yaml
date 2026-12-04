@@ -1,5 +1,5 @@
 schema_version: 1
-project: MMDEVC
+project: LoRes
 course: AIAA3201
 project_number: 3
 course_spec_version: Spring2027
@@ -9,7 +9,7 @@ course_spec_received: '2026-11-02'
 required_video_frames_in_document: 100
 available_official_video_frames: 70
 video_frame_decision: complete_original_70_frames_confirmed_by_user
-repository: https://github.com/Lingxiaolingqc/MMDEVC
+repository: https://github.com/Lingxiaolingqc/LoRes
 members:
   A:
     name: Qinchuan XIAO

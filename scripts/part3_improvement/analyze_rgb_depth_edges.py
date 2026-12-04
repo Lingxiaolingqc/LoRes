@@ -282,36 +282,36 @@ def make_examples(dataset, rows, settings, output):
 
 def report(summaries, bootstrap, examples, output):
     primary=[r for r in summaries if r['split']=='validation' and r['relative_jump']==.1 and r['tolerance_px']==2 and r['target_density']==.05]
-    lines=['# RGB—深度边缘关联诊断：NYUv2 开发集','',
-           '使用固定 577 张 fitting / 218 张场景不重叠 validation。没有读取 654 张 test 的 RGB 或 GT，没有训练或运行深度模型。',
-           '', '## 主结果','',
-           'GT 为 filled depths；四邻域最大 log-depth 跳变 > log(1.1)，保留两端边界像素。课程裁剪内严格有效 GT，经 3×3 腐蚀确定固定域；欧氏 2 px 匹配。',
-           '', 'RGB 两法共享灰度化、5×5 Gaussian σ=1、3×3 Sobel。Canny 固定 low/high=0.4，L2 gradient；Sobel 使用连续梯度幅值阈值。',
-           '', '阈值按 fitting RGB 的目标检出密度选择，不使用 GT 边界匹配成绩。下表为目标 5% 的固定阈值；实际 validation 密度可能不同。',
-           '', '| 方法 | 实际边缘密度 | Precision | Recall | F1 | 随机 Precision | Precision/随机 |',
+    lines=['# RGB-depth edge association diagnostic: NYUv2 development set','',
+           'This analysis uses fixed sets of 577 fitting images and 218 scene-disjoint validation images. It reads no RGB or GT from the 654 test images and neither trains nor runs a depth model.',
+           '', '## Main results','',
+           'GT is filled depth. A four-neighbour maximum log-depth jump > log(1.1) marks both sides of a boundary. The fixed domain is strictly GT-valid within the course crop and eroded by 3×3; matching uses a Euclidean 2 px tolerance.',
+           '', 'Both RGB methods share grayscale conversion, a 5×5 Gaussian with σ=1, and 3×3 Sobel. Canny uses fixed low/high=0.4 and the L2 gradient; Sobel thresholds the continuous gradient magnitude.',
+           '', 'Thresholds are selected for target detection density on fitting RGB, without using GT boundary matching scores. The table uses fixed thresholds targeting 5%; actual validation density may differ.',
+           '', '| Method | Actual edge density | Precision | Recall | F1 | Random precision | Precision/random |',
            '|---|---:|---:|---:|---:|---:|---:|']
     for r in primary:
         lines.append(f"| {r['detector']} | {r['density']:.2%} | {r['precision']:.4f} | {r['recall']:.4f} | {r['f1']:.4f} | {r['random_precision']:.4f} | {r['precision_lift_over_uniform_random']:.2f}× |")
-    lines += ['', '`sobel_equal_count` 是严格数量控制：每张图保留与 Canny 完全相同数量的最大 Sobel 响应像素，只依赖 RGB 排序，不使用 GT。它是图像自适应的诊断对照，不等同于固定阈值部署。',
-              '', '## 数量控制后的差异','', '以下为 Canny − 等数量 Sobel，单位百分点；按 validation 场景做 3000 次 paired bootstrap。']
+    lines += ['', '`sobel_equal_count` is a strict count control: for each image it keeps exactly as many top Sobel-response pixels as Canny detections, ranked using RGB alone and without GT. This image-adaptive diagnostic is not the same as fixed-threshold deployment.',
+              '', '## Difference after count control','', 'The following values are Canny minus equal-count Sobel in percentage points, using 3,000 paired bootstrap resamples of validation scenes.']
     for metric,value in bootstrap['results'].items():
-        lo,hi=value['interval_95_pp'];lines.append(f"- {metric}: {value['difference_pp']:+.3f} pp，95% 区间 [{lo:+.3f}, {hi:+.3f}]。")
-    lines += ['', '## 图表','', '![密度与匹配曲线](figures/association_curves.png)','',
-              '![主要对照](figures/primary_comparison.png)','', '![边界定义敏感性](figures/sensitivity.png)','',
-              '## 解释范围','',
-              '- Precision 表示 RGB 检出像素中，多少在 GT 边界 2 px 内；Recall 表示 GT 边界像素中，多少在 RGB 检出边缘 2 px 内。它们不是深度预测准确率。',
-              '- 匹配是双向容差覆盖统计，不是一对一轮廓匹配，且 GT 边界本身保留跳变两端。',
-              '- 随机参照为同一图、同一有效域、完全相同边缘数量的均匀无放回像素采样；统计使用其精确期望，非单次随机图片结果。',
-              '- 同密度随机对照只能排除数量带来的基础覆盖机会，不能单独证明几何或语义因果关系。',
-              '- GT 填充、RGB/深度对齐误差、光照与纹理均会影响匹配。未匹配 RGB 边缘不能全部标注为纹理；未匹配 GT 边界也不一定是真实物体轮廓。',
-              '- Sobel 的连续强度作为网络输入与阈值化后的诊断结果是不同用途。Canny 匹配更好也不保证其训练收益更好。',
-              '- 本实验没有调用 UniDepth，所以不提供原模型在四类区域内的预测误差；该项留待统一开发预测产生后补充。',
-              '', '## 确定性选择的案例','']
+        lo,hi=value['interval_95_pp'];lines.append(f"- {metric}: {value['difference_pp']:+.3f} pp, 95% interval [{lo:+.3f}, {hi:+.3f}].")
+    lines += ['', '## Figures','', '![Density and matching curves](figures/association_curves.png)','',
+              '![Primary comparison](figures/primary_comparison.png)','', '![Boundary-definition sensitivity](figures/sensitivity.png)','',
+              '## Interpretation limits','',
+              '- Precision is the fraction of detected RGB-edge pixels within 2 px of a GT boundary; recall is the fraction of GT-boundary pixels covered within 2 px by a detected RGB edge. Neither is depth-prediction accuracy.',
+              '- Matching measures bidirectional coverage within a tolerance, not one-to-one contour correspondence. GT boundaries retain both sides of each jump.',
+              '- The random reference is uniform sampling without replacement on the same image and valid domain with exactly the same edge count. The statistic uses its exact expectation, not one random image.',
+              '- A same-density random control removes only the basic coverage opportunity due to edge count; it cannot establish geometric or semantic causation.',
+              '- GT filling, RGB/depth alignment error, lighting and texture affect matching. Unmatched RGB edges are not all texture, and unmatched GT boundaries are not necessarily real object contours.',
+              '- Continuous Sobel strength as a network input and thresholded Sobel detections serve different purposes. Better Canny matching does not guarantee better training gains.',
+              '- This experiment did not run UniDepth, so it does not report original-model prediction error in the four regions.',
+              '', '## Deterministically selected cases','']
     for e in examples:
         lines += [f"### {e['category']} / {e['sample_id']} / {e['scene']}",'',f"![{e['category']}]({e['file']})",'']
     (output/'analysis.md').write_text('\n'.join(lines),encoding='utf-8')
     cards=''.join(f'<h2>{html.escape(e["category"])} — {e["sample_id"]}</h2><img src="{e["file"]}" style="max-width:100%">' for e in examples)
-    (output/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>RGB–Depth edge association</title><style>body{max-width:1400px;margin:30px auto;font:18px sans-serif;background:#f6f7f8;color:#222}img{background:white}table{border-collapse:collapse}td,th{padding:8px;border:1px solid #aaa}</style><h1>RGB—深度边缘关联诊断</h1><p>577 fitting / 218 validation；未读取 test 图像。完整解释见 <a href="analysis.md">analysis.md</a>。</p><img width="100%" src="figures/association_curves.png"><img width="100%" src="figures/primary_comparison.png"><img width="100%" src="figures/sensitivity.png">'+cards,encoding='utf-8')
+    (output/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>RGB–Depth edge association</title><style>body{max-width:1400px;margin:30px auto;font:18px sans-serif;background:#f6f7f8;color:#222}img{background:white}table{border-collapse:collapse}td,th{padding:8px;border:1px solid #aaa}</style><h1>RGB-depth edge association diagnostic</h1><p>577 fitting / 218 validation images; no test images were read. See <a href="analysis.md">analysis.md</a> for methods and limitations.</p><img width="100%" src="figures/association_curves.png"><img width="100%" src="figures/primary_comparison.png"><img width="100%" src="figures/sensitivity.png">'+cards,encoding='utf-8')
 
 
 def main():

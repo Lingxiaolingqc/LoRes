@@ -1,32 +1,30 @@
-# Part 1：Geometry & Frame-Wise Depth
+# Part 1: Geometry and Frame-Wise Depth
 
-[总导航](../../PARTS.md) · [表格结果](../../results/part1/README.md)
+[Project map](../../PARTS.md) · [Results tables](../../results/part1/README.md)
 
-## StereoSGBM：传统密集匹配
+## StereoSGBM: classical dense matching
 
-输入是已校正的左右 RGB 图像。对应点原则上在同一行：算法枚举水平位移，比较邻域图像信息，沿多个方向累计匹配代价，并以 P1/P2 惩罚不合理的视差跳变，得到密集视差。OpenCV 使用 Birchfield–Tomasi 类匹配代价与块支持，本项目是灰度、block size=3、MODE_SGBM_3WAY。
+The inputs are rectified left and right RGB images. Corresponding points lie on the same row in principle. StereoSGBM searches over horizontal displacements, compares local image content, aggregates matching costs in multiple directions, and penalizes implausible disparity jumps using P1 and P2. The result is a dense disparity map. OpenCV uses a Birchfield–Tomasi-like matching cost with block support. This project uses grayscale images, block size 3, and `MODE_SGBM_3WAY`.
 
-这里没有 SIFT 特征提取，也没有神经网络权重。SIFT 通常检测少量关键点并比较描述子；SGBM 目标是在整幅图上计算稠密视差。弱纹理、重复纹理和遮挡都会使匹配含糊。
+This pipeline uses neither SIFT feature extraction nor neural-network weights. SIFT detects and compares a sparse set of keypoints; SGBM estimates dense disparity across the image. Weak texture, repetitive patterns, and occlusion make correspondence ambiguous.
 
-- [主要实现：predict_stereo](../../src/p3_depth/models/stereo_sgbm.py)：助手写的 OpenCV 调用与结果筛选；真正匹配内核是 cv2.StereoSGBM_create(...).compute(...)。
-- [标定与读取](../../src/p3_depth/data/middlebury.py)：视差先除以 16，再用 Z=f×B/[1000×(d+doffs)] 得米。
-- [批量流程](../../scripts/part1_baseline/run_stereo_suite.py)、[单样本流程](../../scripts/part1_baseline/run_stereo_baseline.py)、[新版审计](../../scripts/part1_baseline/audit_course_stereo.py)。
-- [最终配置](../../configs/stereo_sgbm_selected.yaml)。
-- [OpenCV 官方算法说明](https://docs.opencv.org/4.13.0/d2/d85/classcv_1_1StereoSGBM.html)。
+- [`predict_stereo`](../../src/p3_depth/models/stereo_sgbm.py) handles the OpenCV call and prediction filtering. The matching kernel is `cv2.StereoSGBM_create(...).compute(...)`.
+- [Calibration and loading](../../src/p3_depth/data/middlebury.py) divide OpenCV disparity by 16 before converting to meters with `Z = f × B / [1000 × (d + doffs)]`.
+- [Batch runner](../../scripts/part1_baseline/run_stereo_suite.py), [single-pair runner](../../scripts/part1_baseline/run_stereo_baseline.py), and [course audit](../../scripts/part1_baseline/audit_course_stereo.py).
+- [Selected configuration](../../configs/stereo_sgbm_selected.yaml).
+- [OpenCV algorithm documentation](https://docs.opencv.org/4.13.0/d2/d85/classcv_1_1StereoSGBM.html).
 
-## DA V2-Small：逐帧神经网络
+## Depth Anything V2 Small: frame-wise neural depth
 
-结构：RGB → DINOv2 ViT-S/14 编码器 → 第 3/6/9/12 层特征 → DPT 深度解码器融合/上采样 → H×W 单通道浮点预测。
+The path is RGB → DINOv2 ViT-S/14 encoder → features from blocks 3, 6, 9, and 12 → DPT depth decoder with fusion and upsampling → one floating-point prediction per pixel. ViT-S means Small Vision Transformer; /14 denotes a 14 × 14 patch. The relative, inverse-depth-like output usually increases for nearer surfaces. It is not measured in meters, and taking its reciprocal does not make it metric depth. The runner saves raw arrays, colorizes predictions, and exports a video. It applies the image model independently to each frame.
 
-ViT-S 是 Small Vision Transformer，/14 指 14×14 patch。网络输出 relative inverse-depth-like 数值，通常越大越近；它不是米，不能直接取倒数得到米。运行入口保存原始数组后自动着色并导出本模型视频。视频的每一帧独立运行该图像模型。
+- Official network: `third_party/Depth-Anything-V2/depth_anything_v2/dpt.py` (DepthAnythingV2 and DPTHead), prepared according to the environment guide.
+- [Pinned official source](https://github.com/DepthAnything/Depth-Anything-V2/blob/a561b849ebae10a6f5ef49e26c83cbbcd36c71bf/depth_anything_v2/dpt.py).
+- [Project adapter](../../src/p3_depth/models/runtime.py): `ImageModel` loads the official class and weights, converts RGB/BGR at the interface, applies official normalization and resizing, and restores the output size.
+- [Frame-wise runner and saved outputs](../../scripts/part1_baseline/run_framewise.py).
+- [Model paper](https://arxiv.org/html/2406.09414v1): relative output and metric models are different settings.
 
-- [官方网络](../../third_party/Depth-Anything-V2/depth_anything_v2/dpt.py)：DepthAnythingV2 / DPTHead；需按环境说明准备 third_party。
-- [官方固定版本网页](https://github.com/DepthAnything/Depth-Anything-V2/blob/a561b849ebae10a6f5ef49e26c83cbbcd36c71bf/depth_anything_v2/dpt.py)。
-- [项目适配器](../../src/p3_depth/models/runtime.py)：ImageModel，加载官方类/权重、RGB/BGR 接口转换、官方归一化/resize、恢复输出尺寸。
-- [逐帧运行与保存](../../scripts/part1_baseline/run_framewise.py)。
-- [模型论文](https://arxiv.org/html/2406.09414v1)：相对输出与米制模型是不同设置。
-
-## 使用入口
+## Commands
 
 ```powershell
 python scripts/part1_baseline/run_stereo_suite.py --help
@@ -35,10 +33,10 @@ python scripts/part1_baseline/audit_course_stereo.py --help
 python scripts/part1_baseline/run_framewise.py --help
 ```
 
-run_framewise.py 默认使用 dav2_relative，只允许 DA 系列；共同推理/计时/保存逻辑在 [公共实现](../_video_inference.py)。新运行按 [分阶段指南](../../docs/rerun_by_part.md)，默认保存至 outputs/part1_baseline/，含独立视频，不依赖 Part 2/3。
+`run_framewise.py` defaults to `dav2_relative` and accepts only DA models. [Shared inference code](../_video_inference.py) handles prediction, timing, and saving. New runs follow the [part-by-part guide](../../docs/rerun_by_part.md) and save by default under `outputs/part1_baseline/`, including a standalone DA video independent of Parts 2 and 3.
 
-历史 Stereo 主结果为 15 场景有效预测 MAE 1.3113 px、GT 像素合并 coverage 62.65%。两项汇总方式不同，不能把低条件误差解释成整个画面都准确。新流程的 DA 独立视频属于 Part 1，多方法比较视频由 Part 3 生成。
+The historical 15-scene stereo result has retained-prediction MAE 1.3113 px and pooled GT-pixel coverage 62.65%. These use different aggregation rules; the low conditional error does not imply that the full image is accurate. The standalone DA video belongs to Part 1; Part 3 generates the multi-method comparison video.
 
-## 精选误差分布图
+## Selected error-distribution figures
 
-[plot_stereo_distributions.py](plot_stereo_distributions.py) 从已有 Stereo 分析 CSV 生成选定场景的视差/深度箱型图和 coverage 标签。用 `--samples` 指定场景，默认输出到对应分析目录的 `selected_figures/`；不依赖报告制作工具。完整复算及用法见 [分析流程](../../docs/analysis_workflow.md)。
+[`plot_stereo_distributions.py`](plot_stereo_distributions.py) generates disparity/depth box plots and coverage labels for selected scenes from saved stereo analysis CSV files. Use `--samples` to choose scenes. By default, figures go to the corresponding analysis directory under `selected_figures/`. The script does not depend on the report build tools. See the [analysis workflow](../../docs/analysis_workflow.md) for full recalculation and usage.

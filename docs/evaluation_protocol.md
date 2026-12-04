@@ -1,78 +1,77 @@
-# 正式结果入口
+# Official results entry point
 
-课程 NYU 主表使用 course.py：480x640 原图，y=[45,471)、x=[41,601) 半开裁剪，GT 范围 0.001–10 m，预测裁剪到同范围，不拟合尺度。AbsRel、RMSE、delta1 逐图等权平均。Part 3 F1 为逐图宏平均，不能与 Part 2 pooled F1 混用。下文七指标和对齐属于通用诊断接口。
+The main course NYU table uses `course.py`: the original 480x640 image, the half-open crop `y=[45,471), x=[41,601)`, GT range 0.001-10 m, prediction clipping to the same range, and no fitted scale. AbsRel, RMSE, and delta1 are averaged with equal weight per image. Part 3 F1 is an image-level macro average and must not be mixed with the Part 2 pooled F1. The seven metrics and alignments below belong to a general diagnostic interface.
 
-# 历史记录：单图与边界评测协议 v2
+# Historical record: single-image and boundary evaluation protocol v2
 
-> 2026-11-02：本文保留旧版计划或协议及已运行成果。当前必做范围、relative 视频、NYUv2 clipping 和冻结结果以 [新版协议](reproduction.md) 为准；文中的自录视频或旧 pending 状态不再表示当前阻塞。
+> 2026-11-02: This document retains the earlier plan/protocol and completed runs. For the current required scope, relative video, NYUv2 clipping, and frozen results, use the [updated reproduction protocol](reproduction.md). Self-recorded video and old pending statuses in this document do not indicate current blockers.
 
-主维护：A / Qinchuan XIAO。2026-10-28：已由助手运行 UniDepth、DA metric/relative 的标准测试与复算；成员独立复核待完成。v2 保留 v1 的数据、单位与七指标定义，增加相对对齐失败的批量统计及边界定义。视频规则见 [时序协议](relative_video.md)。
+Primary maintainer: A / Qinchuan XIAO. On 2026-10-28, the assistant ran and recalculated the standard UniDepth and DA metric/relative tests; independent verification by a team member was still outstanding. Version 2 preserves version 1's data, units, and seven metric definitions, and adds batch statistics for relative-alignment failures and a boundary definition. Video rules are in the [temporal protocol](relative_video.md).
 
-## 数据、范围与尺寸
+## Data, range, and dimensions
 
-- **Middlebury trainingQ**：15 对原始 Quarter Resolution 图像；Adirondack、Pipes 为 dev，其余 13 对为 evaluation。配置只在 dev 上选择。标定 `Z = f_px × baseline_mm / 1000 / (d_px + doffs_px)`，单位米。all-GT 与 nonoccluded-GT 区域由 GT 和官方 mask 固定，见 [双目基线](stereo_baseline.md) 与 [批量运行](stereo_suite.md)。
-- **NYUv2 labeled**：保留官方 MAT 的 `depths`（填补后的深度），单位米；标准 795 train / 654 test，原始 1-based MATLAB index 对应 `nyuv2_0001` 等 ID。三个开发样本只从 train 侧按索引选取不同场景，不改动标准 split，见 `manifests/nyuv2_dev.csv`。
-- NYUv2 的 HDF5 `images` 为 `(N,C,W,H)`，转为 `(H,W,C)`；`depths` 为 `(N,W,H)`，转为 `(H,W)`。原图 480×640，不旋转、不镜像、不除以 1000、不把 GT 量化为 PNG。
-- NYUv2 固定评测区域：Python 半开区间 `y=45:471, x=41:601`，同时要求 GT 有限且在 **[0.001,10] m（含端点）**。模型可看完整 RGB，评测时才应用 crop。
-- 评测入口要求预测与原始 GT 等尺寸；不自动 resize、填洞或裁剪预测深度。模型自己的 resize/postprocess 必须记录。UniDepthV2 使用官方 `infer` 返回原尺寸的 Z depth。
+- **Middlebury trainingQ:** 15 original Quarter Resolution pairs; Adirondack and Pipes are dev, and the other 13 are evaluation. Configuration selection uses dev only. Calibration is `Z = f_px × baseline_mm / 1000 / (d_px + doffs_px)`, in meters. The all-GT and nonoccluded-GT regions are fixed by the GT and official mask; see the [stereo baseline](stereo_baseline.md) and [suite](stereo_suite.md).
+- **NYUv2 labeled:** retain `depths` from the official MAT (filled depth), in meters. The standard split is 795 train / 654 test. Original 1-based MATLAB indices map to IDs such as `nyuv2_0001`. Three dev samples were chosen by index from distinct scenes on the train side, without changing the standard split; see `manifests/nyuv2_dev.csv`.
+- HDF5 `images` has shape `(N,C,W,H)` and is transposed to `(H,W,C)`; `depths` has shape `(N,W,H)` and is transposed to `(H,W)`. Original images are 480×640. Do not rotate, mirror, divide by 1000, or quantize GT into PNG.
+- The fixed NYUv2 evaluation region is Python's half-open `y=45:471, x=41:601`, intersected with finite GT in **[0.001,10] m (inclusive)**. A model may see the full RGB image; the crop is applied only for evaluation.
+- The evaluation entry point requires predictions to have the same dimensions as the original GT. It does not automatically resize, fill holes, or crop predicted depth. Record any resize/postprocessing performed by the model. UniDepthV2's official `infer` returns Z depth at the original dimensions.
 
-**参考实现边界：** 课程要求参考 [DA V2 metric-depth](https://github.com/DepthAnything/Depth-Anything-V2/tree/a561b849ebae10a6f5ef49e26c83cbbcd36c71bf/metric_depth)。该版本提供指标实现，但没有 NYUv2 专用 loader/split/crop。因此本项目采用其指标公式，crop 另外取自 [UniDepth NYUv2 eval_mask](https://github.com/lpiccinelli-eth/UniDepth/blob/8d8cfe4c7ee15297099983607febf0d4f32eb3d6/unidepth/datasets/nyuv2.py)；0.001 m 下限为显式项目设置，上限为 NYUv2 10 m。不能称为“DA V2 官方 NYUv2 crop”。标准 split 使用公开的 [splits.mat](https://github.com/ankurhanda/nyuv2-meta-data/blob/master/splits.mat)，来源与 SHA256 写入数据检查元数据。若教师另指定 crop/range，应统一改协议并重算。
+**Reference implementation boundary:** The course asks us to refer to [DA V2 metric-depth](https://github.com/DepthAnything/Depth-Anything-V2/tree/a561b849ebae10a6f5ef49e26c83cbbcd36c71bf/metric_depth). That revision provides metric formulas but no NYUv2-specific loader, split, or crop. We use its metric formulas; the crop comes separately from the [UniDepth NYUv2 eval_mask](https://github.com/lpiccinelli-eth/UniDepth/blob/8d8cfe4c7ee15297099983607febf0d4f32eb3d6/unidepth/datasets/nyuv2.py). The 0.001 m lower bound is an explicit project setting, and the upper bound is NYUv2's 10 m. This is not a "DA V2 official NYUv2 crop." The standard split uses the public [splits.mat](https://github.com/ankurhanda/nyuv2-meta-data/blob/master/splits.mat); its source and SHA256 are in the data-check metadata. If the instructor specifies a different crop/range, the protocol and scores must be changed together.
 
-## 无效预测与指标
+## Invalid predictions and metrics
 
-`G` 是固定 GT 区域；`P` 是预测有效 mask（有限且正的米制深度，并满足模型自带的有效性条件）；`V=G∩P`。报告 coverage=`|V|/|G|` 和无效像素数。模型 mask 不得改变 GT 分母。
+`G` is the fixed GT region; `P` is the prediction-valid mask (finite, positive metric depth satisfying the model's own validity conditions); `V=G∩P`. Report coverage=`|V|/|G|` and the invalid-pixel count. The model mask must not change the GT denominator.
 
-在 V 上计算以下条件误差，`p` 为预测、`g` 为 GT：
+Calculate these conditional errors on V, where `p` is prediction and `g` is GT:
 
-| 指标 | 定义 | 单位 |
+| Metric | Definition | Unit |
 | --- | --- | --- |
-| AbsRel | mean(abs(p−g)/g) | 无量纲 |
+| AbsRel | mean(abs(p−g)/g) | dimensionless |
 | SqRel | mean((p−g)²/g) | m |
 | RMSE | sqrt(mean((p−g)²)) | m |
-| RMSE-log | sqrt(mean((ln(p)−ln(g))²)) | 自然对数 |
-| δk，k=1,2,3 | mean(max(p/g,g/p) < 1.25^k) | 比例；严格小于 |
+| RMSE-log | sqrt(mean((ln(p)−ln(g))²)) | natural logarithm |
+| δk, k=1,2,3 | mean(max(p/g,g/p) < 1.25^k) | fraction; strict inequality |
 
-另外报告以整个 G 为分母、无效预测算失败的 `delta*_full_gt`。空 V 时条件误差为 null，coverage=0、full-GT δ=0；空 G 直接报错。Stereo 还报告全 G 上 Bad>1/2 px，将无效预测计为错误。深度 RMSE 不能脱离 coverage 单独比较。
+Also report `delta*_full_gt`, using all of G as the denominator and counting invalid predictions as failures. If V is empty, conditional errors are null, coverage is 0, and full-GT δ is 0; an empty G is an error. Stereo also reports Bad>1/2 px over all G, counting invalid predictions as errors. Depth RMSE cannot be compared on its own without coverage.
 
-批量 Stereo 深度指标采用逐场景宏平均；覆盖率和 Bad 的像素加权汇总明确以 `pooled_` 命名。dev、13 场景 evaluation、包含 dev 的 15 场景描述性汇总分别报告。NYUv2 采用逐图指标宏平均并报告有效贡献图数；coverage 按固定 GT 像素汇总。标准 654 张结果见 [正式记录](../results/nyuv2_standard_test.md)。
+Batch Stereo depth metrics are macro-averaged by scene. Pixel-weighted coverage and Bad aggregates are explicitly named `pooled_`. Report dev, the 13-scene evaluation, and the descriptive 15-scene total that includes dev separately. NYUv2 uses image-macro metric averages and reports the number of contributing images; coverage is aggregated over fixed GT pixels. The standard 654-image result is in the [official record](../results/nyuv2_standard_test.md).
 
-## Direct metric 与 Relative + Alignment
+## Direct metric versus relative with alignment
 
-| 输入声明 | 单位 / alignment | 处理与标签 |
+| Input declaration | Unit / alignment | Treatment and label |
 | --- | --- | --- |
-| `metric_depth` | `m` 或 `mm` / `none` | 只做 mm→m 必要转换；不用 GT 校正；`direct_metric` |
-| `relative_depth` | `arbitrary` / `median` | 在 G∩有效正预测上拟合 s=median(g)/median(raw)，p=s×raw；`relative_aligned` |
-| `inverse_depth_like` | `arbitrary` / `inverse_scale_shift` | 在 G∩有效预测上最小二乘拟合 a×raw+b≈1/g，再取倒数；a 必须正；非正逆深度输出为无效；`relative_aligned` |
+| `metric_depth` | `m` or `mm` / `none` | Only convert mm→m when needed; no GT correction; `direct_metric` |
+| `relative_depth` | `arbitrary` / `median` | Fit s=median(g)/median(raw) on G∩valid positive predictions, then p=s×raw; `relative_aligned` |
+| `inverse_depth_like` | `arbitrary` / `inverse_scale_shift` | Least-squares fit a×raw+b≈1/g on G∩valid predictions, then take the reciprocal; a must be positive; nonpositive inverse-depth output is invalid; `relative_aligned` |
 
-对齐只用于有 GT 的逐图 benchmark 分析，会使用该图 GT；不能拿来证明直接米制能力，也不能直接用于没有 GT 的视频。拟合一次后复用相同转换，不为不同遮挡区域分别拟合。退化、常数或方向错误的逆深度拟合报错。B 需确认模型实际输出方向，并保留未经归一化的 float `.npy` 和模型配置。
+Alignment is only for per-image benchmark analysis with GT and uses that image's GT. It cannot establish direct metric capability or be applied directly to a video without GT. Fit once and reuse the same transform rather than fitting separate occlusion regions. Degenerate, constant, or directionally incorrect inverse-depth fits raise errors. The model's actual output direction must be confirmed, and unnormalized float `.npy` predictions and model configuration retained.
 
-批量入口将这类明确的 `RelativeAlignmentError` 记录为对齐失败，保留该图、原始预测与固定 GT 分母，令有效对齐预测数为零。条件误差记为 null，full-GT δ 为零；汇总同时报告 `alignment_failures` 与 `contributing_images`。形状、单位等其他错误仍停止运行，不能统统吞掉异常。实际测试中 `nyuv2_0650` 的负拟合比例按此规则处理。
+The batch entry point records an explicit `RelativeAlignmentError` as an alignment failure, retaining the image, raw prediction, and fixed GT denominator while setting the number of valid aligned predictions to zero. Conditional errors are null and full-GT δ is zero; the summary also reports `alignment_failures` and `contributing_images`. Other errors, such as shape and unit mismatches, still stop the run; exceptions are not swallowed wholesale. The negative fitted ratio for `nyuv2_0650` was handled under this rule in the recorded test.
 
-## B 可直接调用的入口
+## Evaluation entry points used for handoff
 
-在仓库根目录、安装 `.[data,stereo,nyu]` 的环境中执行，输出目录必须是新的：
+Run these from the repository root in an environment with `.[data,stereo,nyu]` installed. The output directory must be new:
 
 ```sh
-# Direct metric，例如 UniDepthV2 的原始相机 Z 深度
+# Direct metric, for example UniDepthV2's original camera-axis Z depth
 python scripts/evaluate_depth.py --dataset nyuv2 --sample nyuv2_0003 --prediction outputs/unidepth_week1/predictions/nyuv2_0003.npy --prediction-type metric_depth --unit m --alignment none --output-dir outputs/eval_metric
 
-# B 的 inverse-depth-like 原始输出；需事先确认表示与同一原图尺寸
+# Original inverse-depth-like output; confirm representation and original image dimensions first
 python scripts/evaluate_depth.py --dataset nyuv2 --sample nyuv2_0003 --prediction outputs/dav2/nyuv2_0003.npy --prediction-type inverse_depth_like --unit arbitrary --alignment inverse_scale_shift --output-dir outputs/eval_dav2
 ```
 
-可选 `--mask path.npy` 必须为同尺寸 bool 数组；预测本身的 NaN/Inf/非正 metric depth 仍视为无效。输入 float32/float64、二维 H×W，不接收整数图或伪彩色图。入口保存转换后的副本、有效 mask、指标和变换参数，原始输入不改动。
+An optional `--mask path.npy` must be a same-sized bool array; NaN/Inf/nonpositive metric depth in the prediction remains invalid. Inputs must be 2-D H×W float32/float64 arrays, not integer or pseudocolor images. The entry point saves a transformed copy, valid mask, metrics, and transform parameters without changing the original input.
 
-已检查：GT=prediction、mm→m、自然对数与 strict δ、空预测、NaN/Inf、单位/尺寸/方向错误、两种显式对齐；七指标与上述 DA V2 实现的随机正值对照一致。Stereo、UniDepth 和 DA 保存预测均已复算。成员独立复现仍待完成。
+Recorded checks include GT=prediction, mm→m, natural logarithms and strict δ, empty predictions, NaN/Inf, unit/shape/direction errors, and both explicit alignments. The seven metrics matched the DA V2 implementation above on random positive inputs. Saved Stereo, UniDepth, and DA predictions were recalculated. Independent reproduction by a team member was still outstanding in this historical record.
 
-## Depth-discontinuity 边界指标
+## Depth-discontinuity boundary metric
 
-固定 GT crop/range 向内腐蚀一个像素，避免区域外数据形成假边界。GT 与预测分别计算四邻居最大绝对 log-depth 差；差值严格大于 ln(1.1) 的像素作为边缘，边缘两端均保留。预测边缘还要求完整 3×3 有效预测邻域。
+Erode the fixed GT crop/range inward by one pixel so data outside the region cannot create false boundaries. For GT and prediction separately, calculate the largest absolute four-neighbor log-depth difference. Pixels whose difference is strictly greater than ln(1.1) are edges, retaining both sides. Predicted edges also require a complete valid-prediction 3×3 neighborhood.
 
-匹配容差为欧氏距离 2 px，分别报告 prediction→GT precision 与 GT→prediction recall，再计算 F1。汇总按边缘像素数合并，另保留逐图指标。GT→prediction 的距离在 10 px 截断；缺少预测边缘时每个 GT 边缘计 10 px，不缩小 GT 边缘分母。无 GT 边缘的图不参与未定义的 recall/F1 宏平均，并明确计数。
+With a Euclidean matching tolerance of 2 px, report prediction→GT precision and GT→prediction recall separately, then compute F1. Aggregate by pooling edge pixels, while retaining per-image metrics. GT→prediction distance is capped at 10 px; when there are no predicted edges, every GT edge contributes 10 px without shrinking the GT-edge denominator. Images without GT edges do not contribute to an undefined recall/F1 macro average and are counted explicitly.
 
-这是本项目明确规定的边界质量指标，用于同一协议下比较方法，不声称完全复现其他论文的 edge benchmark。参数在开发检查时固定，正式测试不按结果调节。入口为 `scripts/part2_models/evaluate_nyuv2_boundaries.py`。
+This project-defined boundary-quality metric compares methods under one protocol; it does not claim exact reproduction of another paper's edge benchmark. Parameters were fixed during development checks and not tuned on the official test results. The entry point is `scripts/part2_models/evaluate_nyuv2_boundaries.py`.
 
+## Interpretation limit for video
 
-## 视频解释边界
-
-无 GT 视频仅展示同帧结构、边界和时间连续性，并测量运行资源。颜色相同不代表数值尺度相同。见 [视频协议](relative_video.md)。
+A video without GT supports only same-frame structural, boundary, and temporal-continuity inspection plus resource measurement. Matching colors do not imply matching numerical scales. See the [video protocol](relative_video.md).

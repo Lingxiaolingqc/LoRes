@@ -1,3 +1,3 @@
-"""MMDEVC shared package. Research pipelines are not implemented yet."""
+"""LoRes depth estimation and adaptation package."""
 
 __version__ = "0.1.0"

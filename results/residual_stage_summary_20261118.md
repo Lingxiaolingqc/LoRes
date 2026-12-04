@@ -1,86 +1,86 @@
-# Residual 各阶段结论：2026-11-18
+# Residual stage findings: 2026-11-18
 
-已完成 51 次正式训练和全 654 图像最终测试。以下记录的是已运行结果，不启动新的组合或多层特征实验。
+The study completed 51 formal training runs and a final evaluation on all 654 test images. This document records completed experiments; it does not introduce new combinations or experiments with features from multiple decoder stages.
 
-最有证据支持的方案是 **RGB＋预测深度＋冻结 UniDepth 内部特征的小 CNN**。当前 `depth_features` 是 decoder 的初始 latent，经 256→16 通道投影后作为输入；不是所有 decoder 阶段的拼接。基础模型冻结。
+The best-supported method is a **small CNN using RGB, predicted depth, and frozen UniDepth internal features**. In the current implementation, `depth_features` is the decoder's initial latent representation, projected from 256 to 16 channels before use. It is not a concatenation of all decoder stages. The foundation model remains frozen.
 
-AbsRel 越低越好，边界 F1 越高越好。开发统一为 577 fitting / 218 场景不重叠 validation；最终方案全 795 开发数据重训、654 test。历史 test 接触已披露。单种子筛选中的配对区间属于探索性证据，未作多重比较校正。
+Lower AbsRel and higher boundary F1 are better. Development used a fixed split of 577 fitting images and 218 validation images from disjoint scenes. The final method was refitted on all 795 development images and evaluated on 654 test images. Prior exposure to the test set has been disclosed. Paired intervals from single-seed screening are exploratory and were not adjusted for multiple comparisons.
 
-## 单因素筛选与历史参照
+## Single-factor screening and historical baselines
 
-每个因素组都从共同 R0 出发。以下均为种子 320112；没有逐组叠加赢家。
+Each factor group starts from the common R0 reference. All results below use seed 320112; the winning changes were not successively stacked.
 
-| 配置 | 改动 | AbsRel | 边界 F1 | 结论 |
+| Configuration | Change | AbsRel | Boundary F1 | Finding |
 |---|---|---:|---:|---|
-| R0 | 共同参照：RGB＋预测深度 | 0.113218 | 0.460724 | 基础 CNN；不能证明优于简单尺度校准 |
-| base_scale | 尺度校准基底 | 0.112182 | 0.454552 | AbsRel 略低但不明确，F1 下降 |
-| base_flip | 翻转融合基底 | 0.113525 | 0.431670 | 无准确度收益，F1 下降 |
-| base_flip_scale | 翻转＋尺度基底 | 0.112373 | 0.425180 | 无明确额外准确度收益，F1 下降 |
-| depth_only | 去掉 RGB | 0.111006 | 0.461499 | 有准确度改善趋势，区间跨零 |
-| flip | 加入翻转预测 | 0.113197 | 0.460625 | 基本无变化 |
-| confidence | 加入置信度 | 0.113200 | 0.462357 | AbsRel 无明确变化；单种子 F1 小幅提高 |
-| coordinates | 加入坐标 | 0.113157 | 0.461649 | AbsRel 无明确变化；单种子 F1 小幅提高 |
-| frozen_features | 加入冻结内部特征 | 0.100650 | 0.462552 | 最明确的准确度候选；F1 增益不明确 |
-| rgb_sobel | 加入 RGB Sobel | 0.113214 | 0.461567 | 整体误差基本不变；单种子 F1 很小的收益 |
-| rgb_canny | 加入 RGB Canny | 0.113190 | 0.460895 | 无明确收益 |
-| depth_sobel | 加入预测深度 Sobel | 0.113127 | 0.463784 | 整体误差基本不变；单种子 F1 提高 |
-| depth_canny | 加入预测深度 Canny | 0.113177 | 0.460971 | 无明确收益 |
-| flip_disagreement | 加入翻转分歧 | 0.113176 | 0.460684 | 基本无变化 |
-| joint_edges | RGB＋预测深度 Sobel | 0.113184 | 0.465260 | F1 提高，整体深度误差没有明确改善 |
-| mlp | 逐像素 MLP | 0.113407 | 0.460488 | 无收益 |
-| unet | 小 U-Net | 0.110817 | 0.463323 | 准确度改善趋势；F1 小幅收益 |
-| log_output | 乘法输出 | 0.112747 | 0.453308 | 准确度收益不明确，F1 下降 |
-| bounded_log_output | 有界乘法输出 | 0.111149 | 0.453584 | 准确度改善趋势，F1 下降 |
-| gradient_loss | 增加梯度损失 | 0.113218 | 0.460737 | 几乎无变化 |
-| boundary_loss | 边界损失加权 | 0.113185 | 0.460776 | 整体指标几乎无变化 |
-| legacy_bundle | 历史多因素组合 | 0.107814 | 0.425977 | 准确度提高，边界与成本有代价；不是单因素 |
+| R0 | Common reference: RGB + predicted depth | 0.113218 | 0.460724 | Basic CNN; no evidence that it outperforms simple scale calibration |
+| base_scale | Scale-calibrated baseline | 0.112182 | 0.454552 | Slightly lower AbsRel without clear evidence; lower F1 |
+| base_flip | Flip-ensemble baseline | 0.113525 | 0.431670 | No accuracy gain; lower F1 |
+| base_flip_scale | Flip ensemble + scale baseline | 0.112373 | 0.425180 | No clear additional accuracy gain; lower F1 |
+| depth_only | Remove RGB | 0.111006 | 0.461499 | Accuracy improvement trend; interval crosses zero |
+| flip | Add flipped prediction | 0.113197 | 0.460625 | Essentially unchanged |
+| confidence | Add confidence | 0.113200 | 0.462357 | No clear AbsRel change; small single-seed F1 gain |
+| coordinates | Add coordinates | 0.113157 | 0.461649 | No clear AbsRel change; small single-seed F1 gain |
+| frozen_features | Add frozen internal features | 0.100650 | 0.462552 | Strongest accuracy candidate; F1 gain unclear |
+| rgb_sobel | Add RGB Sobel | 0.113214 | 0.461567 | Overall error essentially unchanged; very small single-seed F1 gain |
+| rgb_canny | Add RGB Canny | 0.113190 | 0.460895 | No clear gain |
+| depth_sobel | Add predicted-depth Sobel | 0.113127 | 0.463784 | Overall error essentially unchanged; single-seed F1 gain |
+| depth_canny | Add predicted-depth Canny | 0.113177 | 0.460971 | No clear gain |
+| flip_disagreement | Add flip disagreement | 0.113176 | 0.460684 | Essentially unchanged |
+| joint_edges | RGB + predicted-depth Sobel | 0.113184 | 0.465260 | Higher F1; no clear improvement in overall depth error |
+| mlp | Per-pixel MLP | 0.113407 | 0.460488 | No gain |
+| unet | Small U-Net | 0.110817 | 0.463323 | Accuracy improvement trend; small F1 gain |
+| log_output | Multiplicative output | 0.112747 | 0.453308 | Unclear accuracy gain; lower F1 |
+| bounded_log_output | Bounded multiplicative output | 0.111149 | 0.453584 | Accuracy improvement trend; lower F1 |
+| gradient_loss | Add gradient loss | 0.113218 | 0.460737 | Almost unchanged |
+| boundary_loss | Weight boundary loss | 0.113185 | 0.460776 | Overall metrics almost unchanged |
+| legacy_bundle | Historical multi-factor combination | 0.107814 | 0.425977 | Better accuracy at a cost to boundaries and runtime; not a single-factor comparison |
 
-基础参照 B0/B1/B2/B3 的验证 AbsRel 分别为 0.120846/0.112617/0.121375/0.112904。B1 是仅在 fitting 上拟合的全局尺度；B2 是固定 25% 翻转融合；B3 结合二者。简单 B1 已能解释一部分相对 B0 的改善。
+Validation AbsRel for the basic baselines B0/B1/B2/B3 was 0.120846/0.112617/0.121375/0.112904, respectively. B1 applies a global scale fitted only on the fitting split. B2 uses a fixed 25% flip ensemble; B3 combines both. The simple B1 method already accounts for part of the improvement over B0.
 
-## 三种子与组合
+## Three seeds and combinations
 
-| 方法 | 验证 AbsRel 均值 ± SD | 边界 F1 | 判断 |
+| Method | Mean validation AbsRel ± SD | Boundary F1 | Finding |
 |---|---:|---:|---|
-| R0 | 0.113272 ± 0.000143 | 0.460822 | 参照 |
-| 内部特征 CNN | 0.099848 ± 0.000875 | 0.462688 | 准确度收益明确，额外 F1 收益不明确 |
-| 小 U-Net | 0.110363 ± 0.000401 | 0.463782 | AbsRel 差异区间跨零；F1 小幅收益得到支持 |
-| 历史组合 | 0.107104 ± 0.000621 | 0.423720 | 准确度收益伴随明显边界下降及成本增加 |
-| C1：内部特征＋小 U-Net | 0.099889 ± 0.000796 | 0.461370 | 未超过内部特征 CNN |
+| R0 | 0.113272 ± 0.000143 | 0.460822 | Reference |
+| Internal-feature CNN | 0.099848 ± 0.000875 | 0.462688 | Clear accuracy gain; additional F1 gain unclear |
+| Small U-Net | 0.110363 ± 0.000401 | 0.463782 | AbsRel difference interval crosses zero; small F1 gain supported |
+| Historical combination | 0.107104 ± 0.000621 | 0.423720 | Accuracy gain accompanied by a marked boundary decline and higher cost |
+| C1: internal features + small U-Net | 0.099889 ± 0.000796 | 0.461370 | Did not surpass the internal-feature CNN |
 
-C1 相对内部特征 CNN 的 AbsRel 差异为 +0.000041，场景 bootstrap 区间 [-0.003525,+0.003563]。没有明确组合增益。不能由此断言所有网络架构都一样。
+C1's AbsRel difference relative to the internal-feature CNN was +0.000041, with a scene-bootstrap interval of [-0.003525,+0.003563]. There is no clear combination gain. This result does not imply that all network architectures perform equally.
 
-种子 320112 的 C1 完整／内部特征置零／去掉 RGB：AbsRel 分别为 0.099144/0.109718/0.098915，F1 为 0.461957/0.464441/0.460682。真实特征对数值校正有用；去掉 RGB 未满足当时预先设定的 F1 不下降条件。置零仅匹配参数数量，不完全匹配有效容量。尚未在最佳 CNN 上完成同样的置零或去 RGB 对照。
+For seed 320112, C1 with full inputs, zeroed internal features, and no RGB yielded AbsRel 0.099144/0.109718/0.098915 and F1 0.461957/0.464441/0.460682, respectively. Real features helped numerical depth correction; removing RGB failed the prespecified condition of no F1 decline. Zeroing matches the parameter count, but not necessarily the effective capacity. The same zero-feature or no-RGB control has not been completed for the best CNN.
 
-## 数据量、分辨率与成本
+## Data volume, resolution, and cost
 
-| 标签数，均为 2000 次更新 | B1 AbsRel | R0 AbsRel | 内部特征 CNN AbsRel |
+| Number of labeled images; 2,000 updates each | B1 AbsRel | R0 AbsRel | Internal-feature CNN AbsRel |
 |---:|---:|---:|---:|
 | 58 | 0.113809 | 0.115481 | 0.109264 |
 | 145 | 0.112730 | 0.116284 | 0.108468 |
 | 289 | 0.112756 | 0.114445 | 0.104614 |
 | 577 | 0.112617 | 0.113489 | 0.103307 |
 
-固定计算预算仍支持内部特征的准确度优势；58 张的差异区间跨零。少量数据较早出现验证退步而训练误差继续降低。只有一个种子／场景顺序，不是普遍的数据效率定律。
+With a fixed computation budget, internal features still show an accuracy advantage; the interval for 58 images crosses zero. At smaller data sizes, validation performance began to deteriorate sooner while training error continued to decrease. This is one seed and one scene ordering, not a general law of data efficiency.
 
-将修正分辨率从 240×320 提升到 480×640，内部特征 CNN AbsRel 为 0.100650→0.100712、F1 为 0.462552→0.463258，两者差异区间均跨零；训练峰值分配显存约 436→1580 MiB。保留 240×320。
+Increasing correction resolution from 240×320 to 480×640 changed internal-feature CNN AbsRel from 0.100650 to 0.100712 and F1 from 0.462552 to 0.463258. Both difference intervals cross zero. Peak allocated training GPU memory increased from approximately 436 to 1580 MiB. The study retained 240×320.
 
-本机单图完整推理：B0 24.758 ms、R0 28.899 ms、内部特征 CNN 30.287 ms、C1 32.706 ms、历史组合 67.739 ms。包含基础模型及修正，不含磁盘 IO／可视化。
+Full single-image inference on the local machine took 24.758 ms for B0, 28.899 ms for R0, 30.287 ms for the internal-feature CNN, 32.706 ms for C1, and 67.739 ms for the historical combination. These times include the foundation model and correction, but exclude disk I/O and visualization.
 
-## 冻结后的最终测试
+## Final evaluation after freezing the method
 
-| 方法 | AbsRel | RMSE m | delta1 | 边界 F1 |
+| Method | AbsRel | RMSE m | delta1 | Boundary F1 |
 |---|---:|---:|---:|---:|
 | B0 | 0.110776 | 0.392817 | 0.894781 | 0.456852 |
 | B1 | 0.102179 | 0.393628 | 0.896240 | 0.456898 |
 | B2 | 0.110101 | 0.390022 | 0.896409 | 0.423111 |
 | B3 | 0.101503 | 0.391522 | 0.897630 | 0.423129 |
-| R0，三种子指标均值 | 0.101263 | 0.388395 | 0.900296 | 0.468205 |
-| 内部特征 CNN，三种子指标均值 | 0.090448 | 0.362062 | 0.932393 | 0.469133 |
+| R0, mean metrics across three seeds | 0.101263 | 0.388395 | 0.900296 | 0.468205 |
+| Internal-feature CNN, mean metrics across three seeds | 0.090448 | 0.362062 | 0.932393 | 0.469133 |
 
-内部特征 CNN 相对 B0 的 AbsRel 降低 18.35%；相比 B1、B3、R0 的准确度收益也有配对区间支持。相比 R0，边界区域 AbsRel 改善，但额外 F1 增益不明确。相对 B0 有 433 张改善、221 张退步。实际检查表明主要是区域深度值修正，尚未证明缺失细轮廓恢复。
+The internal-feature CNN reduced AbsRel by 18.35% relative to B0. Paired intervals also support its accuracy advantage over B1, B3, and R0. Compared with R0, boundary-region AbsRel improved, while an additional F1 gain remains unclear. Compared with B0, 433 images improved and 221 worsened. Visual inspection indicated mostly corrections to regional depth values; recovery of missing fine contours has not been demonstrated.
 
-最终 R0 固定训练 2 轮、内部特征 CNN 固定 76 轮，均来自开发阶段的规则；两者最终训练成本不同，等计算预算的证据来自前述数据量实验。三种子均值不是预测 ensemble。
+Final R0 training was fixed at 2 epochs, and final internal-feature CNN training at 76 epochs, under rules derived during development. Their final training costs differ; the preceding data-volume experiment supplies the equal-computation evidence. The three-seed metric means are not a prediction ensemble.
 
-## 记录位置
+## Records
 
-[训练曲线、配置、逐图指标及校验快照](residual_records_20261118/README.md) · [报告](residual_report_section.md) · [最终案例与区间](residual_final_test.md)。权重、逐像素数组、源码快照和媒体保留本地原目录。此前清理的 12.17 GiB 仅为可重建输入缓存，清理记录保留。
+[Training curves, configurations, per-image metrics, and validation snapshots](residual_records_20261118/README.md) · [Report](residual_report_section.md) · [Final cases and intervals](residual_final_test.md). Weights, per-pixel arrays, source snapshots, and media remain in their original local directories. The previously removed 12.17 GiB consisted only of reconstructible input cache; the cleanup record was retained.

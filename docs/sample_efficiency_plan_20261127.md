@@ -1,62 +1,62 @@
-# 数据量与训练收敛实验计划（2026-11-27）
+# Sample-Size and Training-Convergence Study (2026-11-27)
 
-本计划由 Qinchuan XIAO 于 2026-11-27 授权实施。目标是比较固定 Residual、LoRA 和联合训练组合在不同标注数据量下的最佳表现、训练稳定速度、停止时表现和增量收益。先完成开发实验，冻结模型和评测规则，再统一评测 NYUv2 官方 654 张 test。原始实验与冻结记录保持不变。
+This document records the research design frozen on 2026-11-27: compare fixed Residual, LoRA, and combined training routes across labeled-data amounts, including best performance, training stability and speed, stopping-point performance, and incremental gain. Development experiments preceded a frozen NYUv2 evaluation on all 654 official test images. Original experiment and freeze records remain unchanged. The [final analysis](../results/sample_efficiency_records_20261127/test_analysis/final_report.md) records the completed outcomes.
 
-## 方法和数据
+## Methods and data
 
-- R：冻结原始 UniDepthV2 Small，训练已选中的 decoder F3。使用 decoder init/mid/late 真实特征，投影宽度 6/5/5，一次拼接 RGB 和 log(depth)/2，经既有 CNN 输出加法残差。
-- L：LoRA L_E_r8_lr3e4，encoder 第 9–12 个 block 的 attention qkv/proj，rank=alpha=8，dropout=0。
-- J：上述 LoRA 与 F3 从官方基础权重、零初始修正共同训练；只更新 LoRA 和 F3，保留实时深度和三阶段特征的梯度。
-- S：补充分阶段对照。加载同数据量、同种子 L 的 best 权重并冻结，重新训练 F3。它的总成本包含 L 的实际完整训练和选择过程。
-- B0：0 张训练的原始 UniDepth，只评测一次，作为共享参照；不伪造三个独立种子。
+- R: freeze original UniDepthV2 Small and train the selected decoder F3. It uses real initial, middle, and late decoder features projected to 6/5/5 channels, concatenated once with RGB and `log(depth)/2`, then passed through the existing CNN to produce an additive residual.
+- L: LoRA `L_E_r8_lr3e4` on attention `qkv/proj` in encoder blocks 9–12, with rank=alpha=8 and dropout=0.
+- J: jointly train that LoRA and F3 from official base weights and a zero-initialized correction. Update only LoRA and F3 while retaining gradients through live depth and all three feature stages.
+- S: an additional staged control. Load and freeze the best L weights for the same data size and seed, then train a new F3. Its total cost includes L's actual full training and selection process.
+- B0: original UniDepth with zero training images, evaluated once as a shared baseline. It is not presented as three independent seeds.
 
-577 张 fitting、218 张 validation 沿用 configs/edge_association_split.json，包含 187/62 个不重叠场景。test 不参与训练、早停或参数选择。种子固定为 320112、320113、320114。
+The 577 fitting and 218 validation images reuse `configs/edge_association_split.json` and come from 187 and 62 disjoint scenes. Test data do not enter training, early stopping, or parameter selection. Seeds are 320112, 320113, and 320114.
 
-训练子集大小为 100/200/300/400/500/577，全部名单在正式实验前冻结并严格嵌套。100 张来自 100 个具体场景，覆盖全部 22 种类别，兼顾类别比例；200 张覆盖全部 187 个 fitting 场景；之后逐轮补充仍有剩余图片的场景。场景及场景内图像按固定种子 320118 排序，不使用模型误差或 GT 挑图。训练种子不改变数据名单。100→200 同时改变场景覆盖和样本数，结论须说明这一点。
+Training subset sizes are 100/200/300/400/500/577 images. All membership lists were frozen before formal experiments and are strictly nested. The 100-image subset draws from 100 specific scenes, covers all 22 categories, and considers category proportions. The 200-image subset covers all 187 fitting scenes. Subsequent additions draw from scenes with images still available. Scenes and within-scene images were ordered with fixed seed 320118, without selecting by model error or ground truth. Training seeds do not change subset membership. The 100→200 step changes scene coverage as well as sample count; interpretations must state this.
 
-## 执行顺序
+## Execution order
 
-1. 固定名单、实现独立入口，完成单元检查、梯度/零修正/冻结检查、验证不更新状态检查及断点恢复检查。
-2. B0 的开发基线。
-3. 100 张：R 三种子 → L 三种子 → J 三种子。
-4. 200 张：同上。
-5. 400 张：同上。至此主优先实验共 27 个训练阶段。
-6. 300 张：同上。
-7. 500 张：同上。主必做实验合计 45 个训练阶段。
-8. S 对照：100 张三种子 → 400 张三种子；复用已经完成的 L，新增 6 个 F3 训练阶段。
-9. 补 577 张 R/L/J，共 9 个阶段。执行前记录磁盘、内存和预计新增存储。
-10. 按 200 → 300 → 500 → 577 张补齐 S，每档三个种子，新增 12 个 F3 阶段。
-11. 汇总开发分析、冻结所有 best/final checkpoint 身份与 test 评测清单，再统一评测 654 张 test；不得看完 test 再改方案。不开展全 795 张重训。
+1. Freeze the image lists and independent entry points. Complete unit checks, gradient/zero-correction/frozen-parameter checks, checks that validation does not update state, and checkpoint-resume checks.
+2. Run the B0 development baseline.
+3. At 100 images: three seeds each of R → L → J.
+4. At 200 images: the same.
+5. At 400 images: the same. These first three sizes total 27 primary training stages.
+6. At 300 images: the same.
+7. At 500 images: the same. These five sizes total 45 primary training stages.
+8. Add S controls at 100 and 400 images, three seeds each. Reuse completed L stages and train six new F3 stages.
+9. Add 577-image R/L/J, nine stages. Record disk space, memory, and expected additional storage first.
+10. Fill in S at 200 → 300 → 500 → 577 images, three seeds per size, adding 12 F3 stages.
+11. Summarize development evidence; freeze every best/final checkpoint identity and the test-evaluation list; then evaluate all 654 test images together. Do not change the design after viewing test results. No full-795 refit is part of this study.
 
-用户于 2026-11-27 补充：“stage也是如果时间够就把所有的数据量都补上吧。时间够指的是我没喊停就做”。因此没有任意时间截止点；未收到停止指令时持续推进全部 72 个训练阶段（六档非零数据量 × R/L/J/S × 三种子），共享 B0 不计训练。后列任务优先级较低，不因耗时自动省略。实际资源不足时先排查、保留状态，并如实报告。
+The frozen scope included all 72 nonzero-data training stages (six sizes × R/L/J/S × three seeds); shared B0 is not a training stage. Later stages had lower scheduling priority but were not omitted simply because they took longer. Resource failures were investigated and recorded rather than silently bypassed.
 
-## 训练规则
+## Training rules
 
-每个阶段上限 6000 次更新尝试，有效 batch=8；每 100 次评测完整 218 张 validation，记录 step 0。使用 AdamW，lr=3e-4，weight_decay=.001，6000-step cosine 至 1e-5，gradient clip=1，AbsRel loss，无增强。沿用 finite_rays_v2 的训练用有限 ray 梯度，官方前向保持不变。R/L/J/S 使用统一工程检查确定的 AMP 初始 scale=128；成功更新数与 AMP 跳步数分别记录。正式训练前检查完整有效 batch；若需梯度累积，在工程检查中确定并写入配置，不能训练途中静默改变。
+Each stage allows at most 6,000 attempted updates with effective batch 8. Evaluate all 218 validation images every 100 attempts, including step 0. Use AdamW, learning rate 3e-4, weight decay .001, a 6,000-step cosine schedule down to 1e-5, gradient clipping at 1, AbsRel loss, and no augmentation. Reuse the `finite_rays_v2` finite-ray gradients for training; official forward inference remains unchanged. R/L/J/S use AMP initial scale 128, fixed by shared engineering checks. Record successful updates and AMP-skipped updates separately. Verify the complete effective batch before formal training; if gradient accumulation is needed, fix and record it during engineering checks rather than changing it silently during training.
 
-早停至少训练 1000 次，监控 validation AbsRel。相对上次明显改善的参考值，累计下降至少 0.2% 才重置耐心计数；连续 10 次验证（1000 iterations）没有明显改善时停止。raw best 在每次严格下降时保存，不受 0.2% 阈值影响。最终权重另存 final.pt，不能用 best 覆盖 final。早停不会改变 cosine 的 6000-step horizon。
+Early stopping requires at least 1,000 attempts and monitors validation AbsRel. Reset patience only after the reference value decreases by at least 0.2% relative to the last meaningful improvement. Stop after 10 consecutive evaluations (1,000 iterations) without a meaningful improvement. Save raw best whenever validation AbsRel strictly decreases, regardless of the 0.2% patience threshold. Save final weights separately as `final.pt`; do not overwrite them with best. Early stopping does not change the 6,000-step cosine horizon.
 
-不同数据量、不同种子从官方模型独立初始化；不从 577 张已训练权重开始小数据实验。Joint 与独立 R 在同种子下使用相同 F3 初始化。Stage 的初始基础预测是对应 L，而不是 B0。
+Different sizes and seeds initialize independently from the official model; small-data runs do not start from trained 577-image weights. Joint J and standalone R use the same F3 initialization at a matched seed. S starts from its corresponding L prediction rather than B0.
 
-工程检查已定位：PyTorch 的 upsample_bilinear2d_aa_backward_out_cuda 不提供确定性实现（严格确定性检查会报错）。保持官方抗锯齿前向/反向，不替换算法；恢复参数必须逐位相同，恢复后下一步权重允许 atol=1e-7、rtol=1e-4 的数值误差并记录实测最大值。此容差在正式训练前确定，不用 validation 选择。不得将这种恢复宣称为整段训练逐位可复现。
+Engineering checks found that PyTorch's `upsample_bilinear2d_aa_backward_out_cuda` has no deterministic implementation, so strict deterministic checking fails. Keep the official antialiased forward/backward algorithm. Resume parameters must match bit-for-bit; after one subsequent update, weights may differ within the prespecified atol=1e-7 and rtol=1e-4, with the measured maximum recorded. This tolerance was set before formal training, not chosen on validation. Do not describe a resumed full run as bit-for-bit reproducible.
 
-## 收敛、性能与成本
+## Convergence, performance, and cost
 
-- best：本次观察到的最低 validation AbsRel，记录其步数。
-- final：实际停止时模型，记录停止原因（patience/max_steps/failure）。
-- stable：最终连续至少 500 iterations 的验证点都不超过本次最佳 AbsRel 的 1.01 倍；否则不宣称稳定收敛。稳定步数为满足该条件并一直保持到终点的最早评测点。
-- target：首次连续三个评测点达到 AbsRel≤0.10 或≤0.09；达不到写未达到。
-- 记录 train/validation 全曲线、best→final 变化、有效 epoch、图像访问次数、成功/尝试更新、AMP 跳步、纯训练/验证/缓存/总耗时、参数与峰值显存。
-- 所有 best/final 在完整 validation 上保存逐图 AbsRel、RMSE、delta1、边界 F1、边界带 AbsRel。报告三种子均值/标准差、稳定种子数、配对差异及按场景 bootstrap 区间，区分训练种子波动与场景不确定性。
-- 固定样本可视化使用 NYUv2 ID 5/598/1440/226/246/80；同图同色标。助手实际看图后才能形成定性结论；难例挑选规则公开。
-- Stage 报告完整 L 阶段成本 + S 阶段成本及新增特征提取，不能只算 best 所在步数。相同 iteration 不等于相同 FLOPs 或时间。
+- **best:** lowest observed validation AbsRel; record its step.
+- **final:** the model at actual stopping; record why it stopped (`patience`, `max_steps`, or `failure`).
+- **stable:** every validation point in at least the last 500 iterations stays within 1.01× the run's best AbsRel. Otherwise, do not claim stable convergence. The stability step is the earliest evaluation point from which this condition remains true through the endpoint.
+- **target:** first occurrence of three consecutive evaluation points with AbsRel≤0.10 or ≤0.09; record "not reached" otherwise.
+- Retain full training and validation curves, best→final change, effective epochs, image visits, successful/attempted updates, AMP skips, pure training/validation/cache/total time, parameter count, and peak GPU memory.
+- Save per-image AbsRel, RMSE, δ1, boundary F1, and boundary-band AbsRel for every best/final model on full validation. Report three-seed means/standard deviations, count of stable seeds, paired differences, and scene-bootstrap intervals; distinguish seed variability from scene uncertainty.
+- Fixed visual cases use NYUv2 IDs 5/598/1440/226/246/80 under the same color scale. Qualitative claims require actual image inspection; difficult-case selection rules are published.
+- S cost includes the full L stage, S stage, and additional feature extraction, not merely updates before the best checkpoint. Equal iteration counts do not imply equal FLOPs or runtime.
 
-## 实现、恢复和交付
+## Implementation, recovery, and deliverables
 
-新代码位于 src/p3_depth/sample_efficiency/，主入口位于 scripts/part3_improvement/；新配置 configs/sample_efficiency_20261127.json；新输出 outputs/part3_improvement/sample_efficiency_20261127。训练数值代码、名单、模型/数据哈希在正式训练前冻结。后续工程修复必须记录，不覆盖旧失败。
+New code is under `src/p3_depth/sample_efficiency/`, entry points under `scripts/part3_improvement/`, configuration in `configs/sample_efficiency_20261127.json`, and outputs under `outputs/part3_improvement/sample_efficiency_20261127`. Freeze numerical training code, membership lists, and model/data hashes before formal training. Record later engineering fixes without overwriting prior failures.
 
-每项训练使用独立进程并串行执行。每个评测点保存 optimizer/scheduler/scaler/RNG/抽样位置的完整断点；断点恢复必须核验配置/来源一致。启动前检查系统可提交内存与实际训练子进程，避免重复 worker；资源不足或失败时保存现场，不能偷偷缩小 batch 或跳过失败项。不关闭用户其他程序、不更改系统页面文件。
+Each training item runs in its own process and all items run serially. At every evaluation point, save complete optimizer/scheduler/scaler/RNG/sampling-position state. Check configuration and source identity when resuming. Before launch, inspect available committed system memory and actual training child processes to avoid duplicate workers. Preserve state when resources are insufficient or a run fails; do not silently reduce batch size or skip a failed item. Do not close unrelated user programs or change the system page file.
 
-保留完整配置、源码快照、best/final 权重、训练历史、逐图指标、失败与恢复记录。可清理的数据缓存须先核验依赖和记录哈希，不能删除原数据、官方权重或旧实验。模型权重与大缓存留本地；实验代码与紧凑记录 commit/push 已获授权。README.md 与 results/stereo_week1.md 的既有未提交改动不纳入此次提交。
+Retain full configurations, source snapshots, best/final weights, histories, per-image metrics, failures, and recovery records. Before cleaning any data cache, check dependencies and recorded hashes. Never delete original data, official weights, or old experiments. Model weights and large caches remain local; experiment code and compact records are in the repository.
 
-完成条件：全部 72 个训练阶段及共享 B0 已完成，除非用户后续明确停止或缩减范围；开发分析和实际图像复核完成；冻结清单后完整 test 评测完成；直接在对话用表格汇报各数据量表现、收敛/停止速度、组合增益和局限，提供本地记录路径并同步 GitHub。仅启动后台队列、通过 smoke 或生成图片不算目标完成。
+The final records show that all 72 training stages and shared B0, development analysis, image review, and full frozen test evaluation were completed. Data-size performance, convergence and stopping speeds, combination gains, and limitations are in the [final analysis](../results/sample_efficiency_records_20261127/test_analysis/final_report.md). Starting a background queue, passing a smoke check, or generating images alone was not treated as completion.

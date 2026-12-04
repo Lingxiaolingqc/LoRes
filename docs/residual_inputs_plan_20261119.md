@@ -1,34 +1,34 @@
-# Residual 输入追加实验：2026-11-19
+# Additional Residual Input Study: 2026-11-19
 
-用户授权直接执行并按阶段表格汇报。上一轮冻结研究不覆盖；本轮不含 LoRA。
+This additional study preserved the previously frozen results and examined Residual inputs separately. It did not include LoRA.
 
-## 固定条件
+## Fixed conditions
 
-577 fitting / 218 scene-disjoint validation；旧的654 test已查看。本轮是追加探索，validation重复使用。固定冻结UniDepthV2、原始深度基底、CNN、加性输出、AbsRel、240×320、AdamW3e-4、batch8、80轮上限及原早停规则，种子320112初筛，320113/114复验。最终各方法在全795上固定轮数重训，只评价冻结最终迭代。
+The split was 577 fitting images and 218 scene-disjoint validation images. The earlier 654-image test set had already been viewed; this was additional exploration using validation again. The frozen UniDepthV2 base, original depth prediction, CNN, additive output, AbsRel, 240×320 resolution, AdamW at 3e-4, effective batch 8, 80-epoch cap, and original early-stopping rule remained fixed. Seed 320112 was used for screening and 320113/320114 for confirmation. Each final method was refitted on all 795 development images for a fixed number of epochs; only the frozen final iterate was evaluated.
 
-## 候选
+## Candidates
 
-S0=RGB+log原预测+初始latent，旧结果作为参照并做实现一致性检查。六个新候选：I1去RGB；I2加预测深度Sobel；I3加RGB/深度联合Sobel；I4加confidence；M1只用后期decoder特征；M2初始+后期。单分支投影16通道；双分支各8，总预算16。基础模型、主干不更新，投影可训练。
+S0 uses RGB, the log of the original prediction, and the initial latent. Its earlier result served as the reference and was checked for implementation parity. Six new candidates were defined: I1 removes RGB; I2 adds Sobel edges from predicted depth; I3 adds joint RGB/depth Sobel edges; I4 adds confidence; M1 uses only late decoder features; and M2 uses initial plus late features. A single branch projects to 16 channels; two branches project to 8 each, preserving a total budget of 16. The base model and backbone remain frozen; projections are trainable.
 
-提取官方depth_layer.ups的中间与最后输出，初始latent来自官方infer depth_features。必须检查官方resize/padding及原始预测一致性；不改官方源码、不输入GT特征。原始特征保持本来的空间网格，在投影后对齐到修正网格。NYU固定图像若padding非零，先解决对齐并独立验证，不能悄悄改变参照。
+Intermediate and final outputs come from the official `depth_layer.ups`, while the initial latent comes from official `infer` `depth_features`. Official resizing/padding and original prediction parity must be checked. The official source is not changed and ground-truth features are not inputs. Features keep their native spatial grids and are aligned to the correction grid after projection. If a fixed NYU image has nonzero padding, resolve and independently verify its alignment before comparing methods; do not silently change the reference.
 
-## 事先约定的晋级与停止规则
+## Prespecified advancement and stopping rules
 
-相对S0同种子AbsRel降低至少1%，F1下降不超过0.002且边界区域误差增加不超过1%，才是主要晋级候选。边界专项允许F1增加至少0.002且AbsRel增加不超过0.2%；它不自动替换准确度主模型。最多两个候选补另两种子；先按合格的AbsRel排序。三种子主候选还需均值条件保持且按场景bootstrap的AbsRel差异上界小于0。区间是探索性，未作多重比较校正。
+A primary candidate must reduce same-seed AbsRel by at least 1% relative to S0, lower F1 by no more than 0.002, and increase boundary-region error by no more than 1%. A boundary-specific candidate may advance if F1 increases by at least 0.002 while AbsRel increases by no more than 0.2%; it does not automatically replace the main accuracy model. At most two candidates receive the other two seeds, ranked first by qualifying AbsRel. A primary candidate must retain the mean-gain condition across three seeds and have an upper bound below zero for the scene-bootstrap AbsRel difference. These intervals are exploratory and not corrected for multiple comparisons.
 
-仅M2主要晋级时尝试一次M3初始/中间/后期，投影6/5/5通道；仅边缘和多阶段各自主要晋级时尝试一次组合。额外条件候选至多两个。进入复验的多分支做同结构置零分支对照；若去RGB胜出，已有完整输入是其对照。无提升保留负结果，不扩展架构/损失/参数搜索。
+Only if M2 is a primary advancement is M3, combining initial/middle/late features with 6/5/5 projection channels, tried once. Only if an edge candidate and a multi-stage candidate each advance as primary candidates is their combination tried once. At most two extra conditional candidates are allowed. Confirmed multi-branch candidates receive a same-architecture zeroed-branch control. If removing RGB wins, the existing full-input method is its control. Retain negative results and do not expand architecture, loss, or parameter searches after no gain.
 
-最终冻结方法、种子、每种子开发最优轮数中位数与80轮余弦周期。仅已确认候选需要新全795重训/654测试；旧S0的三种子最终结果复用。有无收益都给出逐阶段表格、定性失败与时延成本。
+Freeze the final method, seeds, median best development epoch per seed, and 80-epoch cosine schedule. Only confirmed candidates require new full-795 refits and 654-image test evaluations; the previous three-seed S0 final results are reused. Report per-stage tables, qualitative failures, and latency/cost whether or not there is a gain.
 
-## 记录与存储
+## Records and storage
 
-每次运行保留配置、数据/源码哈希、完整history、最佳和最终权重、AMP事件、逐图指标、定性预览。失败记录保留。结束后仅清理已无依赖的可重建特征缓存和冗余resume；先校验保留权重并记录删除清单。配置/曲线/逐图指标/报告推送Git，权重和大型数组本地保留。此前README和stereo文档的用户改动不混入提交。
+Each run retains configuration, data/source hashes, complete history, best and final weights, AMP events, per-image metrics, and qualitative previews. Failed attempts remain recorded. Afterward, clean only rebuildable feature caches and redundant resume state with no remaining dependencies; verify retained weights and record the deletion manifest first. Configurations, curves, per-image metrics, and reports are kept in Git; weights and large arrays remain local.
 
-## 方法与重跑入口
+## Method and rerun entry points
 
-修正输入网格为240×320。RGB缩放到[-1,1]；深度输入为log(D0)/2。初始/中间/后期特征分别来自官方`infer()['depth_features']`、`pixel_decoder.depth_layer.ups[-2]`、`ups[-1]`，是decoder不同阶段，并非另换ViT主干。各分支在原生网格做可训练1×1投影，再双线性对齐并拼接。固定CNN包含3个32通道3×3卷积+GELU和一个零初始化输出卷积；预测单通道残差，恢复480×640后加到D0，最低截断到0.001m。UniDepthV2始终冻结。Sobel输入只从RGB和预测深度计算，归一化复用旧fitting侧校准，不输入GT边缘。
+The correction input grid is 240×320. Scale RGB to [-1,1] and use `log(D0)/2` for depth input. Initial, middle, and late features are respectively official `infer()['depth_features']`, `pixel_decoder.depth_layer.ups[-2]`, and `ups[-1]`. These are decoder stages, not a different ViT backbone. Each branch uses a trainable 1×1 projection at its native grid, followed by bilinear alignment and concatenation. The fixed CNN has three 32-channel 3×3 convolutions with GELU and a zero-initialized output convolution. Its one-channel residual is restored to 480×640, added to D0, and clipped below at 0.001 m. UniDepthV2 stays frozen. Sobel inputs are computed only from RGB and predicted depth, with normalization reused from the earlier fitting-side calibration; no ground-truth edges enter the model.
 
-在仓库根目录、已配置CUDA环境和上一轮数据缓存的条件下：
+From the repository root with the configured CUDA environment and previous data cache:
 
 ```powershell
 $py = ".\.venv-cuda\Scripts\python.exe"
@@ -37,16 +37,16 @@ $py = ".\.venv-cuda\Scripts\python.exe"
 & $py -X utf8 scripts/part3_improvement/analyze_input_study.py --section screen --select
 ```
 
-只有满足上面的预定门槛，才运行条件候选和确认种子。精确入选名单以`screen_selection.json`及后续决策记录为准，不能直接把所有组合都运行一遍后再挑test表现。
+Run conditional candidates and confirmation seeds only if the prespecified thresholds above are met. The exact selected names are in `screen_selection.json` and later decision records. Do not run every combination and then choose by test performance.
 
 ```powershell
-# NAME替换为决策记录中最多两个方法；已有320112结果不重复训练。
+# Replace NAME with at most two methods in the decision record; do not retrain completed seed 320112 runs.
 & $py -X utf8 scripts/part3_improvement/run_input_study.py --names NAME --seeds 320113 320114 --phase confirm
 & $py -X utf8 scripts/part3_improvement/analyze_input_study.py --section development --decide-confirmation NAME
 ```
 
-若`confirmation_decision.json`没有保留方法则停止扩展并报告负结果。有保留方法时，用`finalize_input_study.py --action freeze --names NAME`冻结，再依次`--action refit`、`prepare_input_study.py --split test`、`finalize_input_study.py --action evaluate`、`analyze_input_test.py`。冻结后不修改数值实现或配置。
+If `confirmation_decision.json` retains no method, stop expansion and report the negative result. For retained methods, use `finalize_input_study.py --action freeze --names NAME`, then `--action refit`, `prepare_input_study.py --split test`, `finalize_input_study.py --action evaluate`, and `analyze_input_test.py` in order. Do not change numerical implementation or configuration after freezing.
 
-`render_input_study_cases.py --run <运行目录>`生成同样本S0/新候选对照：三个固定样本，以及按逐图AbsRel选出的最大改善、变化中位数、最大退步样本。`benchmark_input_study.py --checkpoints <S0权重> <候选权重> --tag <新标签>`测完整RGB到CPU深度链路；应在训练停止时单独运行。三种子表格汇总的是分别训练模型的指标均值，不是预测ensemble。
+`render_input_study_cases.py --run <run directory>` produces S0/candidate comparisons for the same images: three fixed cases plus the largest improvement, median change, and largest regression by per-image AbsRel. `benchmark_input_study.py --checkpoints <S0 weights> <candidate weights> --tag <new tag>` measures the full RGB-to-CPU-depth path and should run separately after training stops. A three-seed summary averages metrics from separately trained models; it is not a prediction ensemble.
 
-输出位于`outputs/part3_improvement/residual_inputs_20261119/`：`jobs/`是不可变运行配置，`followups/`保留各次训练，`stage_cache/`及`derived_inputs/`是可重建缓存，`analysis/`为定量和定性证据，`final_test/`仅在确认通过后出现。已有完整结果会被校验后复用；中断训练用`--resume`，不能覆盖记录。
+Outputs are under `outputs/part3_improvement/residual_inputs_20261119/`. `jobs/` stores immutable run configurations, `followups/` stores training records, `stage_cache/` and `derived_inputs/` are rebuildable caches, `analysis/` contains quantitative and qualitative evidence, and `final_test/` appears only for methods that passed confirmation. Existing complete results are verified and reused. Resume interrupted training with `--resume`; do not overwrite records.

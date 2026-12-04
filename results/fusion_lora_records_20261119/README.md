@@ -1,85 +1,85 @@
-# Residual 与 LoRA 独立选择记录
+# Independent Residual and LoRA selection record
 
-当前状态：独立选择实验与结果复核完成；两种方法之间的比较留待后续。
+Status at this stage: the independent selection experiments and result checks were complete; comparison between the two methods was deferred to a later study.
 
-## 本次研究问题与范围
+## Research question and scope
 
-分别在预先声明的候选范围内选择 Residual 和 LoRA。Residual 比较特征融合方式、特征阶段数和空间门控；LoRA 比较插入位置、rank 和学习率。此处的“最优”只表示本次候选和开发验证规则下的选择，不是全局最优。
+Select Residual and LoRA independently from predeclared candidate sets. The Residual comparison varies feature fusion, the number of feature stages, and spatial gating; the LoRA comparison varies insertion location, rank, and learning rate. "Best" means best under these candidates and development-validation rules, not a global optimum.
 
-不在本阶段进行两类方法的优劣比较、同样本数量实验、全部 795 张开发数据重训或新的 654 张 test 评测。旧实验、旧冻结决定和旧 test 接触历史保持原样。
+This stage did not compare the two method families, run matched-data-quantity experiments, refit on all 795 development images, or evaluate a new 654-image test result. Earlier experiments, frozen decisions, and test-exposure history remain unchanged.
 
-## 共用数据与评测
+## Shared data and evaluation
 
-- 使用固定的 577 张 fitting 和 218 张 validation，场景不重叠。GT 只用于训练监督和评测，不作为推理输入。
-- 使用同一原始 UniDepthV2 Small 权重、预测相机参数、课程裁剪区域和 0.001–10 m 评测范围；不根据 validation/test GT 对预测做逐图尺度拟合。
-- 主选择指标为 image-macro AbsRel。RMSE、delta1、image-macro boundary F1、边界带 AbsRel、参数量和计算成本分别报告。边界 F1 与边界带深度误差回答不同问题，不能互相代替。
-- 三次训练种子的标准差反映训练随机性；配对场景 bootstrap 区间反映当前验证场景的抽样变化。二者不是同一种不确定性。所有配对区间均为探索性结果，未做多重比较校正。
-- 三种子均值是指标均值，不是三个模型的预测 ensemble。验证集已被反复使用，不能将开发结果描述成新的盲测表现。
-- 边界 F1 使用本项目固定诊断：水平或垂直相邻有效像素的 log-depth 绝对差大于 ln(1.1) 定义深度边缘，匹配容差为 2 px，再取逐图 F1 均值；边界带误差在 GT 边缘附近的 2 px 区域统计。它衡量深度不连续处的表现，不是 RGB 纹理边缘分数，也不是另一个官方 NYUv2 主指标。
+- The fixed 577 fitting and 218 validation images come from disjoint scenes. GT is used only for training supervision and evaluation, never as an inference input.
+- All runs use the same original UniDepthV2 Small weights, predicted camera parameters, course crop, and 0.001–10 m evaluation range. Predictions are not fitted to validation or test GT with per-image scale alignment.
+- The primary selection metric is image-macro AbsRel. RMSE, delta1, image-macro boundary F1, boundary-band AbsRel, parameter count, and compute cost are reported separately. Boundary F1 and boundary-band depth error answer different questions and are not interchangeable.
+- Standard deviation across three training seeds reflects training randomness; paired-scene bootstrap intervals reflect sampling variation among the current validation scenes. These are different sources of uncertainty. All paired intervals are exploratory and uncorrected for multiple comparisons.
+- A three-seed mean is a mean of metrics, not an ensemble of three models' predictions. Validation was used repeatedly, so development results are not a new blind-test performance claim.
+- Boundary F1 uses this project's fixed diagnostic: a depth edge is an absolute log-depth difference above ln(1.1) between horizontally or vertically adjacent valid pixels, with 2 px matching tolerance and image-macro F1. Boundary-band error is measured within 2 px of GT edges. These metrics describe depth discontinuities, not RGB texture edges or another official primary NYUv2 metric.
 
-## Residual 设计
+## Residual design
 
-冻结原始 UniDepth，以 RGB、log-depth 和解码器内部特征作为输入，学习 additive depth residual。统一 CNN 主体、AbsRel loss、240×320 修正网格、batch 8、AdamW、学习率 3e-4、最多 80 epochs 和同一早停规则。
+Freeze original UniDepth and learn an additive depth residual from RGB, log-depth, and internal decoder features. All candidates share the CNN body, AbsRel loss, 240×320 correction grid, batch size 8, AdamW, learning rate 3e-4, maximum 80 epochs, and the same early-stopping rule.
 
-| 编号 | 特征阶段 | 融合方式 | 训练种子数 |
+| ID | Feature stages | Fusion | Training seeds |
 |---|---|---|---:|
-| S0 | initial | 原有单阶段参考，复用已核验记录 | 3 |
-| F2 | initial + late | 投影并统一空间大小后拼接 | 3 |
-| F3 | initial + middle + late | 投影并统一空间大小后拼接 | 3 |
-| P2 | initial + late | 按原始阶段空间分辨率逐级融合 | 3 |
-| P3 | initial + middle + late | 按原始阶段空间分辨率逐级融合 | 3 |
-| G2 | initial + late | P2 加空间 sigmoid gate | 3 |
-| G3 | initial + middle + late | P3 加空间 sigmoid gate | 3 |
-| C2 / C3 | 与 P2 / P3 相同 | 与 P 相同图结构和参数量，提前统一到最终网格 | 各 1 |
-| 选中三阶段方案的 zero-middle | 与原方案同图结构 | middle 输入置零，保留参数数量 | 3 |
+| S0 | initial | Previous single-stage reference; reuse verified records | 3 |
+| F2 | initial + late | Project, resize to a common grid, then concatenate | 3 |
+| F3 | initial + middle + late | Project, resize to a common grid, then concatenate | 3 |
+| P2 | initial + late | Progressive fusion at native stage resolutions | 3 |
+| P3 | initial + middle + late | Progressive fusion at native stage resolutions | 3 |
+| G2 | initial + late | P2 with a spatial sigmoid gate | 3 |
+| G3 | initial + middle + late | P3 with a spatial sigmoid gate | 3 |
+| C2 / C3 | Same as P2 / P3 | Same graph and parameter count as P, but resized to the final grid earlier | 1 each |
+| Zero-middle for the selected three-stage design | Same graph as the original design | Zero the middle input while retaining parameter count | 3 |
 
-这里的阶段来自 UniDepth decoder 的 initial latent、middle 和 late 输出，不是任意 ViT 层，也不是对某篇 StyleSketch 方法的复现。两阶段投影通道为 8+8，三阶段为 6+5+5，总投影宽度固定为 16。C2/C3 用于解释空间处理与额外参数的影响，按预先约定不扩展为新的无界候选搜索。zero-middle 将投影前的 middle 特征置零，投影偏置仍可学习；它移除 middle 的图像相关信息，并未删除整个分支。该控制保留名义参数数量，但不等价于保留全部有效功能容量。
+These stages are the initial latent, middle, and late outputs of the UniDepth decoder, not arbitrary ViT layers or a reproduction of StyleSketch. Two-stage projection uses 8+8 channels; three-stage projection uses 6+5+5, fixing total projected width at 16. C2/C3 probe spatial processing and extra parameters; as predefined, they do not open an unbounded candidate search. Zero-middle zeros the middle feature before projection while leaving the projection bias trainable. It removes image-dependent middle information without deleting the branch. This control retains nominal parameter count but not necessarily all effective capacity.
 
-选择规则：在 S0 与六个主候选的三种子 mean AbsRel 中选择；相对差距在 0.2% 内时优先参数更少者，再选更低 AbsRel。三阶段方案选中后，完成 zero-middle 对照再冻结。后续训练时长记录为开发阶段最佳 epoch 的中位数。
+Selection compares three-seed mean AbsRel for S0 and the six main candidates. Within a 0.2% relative tie, prefer fewer parameters, then lower AbsRel. After selecting a three-stage design, complete the zero-middle control before freezing it. The duration recorded for later training is the median best development epoch.
 
-## LoRA 设计
+## LoRA design
 
-原始基础模型保持冻结，仅训练 attention 线性层上的 low-rank adapters，输出仍使用官方模型的米制深度路径。保留官方 RGB 预处理、预测相机和深度后处理；零 adapter 必须与原预测数值一致，基础权重在训练前后进行 hash 核验。
+The original base model remains frozen; only low-rank adapters on attention linear layers are trained, and output still follows the official metric-depth path. Official RGB preprocessing, predicted camera parameters, and depth postprocessing are retained. A zero adapter must numerically match the original prediction, and base-weight hashes are checked before and after training.
 
-搜索为 2 个位置 × 2 个 rank × 2 个学习率，共 8 个配置：
+The search has 2 locations × 2 ranks × 2 learning rates, for 8 configurations:
 
-- 位置：decoder attention（包含 CameraHead 与 DepthHead）或 encoder 最后四个 ViT blocks 的 attention。
-- rank：4 / 8；学习率：1e-4 / 3e-4；alpha=rank，dropout=0。
-- 固定 2,000 次 attempted updates、有效 batch 8、16,000 次图像曝光，每 200 次更新评测一次，选择最佳 validation checkpoint。
-- 8 个配置先使用同一 seed320112；验证 AbsRel 最低的两个再各补 seed320113 / 320114。按三种子 mean AbsRel 和相同的 0.2% 简洁性规则冻结，训练时长取最佳 update 的中位数。
-- 单种子初筛与三种子确认分开列示，不能将不同种子数的行混为同等强度的证据。AMP 跳过的更新另行计数。
-- 两种插入位置包含的 attention 投影数量和可训练参数数不同；这是两个适配目标集合的比较，不能将全部差异单独归因于插入位置。实际目标路径和参数数均保留。
+- Location: decoder attention (including CameraHead and DepthHead) or attention in the final four encoder ViT blocks.
+- Rank: 4 / 8; learning rate: 1e-4 / 3e-4; alpha=rank and dropout=0.
+- Fix 2,000 attempted updates, effective batch size 8, and 16,000 image exposures; evaluate every 200 updates and select the best validation checkpoint.
+- First run all 8 configurations with seed320112. Add seed320113 and seed320114 for the two lowest validation-AbsRel candidates. Freeze by three-seed mean AbsRel using the same 0.2% simplicity tie rule; use the median best update as training duration.
+- Show single-seed screening and three-seed confirmation separately; rows with different seed counts are not equally strong evidence. Count AMP-skipped updates separately.
+- The two insertion locations have different numbers of attention projections and trainable parameters. This compares two adapter target sets, so their difference cannot be attributed solely to location. Actual target paths and parameter counts are retained.
 
-## 工程记录与成本边界
+## Engineering record and cost boundaries
 
-LoRA 正式训练前保留了所有数值预检失败。默认 AMP scale65536 导致相机分支梯度溢出；scale1 的早期小梯度不足；初始 scale128 后，两种位置的五步 batch8 工程预检通过，但该短预检未覆盖真实数据中的数值端点问题。此项是数值可运行性检查，不是使用验证结果选择架构。
+All failed numerical preflights before formal LoRA training were retained. The default AMP scale of 65536 overflowed camera-branch gradients; early small gradients underflowed at scale 1. At initial scale 128, both locations passed a five-step, batch-8 engineering preflight, but that brief check did not cover numerical endpoint issues in real data. This was a numerical viability check, not architecture selection using validation results.
 
-首个原协议 LoRA 正式任务随后因相机射线归一化值恰好等于 1、acos 端点反向导数无穷而发生 AMP scale 持续下降，已中止并排除，保留完整失败证据。重新开始的全部 LoRA 候选统一使用 finite_rays_v2：仅训练反向时将 acos 导数分母下限设为浮点精度 epsilon 的平方根；前向值、原始官方代码和无梯度推理均保持不变。这是端点的有界替代梯度。正常 AMP 回退仍保留，scale 低于 1 则中止。新协议先对两种位置、两种 rank 分别执行 200 个不同 fitting 批次预检，权重不用于正式结果。
+The first formal LoRA job under the original protocol was then stopped and excluded: a normalized camera-ray value of exactly 1 made the `acos` endpoint derivative infinite, causing the AMP scale to decline persistently. Full failure evidence was retained. All restarted LoRA candidates used `finite_rays_v2`: only during training backpropagation, the denominator of the `acos` derivative was bounded below by the square root of floating-point epsilon. Forward values, original official code, and no-gradient inference were unchanged. This is a bounded surrogate gradient at the endpoint. Normal AMP fallback remained in place, and runs stopped if scale fell below 1. The revised protocol preflighted both locations and both ranks on 200 distinct fitting batches; those weights were not used in formal results.
 
-Residual 的 P2 seed320114 曾因系统可用 CPU 内存不足而中断。原错误记录保留，随后从第 12 个完整 epoch 的 checkpoint 恢复，参数、数据、种子、优化器和数值代码没有改变。训练记录中的累计时长不包含重载过程和未完成 epoch 的全部额外工作，因此不作为严格的运行速度基准。Residual 单独 forward 计时不包含冻结基础模型和特征缓存构建，不能与 LoRA 完整模型 forward 直接比较。
+Residual P2 seed320114 was interrupted by insufficient available system CPU memory. The original error record was retained; the run resumed from the checkpoint after the 12th complete epoch without changing parameters, data, seed, optimizer, or numerical code. Its recorded cumulative time omits reload time and some work in the incomplete epoch, so it is not a strict speed benchmark. Standalone Residual forward timing excludes the frozen base model and feature-cache construction and cannot be directly compared with full-model LoRA forward timing.
 
-每次训练保留配置、代码快照、数据与权重身份、完整学习曲线、best/final 权重、逐图指标和失败记录。发布记录不包含大数组缓存和模型权重；本地保留的权重有明确路径和 hash。
+Each run retains configuration, source snapshot, data and weight identities, full learning curves, best/final weights, per-image metrics, and failure records. Published records exclude large array caches and model weights; locally retained weights have explicit paths and hashes.
 
-## 复现入口与前置数据
+## Reproduction entry point and prerequisite data
 
-从仓库根目录运行，先配置 CUDA 环境、`configs/paths.local.yaml` 中的官方 UniDepthV2 Small 路径，以及 `data/nyuv2/nyu_depth_v2_labeled.mat`。本轮沿用父研究 `outputs/part3_improvement/residual_study_20261118/` 的 development 预测缓存、B0 评测、edge 校准元数据和三个 `frozen_features_seed...` 的 S0 权重及评测。已有这些产物时直接使用；从空输出目录重建时，对应入口是 `prepare_residual_cache.py --split development`、`run_residual_study.py --action bases`、`--action edges`，以及 `--action train --candidate frozen_features --seed SEED`（三个声明的种子）。父研究背景见 [Residual 研究计划](../../docs/residual_research_plan.md)。
+Run from the repository root after configuring the CUDA environment, the official UniDepthV2 Small paths in `configs/paths.local.yaml`, and `data/nyuv2/nyu_depth_v2_labeled.mat`. This stage reused the parent study's development prediction cache, B0 evaluation, edge-calibration metadata, and three `frozen_features_seed...` S0 weights and evaluations in `outputs/part3_improvement/residual_study_20261118/`. Existing artifacts can be reused. From empty outputs, the corresponding entry points are `prepare_residual_cache.py --split development`, `run_residual_study.py --action bases`, `--action edges`, and `--action train --candidate frozen_features --seed SEED` for the three declared seeds. See the [Residual research plan](../../docs/residual_research_plan.md) for parent-study context.
 
-本轮主入口：
+Main entry point for this stage:
 
 ```powershell
 $py = ".\.venv-cuda\Scripts\python.exe"
 & $py -X utf8 scripts/part3_improvement/run_adaptation_selection.py
 ```
 
-精确范围见 [本轮计划](../../docs/fusion_lora_study_plan.md)。已有完成记录会核验并复用，冻结记录不覆盖。本轮大数组缓存清理后可以重新生成；best/final 权重和运行记录保留本地，Git 中保存的是紧凑记录与来源快照。实际查看的定性图和主分析图随记录发布。额外的报告组装、末步诊断及配对分析辅助代码放在来源 ZIP 中，不增加主实验脚本目录的杂项。
+See the [stage plan](../../docs/fusion_lora_study_plan.md) for exact scope. Completed records are checked and reused, and frozen records are not overwritten. Large array caches can be regenerated after cleanup; best/final weights and run records remain local, while Git contains compact records and source snapshots. Qualitative figures actually inspected and the main analysis figures are published with the records. Additional report assembly, endpoint diagnostics, and paired-analysis helpers reside in the source ZIP rather than the main experiment script directory.
 
-## 结果、定性检查与最终选择
+## Results, visual review, and final selections
 
-以下均为 218 张 validation 的结果。AbsRel、RMSE 和边界带 AbsRel 越低越好；delta1 和边界 F1 越高越好。各值是逐图指标的均值。表中的参数数均为新增可训练参数，不含冻结基础模型。
+All results below use 218 validation images. Lower AbsRel, RMSE, and boundary-band AbsRel are better; higher delta1 and boundary F1 are better. Values are means of per-image metrics. Parameter counts are additional trainable parameters and exclude the frozen base model.
 
-### 1. Residual 三种子主实验
+### 1. Main three-seed Residual experiments
 
-| 方法 | AbsRel | 种子 SD | RMSE(m) | delta1 | 边界 F1 | 边界带 AbsRel | 参数数 | 各种子最佳 epoch |
+| Method | AbsRel | Seed SD | RMSE(m) | delta1 | Boundary F1 | Boundary-band AbsRel | Parameters | Best epoch by seed |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | S0 | 0.099848 | 0.000875 | 0.436360 | 0.919802 | 0.462688 | 0.163552 | 28689 | 76, 74, 80 |
 | F2 | 0.095242 | 0.000446 | 0.413001 | 0.924496 | 0.451753 | 0.155780 | 27153 | 60, 78, 58 |
@@ -89,11 +89,11 @@ $py = ".\.venv-cuda\Scripts\python.exe"
 | G2 | 0.095455 | 0.001017 | 0.417269 | 0.923689 | 0.462182 | 0.157475 | 31810 | 56, 80, 74 |
 | G3 | 0.095400 | 0.000287 | 0.420336 | 0.925256 | 0.461978 | 0.156349 | 34083 | 52, 66, 46 |
 
-### 2. 单因素配对变化
+### 2. Paired single-factor changes
 
-变化统一为“后者减前者”，方括号为配对场景 bootstrap 95% 区间。跨零表示本分析不能确立变化方向，不代表两者完全相同。
+Changes are always calculated as the latter configuration minus the former. Brackets show paired-scene bootstrap 95% intervals. An interval crossing zero means this analysis does not establish the direction of the change; it does not mean the configurations are identical.
 
-| 对照 | AbsRel 变化 [区间] | 边界 F1 变化 [区间] |
+| Comparison | AbsRel change [interval] | Boundary F1 change [interval] |
 | --- | --- | --- |
 | F2 → P2 | -0.000266 [-0.001073, +0.000445] | +0.007623 [+0.005068, +0.010269] |
 | F3 → P3 | +0.000498 [-0.000150, +0.001138] | +0.002541 [+0.000761, +0.004292] |
@@ -103,50 +103,50 @@ $py = ".\.venv-cuda\Scripts\python.exe"
 | P2 → P3 | -0.000114 [-0.001453, +0.001237] | -0.004152 [-0.006081, -0.002502] |
 | G2 → G3 | -0.000056 [-0.001262, +0.001297] | -0.000205 [-0.001371, +0.000783] |
 
-交互项检验（差值的差值）：
+Interaction tests (difference in differences):
 
-| 对照式 | AbsRel 变化 [区间] | 边界 F1 变化 [区间] |
+| Contrast | AbsRel change [interval] | Boundary F1 change [interval] |
 | --- | --- | --- |
 | (P3−F3)−(P2−F2) | +0.000764 [-0.000251, +0.002045] | -0.005082 [-0.007747, -0.002712] |
 | (G3−P3)−(G2−P2) | +0.000059 [-0.000626, +0.000733] | +0.003947 [+0.002755, +0.005410] |
 
-AbsRel 的两个交互区间均跨零。边界 F1 则显示：逐级融合的收益在两阶段中较大，门控的收益在三阶段中较大；这些仍是未做多重比较校正的探索性结论。
+Both AbsRel interaction intervals cross zero. Boundary F1 suggests a larger benefit from progressive fusion at two stages and a larger benefit from gating at three stages. These are exploratory findings without correction for multiple comparisons.
 
-### 3. 控制实验
+### 3. Control experiments
 
-| 方法 | 种子数 | AbsRel | RMSE(m) | delta1 | 边界 F1 | 边界带 AbsRel | 参数数 |
+| Method | Seed count | AbsRel | RMSE (m) | delta1 | Boundary F1 | Boundary-band AbsRel | Parameter count |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | C2 | 1 | 0.094771 | 0.409725 | 0.923776 | 0.455238 | 0.155428 | 31793 |
 | C3 | 1 | 0.094541 | 0.412067 | 0.925381 | 0.453597 | 0.154895 | 34049 |
 | F3_zero_mid | 3 | 0.096031 | 0.418696 | 0.923403 | 0.457251 | 0.156924 | 27089 |
 
-| 匹配种子对照 | 种子数 | AbsRel 变化 [区间] | 边界 F1 变化 [区间] |
+| Matched-seed comparison | Seed count | AbsRel change [interval] | Boundary F1 change [interval] |
 | --- | --- | --- | --- |
 | C2 → P2 | 1 | +0.001121 [+0.000297, +0.002171] | +0.008570 [+0.005053, +0.012336] |
 | C3 → P3 | 1 | -0.000517 [-0.001560, +0.000649] | -0.005036 [-0.007092, -0.002986] |
 | F3_zero_mid → F3 | 3 | -0.001667 [-0.003444, -0.000173] | -0.004569 [-0.006290, -0.002846] |
 
-### 4. Residual 冻结结果
+### 4. Frozen Residual result
 
-按预设规则选中 **F3**，三种子 mean AbsRel=0.094364，记录后续重训时长为 **68 epochs**（本阶段未执行重训）。详见 `residual_frozen.json`。参数更少的近似平局规则只在声明的候选池内应用。
+The prespecified rule selected **F3**, with three-seed mean AbsRel=0.094364. The recorded duration for a later retraining run is **68 epochs** (retraining was not performed in this phase). See `residual_frozen.json`. The near-tie rule favoring fewer parameters applies only within the declared candidate pool.
 
-多阶段相对 S0 的深度误差改善不等于细边界恢复。F/P/G 对照显示，整体深度误差与边界 F1 的方向可以不同；不把门控或更多阶段自动描述为更优。具体视觉依据见下方实际查看记录。
+Lower depth error from multiple stages relative to S0 does not imply recovery of fine boundaries. The F/P/G comparisons show that overall depth error and boundary F1 can move in different directions. Gating or more stages should not automatically be described as better. See the visual review below for specific examples.
 
-| 选中 Residual 对照 | AbsRel 变化 [区间] | 边界 F1 变化 [区间] |
+| Selected Residual comparison | AbsRel change [interval] | Boundary F1 change [interval] |
 | --- | --- | --- |
 | S0 → F3 | -0.005484 [-0.009550, -0.002251] | -0.010006 [-0.013515, -0.006721] |
 
-### 5. LoRA 同种子八配置初筛
+### 5. Same-seed screening of eight LoRA configurations
 
-原始 UniDepth（B0）在同一 218 张 validation 上的固定参考：
+Fixed reference for unadapted UniDepth (B0) on the same 218 validation images:
 
-| 参考 | AbsRel | RMSE(m) | delta1 | 边界 F1 | 边界带 AbsRel |
+| Reference | AbsRel | RMSE (m) | delta1 | Boundary F1 | Boundary-band AbsRel |
 | --- | --- | --- | --- | --- | --- |
-| B0（未适配） | 0.120846 | 0.475687 | 0.864816 | 0.451155 | 0.183047 |
+| B0 (unadapted) | 0.120846 | 0.475687 | 0.864816 | 0.451155 | 0.183047 |
 
-D=decoder attention，E=encoder 最后四层 attention；全部为 seed320112、相同 2,000 次 attempted updates。
+D denotes decoder attention; E denotes attention in the last four encoder layers. All configurations use seed320112 and the same 2,000 attempted updates.
 
-| 配置 | AbsRel | RMSE(m) | delta1 | 边界 F1 | 边界带 AbsRel | 参数数 | 最佳 update | 末步 AbsRel | AMP 跳步数 |
+| Configuration | AbsRel | RMSE (m) | delta1 | Boundary F1 | Boundary-band AbsRel | Parameter count | Best update | Final-update AbsRel | AMP skipped steps |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | L_D_r4_lr1e4 | 0.096501 | 0.428847 | 0.923964 | 0.446017 | 0.155141 | 43008 | 800 | 0.144393 | 4 |
 | L_D_r4_lr3e4 | 0.094233 | 0.427147 | 0.919075 | 0.429562 | 0.153386 | 43008 | 400 | 0.731920 | 5 |
@@ -157,23 +157,23 @@ D=decoder attention，E=encoder 最后四层 attention；全部为 seed320112、
 | L_E_r8_lr1e4 | 0.092104 | 0.414617 | 0.924366 | 0.457046 | 0.153110 | 73728 | 1200 | 0.092548 | 3 |
 | L_E_r8_lr3e4 | 0.089235 | 0.400031 | 0.932573 | 0.461567 | 0.149590 | 73728 | 1200 | 0.089482 | 1 |
 
-### 6. LoRA 前两名三种子确认
+### 6. Three-seed confirmation of the top two LoRA configurations
 
-| 配置 | AbsRel | 种子 SD | RMSE(m) | delta1 | 边界 F1 | 边界带 AbsRel | 各次最佳 update |
+| Configuration | AbsRel | Across-seed SD | RMSE (m) | delta1 | Boundary F1 | Boundary-band AbsRel | Best update per run |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | L_E_r8_lr1e4 | 0.090574 | 0.001391 | 0.410683 | 0.928177 | 0.464539 | 0.153318 | 1000, 1000, 1200 |
 | L_E_r8_lr3e4 | 0.088633 | 0.000522 | 0.403121 | 0.932284 | 0.465418 | 0.150591 | 1200, 200, 1200 |
 
-独立选中 **L_E_r8_lr3e4**：`encoder_last4_attention`，rank=8，学习率=0.0003；三种子 mean AbsRel=0.088633，记录后续时长为 **1200 updates**。详见 `lora_frozen.json`。
+The independent LoRA selection is **L_E_r8_lr3e4**: `encoder_last4_attention`, rank=8, learning rate=0.0003. Its three-seed mean AbsRel=0.088633; the recorded duration for the later run is **1200 updates**. See `lora_frozen.json`.
 
-| 确认配置 vs 原始 UniDepth | AbsRel 变化 [区间] | 边界 F1 变化 [区间] |
+| Confirmed configuration vs unadapted UniDepth | AbsRel change [interval] | Boundary F1 change [interval] |
 | --- | --- | --- |
 | L_E_r8_lr1e4 | -0.030271 [-0.042449, -0.018198] | +0.013384 [+0.006058, +0.022377] |
 | L_E_r8_lr3e4 | -0.032213 [-0.044880, -0.019316] | +0.014263 [+0.007351, +0.022752] |
 
-三种子确认的检查点与末步结果：
+Checkpoints and final-update results from the three-seed confirmation:
 
-| 配置 | 种子 | 最佳 update | 最佳 AbsRel | 末步 AbsRel | AMP 跳步数 |
+| Configuration | Seed | Best update | Best AbsRel | Final-update AbsRel | AMP skipped steps |
 | --- | --- | --- | --- | --- | --- |
 | L_E_r8_lr3e4 | 320113 | 1200 | 0.088362 | 0.089669 | 2 |
 | L_E_r8_lr3e4 | 320114 | 200 | 0.088303 | 0.089456 | 2 |
@@ -182,21 +182,21 @@ D=decoder attention，E=encoder 最后四层 attention；全部为 seed320112、
 | L_E_r8_lr1e4 | 320114 | 1000 | 0.089386 | 0.090035 | 1 |
 | L_E_r8_lr1e4 | 320112 | 1200 | 0.092104 | 0.092548 | 3 |
 
-检查点均按既定 validation AbsRel 规则选择。末步退化不被隐藏，也不能仅凭验证曲线就归因于过拟合；训练误差同时上升时，应描述为优化过程退化。
+All checkpoints were selected by the established validation AbsRel rule. The deterioration at the final update is retained in the record. A validation curve alone does not establish overfitting; when training error also rises, the result should be described as optimization deterioration.
 
-入围两组的配对场景区间（已选配置减另一配置）：
+Paired-scene interval for the two finalists (selected configuration minus the other):
 
-| 对照 | AbsRel 变化 [区间] | 边界 F1 变化 [区间] |
+| Comparison | AbsRel change [interval] | Boundary F1 change [interval] |
 | --- | --- | --- |
 | L_E_r8_lr1e4 → L_E_r8_lr3e4 | -0.001942 [-0.003908, +0.000185] | +0.000879 [-0.001970, +0.003560] |
 
-该区间未校正反复选型的影响，也不包含训练随机性的全部不确定性；不改变既定冻结决定。
+The interval does not correct for repeated model selection or capture all uncertainty from training randomness. It does not change the prespecified frozen choice.
 
-高学习率配置的三种子均值更低，但两组 AbsRel 差异的场景区间跨零，因此只称按预设规则选中，不宣称已建立稳定优越性。
+The higher-learning-rate configuration has a lower three-seed mean, but the scene-level interval for the AbsRel difference crosses zero. Therefore, the claim is limited to selection under the prespecified rule; stable superiority has not been established.
 
-末步权重的输出诊断（这些不是正式选用的最佳权重）：
+Output diagnostics for the final-update weights (these are not the selected best weights):
 
-| 配置 | 末步 AbsRel | 平均预测深度(m) | 平均 GT 深度(m) | 逐图中位比例的均值 | 低端截断比例 | 高端截断比例 |
+| Configuration | Final-update AbsRel | Mean predicted depth (m) | Mean GT depth (m) | Mean per-image median ratio | Lower clipping fraction | Upper clipping fraction |
 | --- | --- | --- | --- | --- | --- | --- |
 | L_D_r4_lr1e4 | 0.144393 | 2.6356 | 3.0181 | 0.8833 | 0.000000 | 0.001370 |
 | L_D_r4_lr3e4 | 0.731920 | 0.7746 | 3.0181 | 0.2647 | 0.000000 | 0.000000 |
@@ -207,17 +207,17 @@ D=decoder attention，E=encoder 最后四层 attention；全部为 seed320112、
 | L_E_r8_lr1e4 | 0.092548 | 2.9442 | 3.0181 | 0.9853 | 0.000000 | 0.001342 |
 | L_E_r8_lr3e4 | 0.089482 | 2.9728 | 3.0181 | 0.9928 | 0.000000 | 0.001324 |
 
-末步分数已用保存的 final.pt 重新推理全部 218 张 validation 并与学习曲线核对。截断与尺度漂移统计是退化现象诊断，不能独立证明其因果机制。
+Final-update scores were recomputed from the saved `final.pt` on all 218 validation images and checked against the learning curves. Clipping and scale-drift statistics diagnose the deterioration but cannot independently establish its cause.
 
-Decoder 两组高学习率配置的末步平均预测深度约 0.77 / 0.91 m，而同批 GT 平均为 3.02 m，且低端与高端截断比例均为 0。其退化伴随明显深度低估，不能归咎于评测截断；这仍未定位到具体层或证明相机模块的因果作用。Encoder 各配置的末步均值约 2.94–2.97 m，未出现同等幅度的尺度偏移。
+For the two high-learning-rate decoder configurations, final-update mean predicted depth is about 0.77 / 0.91 m, compared with 3.02 m for GT on the same images; both lower and upper clipping fractions are zero. Their deterioration is accompanied by substantial depth underestimation and cannot be attributed to evaluation clipping. This does not identify a specific layer or prove a causal role for the camera module. The encoder configurations have final-update means of about 2.94–2.97 m and do not show a scale shift of the same magnitude.
 
-### 7. 运行成本记录
+### 7. Resource and runtime records
 
-下面只列每个方法自身的资源记录。训练时长受系统内存压力影响；Residual 使用缓存特征，LoRA 运行完整网络，不能将这张资源表当作等计算预算的性能对比。
+The table records resources for each method separately. Training time is affected by system memory pressure. Residual uses cached features, whereas LoRA runs the full network, so this resource table does not provide a performance comparison under equal compute budgets.
 
 residual
 
-| 配置 | 次数 | 训练记录分钟范围 | 峰值 allocated MiB 范围 | AMP 跳步数范围 |
+| Configuration | Run count | Recorded training time range (min) | Peak allocated memory range (MiB) | AMP skipped-step range |
 | --- | --- | --- | --- | --- |
 | C2 | 1 | 26.3–26.3 | 788.0–788.0 | 2–2 |
 | C3 | 1 | 34.8–34.8 | 945.1–945.1 | 2–2 |
@@ -231,7 +231,7 @@ residual
 
 lora
 
-| 配置 | 次数 | 训练记录分钟范围 | 峰值 allocated MiB 范围 | AMP 跳步数范围 |
+| Configuration | Run count | Recorded training time range (min) | Peak allocated memory range (MiB) | AMP skipped-step range |
 | --- | --- | --- | --- | --- |
 | L_D_r4_lr1e4 | 1 | 11.6–11.6 | 3673.8–3673.8 | 4–4 |
 | L_D_r4_lr3e4 | 1 | 11.6–11.6 | 3673.9–3673.9 | 5–5 |
@@ -242,27 +242,27 @@ lora
 | L_E_r8_lr1e4 | 3 | 12.5–12.5 | 4059.0–4060.8 | 1–3 |
 | L_E_r8_lr3e4 | 3 | 12.5–12.5 | 4059.0–4060.8 | 1–2 |
 
-### 8. 实际图像复核
+### 8. Visual review of saved images
 
-实际检查了所列定量图、学习曲线，以及 Residual 与 LoRA 各自的匹配 GT/误差/边界图；逐幅清单和 SHA256 见 analysis/visual_review.json。所有匹配图均为 seed320112，三种子均值只用于表格与配对统计，图像不是 ensemble。不是所有生成的案例都经过人工逐幅查看。
+The listed quantitative plots, learning curves, and matched GT/error/boundary images for Residual and LoRA were examined. The image-by-image list and SHA256 hashes are in `analysis/visual_review.json`. All matched images use seed320112; three-seed means are used only for tables and paired statistics. The images are not an ensemble. Not every generated case was manually reviewed image by image.
 
-- **Residual 相对原单阶段参考 S0：** 固定样例 0598 的大区域误差下降（AbsRel 0.05844→0.04018），但桌椅边界没有全面变锐；0226 的背景深度明显更接近 GT（0.46021→0.21835），枝条等细结构仍有错配。0246 是反例，F3 把背景预测得偏近，误差由 0.08444 升至 0.14330。0080 的整体误差降低，固定边缘判定下却丢失部分架子边缘，F1 从 0.33651 降至 0.09360。
-- **融合与门控：** 在共同样例 0598 上，F/P/G 的整体深度图很接近，局部误差和边缘匹配有变化，肉眼不能据此宣布某种融合普遍更好。G3 在 0249 上把远处背景预测得更远，AbsRel 从 P3 的 0.18285 升至 0.22596，说明轮廓相似也可能伴随明显的区域深度退步。
-- **控制实验：** 同参数 C2/P2 在 0050 上有小幅收益，在 0249 上有明显退步（0.15628→0.22191）；C3/P3 的固定样例有收益，但不改变单种子控制的证据限制。保留 middle 特征在 0226 上改善人物、柱子和家具深度（0.28689→0.21835），在 0246 上则退步（0.10053→0.14330）。平均收益不是逐图保证。
-- **LoRA 相对原始 UniDepth B0：** 0226 的大面积深度高估显著缓解（0.58410→0.17996），但枝条错配仍在。固定样例 0598 几乎不变（0.04813→0.04789），1440 的细椅杆仍然困难。0022 是反例：背景/梯架及部分前景被预测得偏近，AbsRel 从 0.07161 升至 0.15242。0588 的整体误差明显降低（0.07537→0.01653），边缘 F1 却下降，说明两项指标确实衡量不同性质。
-- **训练曲线：** decoder 高学习率示例的训练与验证误差同时上升，属于后期优化退化，不能只说“验证集过拟合”。选中的 encoder 配置训练误差继续下降、验证误差进入平台；seed320114 的最佳检查点早至 200 updates，另两次为 1200，完整曲线与末步结果均保留。
+- **Residual versus the original single-stage S0 reference:** Large-region error falls for fixed example 0598 (AbsRel 0.05844→0.04018), but desk and chair boundaries do not become uniformly sharper. Background depth for 0226 is substantially closer to GT (0.46021→0.21835), while fine structures such as branches remain mismatched. Example 0246 is a counterexample: F3 predicts the background too close, raising error from 0.08444 to 0.14330. Overall error falls for 0080, but some shelf edges are lost under the fixed edge criterion, with F1 dropping from 0.33651 to 0.09360.
+- **Fusion and gating:** On shared example 0598, the overall depth maps from F/P/G are very similar, while local error and edge matches differ. Visual inspection alone cannot establish that one fusion method is generally better. For 0249, G3 predicts the distant background farther away, raising AbsRel from 0.18285 with P3 to 0.22596. Similar contours can therefore accompany a substantial loss in regional depth accuracy.
+- **Control experiments:** Equal-parameter C2/P2 shows a small gain on 0050 and a clear regression on 0249 (0.15628→0.22191). The fixed C3/P3 examples show gains, but this does not overcome the evidence limit of a single-seed control. Retaining middle features improves depth for the person, pillar, and furniture in 0226 (0.28689→0.21835), but worsens 0246 (0.10053→0.14330). An average gain does not guarantee improvement on every image.
+- **LoRA versus unadapted UniDepth B0:** Large-area depth overestimation in 0226 is substantially reduced (0.58410→0.17996), but branch mismatches remain. Fixed example 0598 changes little (0.04813→0.04789), and thin chair legs in 1440 remain difficult. Example 0022 is a counterexample: the background, ladder, and part of the foreground are predicted too close, raising AbsRel from 0.07161 to 0.15242. Overall error falls sharply for 0588 (0.07537→0.01653), but boundary F1 falls, showing that the two metrics measure different properties.
+- **Learning curves:** In the high-learning-rate decoder example, training and validation errors rise together, indicating late optimization deterioration rather than evidence of validation-only overfitting. For the selected encoder configuration, training error keeps falling while validation error plateaus. The best checkpoint for seed320114 occurs as early as 200 updates, versus 1200 for each of the other two runs; the full curves and final-update results are retained.
 
-以上是对保存产物的观察及其与逐图分数的对应，不把彩色图更平滑、边缘更多或更好看直接当成更准确，也不据此改动已经冻结的选择。
+These observations of saved outputs are paired with per-image scores. A smoother color image, more visible edges, or a more appealing appearance is not treated as evidence of greater accuracy, and the frozen choices are unchanged.
 
-逐幅观察、选择方式和图像 hash 保存在 `analysis/visual_review.json`。图像均来自 validation；排名案例刻意展示收益和退步，不能解释成随机代表性样本。
+Per-image observations, selection methods, and image hashes are saved in `analysis/visual_review.json`. All images come from validation. Ranked examples deliberately show gains and regressions and must not be interpreted as a random representative sample.
 
-### 9. 记录索引
+### 9. Record index
 
-- `analysis/factorial/review.json`：全部主实验、控制、交互项、配对区间与收益分布。
-- `analysis/lora/review.json`：LoRA 独立汇总及相对原始 UniDepth 的配对分析。
-- `followups/`：逐次配置、训练曲线、逐图评测与权重 hash；大权重仅保留本地。
-- `reference_record_audit.json`：复用 B0/S0 与旧仓库记录的对应核验。
-- `source_snapshots.zip` 与 `index.json`：发布时生成的精确来源和文件校验索引。
-- `engineering_failures.jsonl`、`recovery_events.jsonl`、`runs.jsonl`：数值预检失败及恢复历史。
+- `analysis/factorial/review.json`: All main experiments, controls, interactions, paired intervals, and distributions of gains.
+- `analysis/lora/review.json`: Independent LoRA summary and paired analysis against unadapted UniDepth.
+- `followups/`: Per-run configurations, learning curves, per-image evaluations, and weight hashes; large weights remain local.
+- `reference_record_audit.json`: Verification of reused B0/S0 references against records from the earlier repository.
+- `source_snapshots.zip` and `index.json`: Exact source snapshots and file-checksum index generated for release.
+- `engineering_failures.jsonl`, `recovery_events.jsonl`, and `runs.jsonl`: History of failed numerical prechecks and recoveries.
 
-本阶段到此停止。没有生成 Residual-vs-LoRA 胜负结论，没有新增同样本量比较、全开发集重训或 test 结果。
+This phase ends here. It does not establish a Residual-versus-LoRA winner and includes no new equal-sample-size comparison, full-development-set retraining, or test result.

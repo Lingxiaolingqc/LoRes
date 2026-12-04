@@ -1,80 +1,80 @@
-# Residual 输入组合追加研究：2026-11-19
+# Residual Input Combination Follow-up Study: 2026-11-19
 
-完成6个新候选初筛和4次追加种子训练，共10次正式训练；另有2次工程smoke。本轮没有候选满足全部晋级条件，因此未新增全795重训或654测试，保留旧S0为已确认方案。多阶段融合提高了单种子整体精度，但损失边界；边缘组合的平均收益较小，跨场景证据不足。
+We completed single-seed screening for six new candidates and four additional seed runs: ten formal training runs in total, plus two engineering smoke tests. No candidate met every promotion criterion. Consequently, we did not add a full 795-image refit or a 654-image test and retained the earlier S0 as the confirmed method. Multistage fusion improved overall accuracy for one seed but impaired boundaries; the edge combinations yielded small average gains with insufficient evidence across scenes.
 
-## 固定协议与实现检查
+## Fixed protocol and implementation checks
 
-冻结UniDepthV2；577 fitting / 218 scene-disjoint validation（62个验证场景）；CNN、加性残差、AbsRel损失、240×320输入、batch8、AdamW3e-4、最多80轮及原早停规则固定。种子320112筛选，320113/320114复验。基础模型不更新，训练的是1×1特征投影与修正CNN。
+UniDepthV2 was frozen. We kept 577 fitting / 218 scene-disjoint validation images (62 validation scenes), a CNN with additive residuals, AbsRel loss, 240×320 inputs, batch size 8, AdamW at 3e-4, at most 80 epochs, and the original early-stopping rule. Seed 320112 was used for screening, followed by 320113 and 320114 for confirmation. The foundation model was not updated; training changed the 1×1 feature projection and correction CNN.
 
-S0已包含RGB、预测深度与初始latent，本轮是在这个较强参照上做组合。去RGB只指修正网络不再直接接收RGB通道，冻结基础模型仍从RGB提取特征。三种子均值是指标均值，不是预测ensemble。
+S0 already receives RGB, predicted depth, and the initial latent. This study tests combinations against that relatively strong reference. Removing RGB means only that the correction network no longer receives raw RGB channels; the frozen foundation model still extracts features from RGB. Three-seed means are averages of metrics, not prediction ensembles.
 
-原生初始/中间/后期特征形状为256×31×41、128×124×164、64×248×328。先1×1投影再双线性对齐；单分支16通道，双分支8+8。795张开发图的原始深度差异最大值为0，初始latent逐值一致；旧S0在全部218验证图上重算的五项指标也完全一致。释放未使用的内存数组后再次通过同样的重算。3项针对输入、梯度和参照兼容性的检查通过。
+The native initial, middle, and late feature shapes were 256×31×41, 128×124×164, and 64×248×328. Features were first projected with 1×1 convolutions and then aligned bilinearly: 16 channels for one branch or 8+8 for two branches. Across all 795 development images, the maximum difference in raw depth was 0 and the initial latent matched element by element. All five metrics recomputed for the earlier S0 on all 218 validation images also matched exactly. The same recomputation passed again after unused memory arrays were released. Three checks for inputs, gradients, and reference compatibility passed.
 
-## 第一阶段：六个候选，单种子
+## Stage 1: Six candidates, one seed
 
-下表均为同一个320112种子、相同218张验证图。AbsRel与边界区域AbsRel越低越好；边界F1为逐图macro均值，越高越好。
+Every row below uses seed 320112 and the same 218 validation images. Lower AbsRel and boundary-band AbsRel are better; higher boundary F1 is better. Boundary F1 is the per-image macro mean.
 
-| 方法 | AbsRel ↓ | 相对S0变化 | RMSE m ↓ | 边界F1 ↑ | 边界区域AbsRel ↓ | 判断 |
+| Method | AbsRel ↓ | Change vs S0 | RMSE m ↓ | Boundary F1 ↑ | Boundary-band AbsRel ↓ | Assessment |
 |---|---:|---:|---:|---:|---:|---|
-| 旧S0：RGB＋深度＋初始latent | 0.100650 | +0.00% | 0.441432 | 0.462552 | 0.165215 | 参照 |
-| I1：初始latent＋深度，去掉原始RGB通道 | 0.099626 | -1.02% | 0.438080 | 0.461631 | 0.163957 | 小幅改善，达到初筛门槛但未进入前二；没有多种子结论 |
-| I2：S0＋预测深度Sobel | 0.098688 | -1.95% | 0.430293 | 0.461728 | 0.157050 | 进入三种子复验 |
-| I3：S0＋RGB/深度联合Sobel | 0.098615 | -2.02% | 0.430151 | 0.462332 | 0.157526 | 进入三种子复验 |
-| I4：S0＋模型confidence | 0.098694 | -1.94% | 0.433348 | 0.463671 | 0.161296 | 与边缘组近似并列，受复验数量限制未追加种子 |
-| M1：用后期特征替换初始latent | 0.110308 | +9.60% | 0.456913 | 0.428173 | 0.163587 | 整体误差及边界均退步 |
-| M2：初始＋后期特征融合 | 0.094854 | -5.76% | 0.408886 | 0.445300 | 0.154673 | 整体误差降低，但明显损失边界F1；未通过保边界门槛 |
+| Earlier S0: RGB + depth + initial latent | 0.100650 | +0.00% | 0.441432 | 0.462552 | 0.165215 | Reference |
+| I1: initial latent + depth, without raw RGB channels | 0.099626 | -1.02% | 0.438080 | 0.461631 | 0.163957 | Small improvement; cleared the screening threshold but did not rank in the top two. No multiseed conclusion. |
+| I2: S0 + predicted-depth Sobel | 0.098688 | -1.95% | 0.430293 | 0.461728 | 0.157050 | Advanced to three-seed confirmation. |
+| I3: S0 + joint RGB/depth Sobel | 0.098615 | -2.02% | 0.430151 | 0.462332 | 0.157526 | Advanced to three-seed confirmation. |
+| I4: S0 + model confidence | 0.098694 | -1.94% | 0.433348 | 0.463671 | 0.161296 | Nearly tied with the edge group; additional seeds were not run because the confirmation set was limited. |
+| M1: late features replacing the initial latent | 0.110308 | +9.60% | 0.456913 | 0.428173 | 0.163587 | Overall error and boundaries both worsened. |
+| M2: fused initial + late features | 0.094854 | -5.76% | 0.408886 | 0.445300 | 0.154673 | Lower overall error, but markedly worse boundary F1; failed the boundary-preservation threshold. |
 
-M2相对S0的AbsRel差异区间为[-0.010716,-0.001411]，F1差异区间为[-0.023750,-0.010814]：单种子结果支持明确的精度/边界取舍。平均precision几乎不变（0.696925→0.696953），recall下降（0.375682→0.356220）。不能把M2写成完全无效，也不能写成边界更好。
+For M2 relative to S0, the AbsRel difference interval was [-0.010716,-0.001411] and the F1 difference interval was [-0.023750,-0.010814]. This single-seed result supports a clear accuracy/boundary tradeoff. Mean precision was almost unchanged (0.696925→0.696953), while recall fell (0.375682→0.356220). M2 should therefore be described neither as wholly ineffective nor as better at boundaries.
 
-这些区间是按场景配对重采样的探索性区间，未校正多重比较，单种子尚不代表训练稳定性。
+These scene-paired resampling intervals are exploratory and unadjusted for multiple comparisons. A single seed does not establish training stability.
 
-## 第二阶段：条件组合与去除对照
+## Stage 2: Conditional combinations and removal controls
 
-| 计划项 | 实际状态 | 原因 |
+| Planned item | Actual status | Reason |
 |---|---|---|
-| 三阶段融合 | 未运行 | M2未通过预先记录的F1下降不超过0.002条件 |
-| 边缘＋多阶段组合 | 未运行 | 要求两类输入独立通过主要门槛，M2未通过 |
-| 多分支置零对照 | 未运行 | 本轮没有多分支方法进入复验；不能据此归因哪个分支造成F1损失 |
-| 去RGB对照 | 已运行I1 vs S0 | 同一CNN家族；参数数量27825 vs28689，差别已报告 |
-| 单独/联合边缘对照 | 已运行S0/I2/I3 | 检查在内部特征上加边缘，以及增加RGB边缘是否有额外作用 |
+| Three-stage fusion | Not run | M2 failed the preregistered condition limiting the F1 decrease to 0.002. |
+| Edge + multistage combination | Not run | Both input families had to independently pass the main thresholds; M2 did not. |
+| Multibranch zeroing control | Not run | No multibranch method advanced to confirmation. We therefore cannot attribute the F1 loss to a particular branch. |
+| Remove-RGB control | I1 vs S0 completed | Same CNN family; parameter counts were 27825 vs 28689, as reported. |
+| Separate/joint edge controls | S0/I2/I3 completed | Tested whether adding edges to internal features helped, and whether RGB edges added anything beyond depth edges. |
 
-以上停止条件是本轮研究设计，不是课程要求。若只按AbsRel选，M2是这轮最强单种子候选；它尚未经过追加种子及最终test，不能直接替换旧冻结测试结论。
+These stopping conditions belong to this study design; they are not course requirements. If selection used only AbsRel, M2 would be the strongest single-seed candidate in this round. It did not receive additional seeds or a final test and cannot replace the earlier frozen test conclusion.
 
-## 第三阶段：三种子复验
+## Stage 3: Three-seed confirmation
 
-初筛按合格方法中AbsRel从低到高选最多两个，因此选I3、I2。I4与I2的单种子差距仅约0.000006，未复验不等于I4已被否定；I1同样保留为未充分确认的候选。
+Screening selected at most two eligible methods with the lowest AbsRel, so I3 and I2 were chosen. The single-seed gap between I4 and I2 was only about 0.000006. Lack of confirmation does not rule out I4; I1 likewise remains an insufficiently confirmed candidate.
 
-| 方法 | 320112 AbsRel | 320113 AbsRel | 320114 AbsRel | 均值 ± SD | 边界F1均值 | 边界区域AbsRel均值 |
+| Method | 320112 AbsRel | 320113 AbsRel | 320114 AbsRel | Mean ± SD | Mean boundary F1 | Mean boundary-band AbsRel |
 |---|---:|---:|---:|---:|---:|---:|
-| 旧S0：RGB＋深度＋初始latent | 0.100650 | 0.099980 | 0.098915 | 0.099848 ± 0.000875 | 0.462688 | 0.163552 |
-| I2：S0＋预测深度Sobel | 0.098688 | 0.098455 | 0.097726 | 0.098290 ± 0.000502 | 0.463052 | 0.157330 |
-| I3：S0＋RGB/深度联合Sobel | 0.098615 | 0.098384 | 0.098392 | 0.098464 ± 0.000131 | 0.463089 | 0.157674 |
+| Earlier S0: RGB + depth + initial latent | 0.100650 | 0.099980 | 0.098915 | 0.099848 ± 0.000875 | 0.462688 | 0.163552 |
+| I2: S0 + predicted-depth Sobel | 0.098688 | 0.098455 | 0.097726 | 0.098290 ± 0.000502 | 0.463052 | 0.157330 |
+| I3: S0 + joint RGB/depth Sobel | 0.098615 | 0.098384 | 0.098392 | 0.098464 ± 0.000131 | 0.463089 | 0.157674 |
 
-| 复验方案 | 平均AbsRel降低 | AbsRel差异95%场景区间 | 边界区域误差降低 | 正式晋级 |
+| Confirmed candidate | Mean AbsRel reduction | 95% scene interval for AbsRel difference | Boundary-band error reduction | Formal promotion |
 |---|---:|---|---:|---|
-| I3：S0＋RGB/深度联合Sobel | 1.39% | [-0.003025,+0.000129] | 3.59% | 否，整体误差区间仍跨零 |
-| I2：S0＋预测深度Sobel | 1.56% | [-0.003519,+0.000251] | 3.80% | 否，整体误差区间仍跨零 |
+| I3: S0 + joint RGB/depth Sobel | 1.39% | [-0.003025,+0.000129] | 3.59% | No; the overall-error interval still crosses zero. |
+| I2: S0 + predicted-depth Sobel | 1.56% | [-0.003519,+0.000251] | 3.80% | No; the overall-error interval still crosses zero. |
 
-两个边缘组的边界区域AbsRel改善区间均在零以下：I2为[-0.009827,-0.002672]，I3为[-0.009199,-0.002546]；额外边界F1收益的区间均跨零。较有支持的结论是改善边界附近的深度数值，尚未证明边界检出更好。三种子平均逐图AbsRel中，I2有117张改善/101张退步，I3有125张改善/93张退步。
+Both edge groups had boundary-band AbsRel improvement intervals entirely below zero: I2 [-0.009827,-0.002672] and I3 [-0.009199,-0.002546]. Intervals for additional boundary F1 gains both crossed zero. The better-supported conclusion is improved depth values near boundaries, without evidence yet of better boundary detection. In the three-seed mean per-image AbsRel, I2 improved 117 images and worsened 101; I3 improved 125 and worsened 93.
 
-## 第四阶段：实际观看的改善与失败案例
+## Stage 4: Inspected improvements and failures
 
-三种方案各生成7张匹配对照图，共21张：固定首/中/末样本，AbsRel改善最大/变化中位/退步最大样本，F1退步最大样本。人工检查记录明确列出实际查看的8张详细图和六候选的同一固定客厅预览；没有声称看完所有图。所有深度色标0–10m，误差色标0–0.5，GT和预测边缘同图叠加。
+Each of the three methods generated seven matched comparison figures, 21 in total: fixed first/middle/last images, images with the largest AbsRel improvement, median change, and largest worsening, plus the image with the largest F1 decrease. The manual inspection record identifies the eight detailed figures actually viewed and one fixed living-room preview for each of the six candidates; it does not claim that all figures were inspected. Every depth color scale spans 0–10 m, every error scale spans 0–0.5, and GT and predicted edges are overlaid in the same figure.
 
-| 样例 | 数值变化（S0→候选） | 实际观察 |
+| Case | Numeric change (S0→candidate) | Observation |
 |---|---|---|
-| 0226餐厅，I2/I3/M2 | AbsRel 0.46021→0.38924/0.37135/0.30466 | 远处墙面的大片误差降低；近处家具、树枝及人物轮廓仍有明显误差，不能宣称普遍恢复细节 |
-| 0080置物架，M2 | AbsRel 0.09338→0.08910；F1 0.33651→0.06870 | 检出的边缘像素304→50，匹配GT边缘330→58；竖边检出减少，整体误差改善掩盖了边界退步 |
-| 0748餐桌，I2 | AbsRel 0.07888→0.09507；F1 0.58276→0.59863 | 椅背、椅腿附近和部分地面误差增大，F1略高也不保证区域深度更准 |
-| 0503浴室，I3 | AbsRel 0.13068→0.14932 | 左侧近处门板等区域误差增加 |
-| 0349器材房，M2 | AbsRel 0.09434→0.11748 | 左后墙/器材及部分前景误差增加 |
-| 0921卧室，I3 | AbsRel 0.04438→0.03904；F1 0.90899→0.84954 | 床沿整体外观相近，未见明显细节恢复；视觉近似不等于边界指标相同 |
+| 0226 dining room, I2/I3/M2 | AbsRel 0.46021→0.38924/0.37135/0.30466 | A large error region on the distant wall shrank. Nearby furniture, tree branches, and the person’s outline still had clear errors; this does not establish general detail recovery. |
+| 0080 shelving, M2 | AbsRel 0.09338→0.08910; F1 0.33651→0.06870 | Detected edge pixels fell from 304→50 and matches to GT edges from 330→58. Fewer vertical edges were detected; lower overall error hid a boundary regression. |
+| 0748 dining table, I2 | AbsRel 0.07888→0.09507; F1 0.58276→0.59863 | Errors increased near chair backs, legs, and part of the floor. Slightly higher F1 does not guarantee more accurate regional depth. |
+| 0503 bathroom, I3 | AbsRel 0.13068→0.14932 | Error increased on the nearby door panel at left and other regions. |
+| 0349 equipment room, M2 | AbsRel 0.09434→0.11748 | Error increased on the back-left wall/equipment and some foreground regions. |
+| 0921 bedroom, I3 | AbsRel 0.04438→0.03904; F1 0.90899→0.84954 | The bed edge looked broadly similar, with no clear detail recovery. Similar appearance does not imply identical boundary metrics. |
 
-这些是固定样本或由指标选出的极端诊断，不能替代218张图的分布统计。边缘输入来自已有RGB和预测深度，没有增加真实几何观测；改善或恶化也不能只按输入名字推断。
+These are fixed examples or metric-selected extremes, not a substitute for distribution statistics over 218 images. Edge inputs come from the existing RGB and predicted depth; they add no true geometric observation. Improvements or regressions cannot be inferred from input names alone.
 
-## 第五阶段：训练与推理成本
+## Stage 5: Training and inference cost
 
-| 初筛方法 | 修正参数 | 最佳/实际轮数 | 训练耗时 min | 训练峰值分配显存 MiB |
+| Screened method | Correction parameters | Best/actual epochs | Training time min | Peak allocated training VRAM MiB |
 |---|---:|---:|---:|---:|
 | I1_no_rgb | 27825 | 76/80 | 4.71 | 418.6 |
 | I2_depth_edge | 28977 | 80/80 | 5.26 | 443.5 |
@@ -83,25 +83,25 @@ M2相对S0的AbsRel差异区间为[-0.010716,-0.001411]，F1差异区间为[-0.0
 | M1_late | 25617 | 48/58 | 11.57 | 656.5 |
 | M2_two_stage | 27153 | 60/70 | 17.15 | 674.2 |
 
-大特征训练期间本机RAM曾接近满载，因此训练墙钟时间不是严格隔离的速度基准。下表另外在训练停止后测完整推理：RTX4060 Laptop、batch1、FP16、CPU中已解码RGB→完整CPU深度；每方法每轮5次预热、两种相反顺序各50次测量，含基础模型、特征准备/传输和修正，不含磁盘IO、画图及加载权重。
+Local RAM approached capacity during training with large features, so wall-clock training times are not a strictly isolated speed benchmark. The next table measures full inference after training stopped: RTX 4060 Laptop GPU, batch size 1, FP16, from RGB already decoded on the CPU through complete CPU depth output. Each method had five warmups per pass and 50 measurements in each of two opposing orders. Times include the foundation model, feature preparation/transfer, and correction, but exclude disk I/O, plotting, and weight loading.
 
-| 方法 | 平均 ms/图 | P95 ms | FPS（均值倒数） |
+| Method | Mean ms/image | P95 ms | FPS (reciprocal of mean) |
 |---|---:|---:|---:|
-| B0：原始UniDepthV2 | 24.83 | 26.16 | 40.28 |
+| B0: raw UniDepthV2 | 24.83 | 26.16 | 40.28 |
 | S0 | 30.60 | 32.71 | 32.68 |
 | I2_depth_edge | 44.17 | 46.65 | 22.64 |
 | I3_joint_edges | 43.59 | 45.67 | 22.94 |
 | M1_late | 44.91 | 47.14 | 22.27 |
 | M2_two_stage | 47.25 | 51.79 | 21.16 |
 
-六种链路的在线/缓存输入输出最大差异均为0。当前实现包含CPU边缘准备及特征CPU/GPU往返；这里测的是这份实现，不是理论最低成本。两个边缘方案的小耗时差别不能当成确定的速度排名。笔记本温度与背景负载仍会影响测量。
+The maximum difference between online and cached input/output for all six pipelines was 0. The implementation includes CPU edge preparation and round trips of features between CPU and GPU. These are measurements of this implementation, not theoretical minimum costs. The small timing difference between the two edge methods does not establish a reliable speed ranking. Laptop temperature and background load may also affect timing.
 
-## 最终决定与证据范围
+## Final decision and scope of evidence
 
-本轮没有新方案同时满足预先设定的保边界条件及三种子/跨场景确认条件。未进行新的全795重训和654测试；旧S0的冻结测试AbsRel仍为0.090448，属于上一轮结果，不能与本轮validation数字混作同一张榜单。
+No new method met both the preset boundary-preservation condition and the three-seed/across-scene confirmation condition. No new full-795 refit or 654-image test was run. The earlier S0 frozen-test AbsRel remains 0.090448; it belongs to the previous study and must not be mixed with this round’s validation results in one ranking.
 
-M2提供了值得保留的整体精度/边界取舍证据；I2/I3提供了小幅整体改善趋势和较明确的边界区域数值改善。没有证明更多阶段普遍更好，也没有证明RGB边缘在预测深度边缘之上带来稳定额外收益。若未来放宽保边界目标研究M2，应另立新方案、补种子并重新冻结测试规则，不事后修改本轮门槛。
+M2 offers evidence of an overall-accuracy/boundary tradeoff worth retaining. I2/I3 show a small trend toward overall improvement and clearer improvement in depth values near boundaries. The study does not establish that more stages are generally better or that RGB edges add a stable benefit beyond predicted-depth edges. Studying M2 under a relaxed boundary target would constitute a separate protocol with additional seeds and a newly frozen test rule; it would not retroactively change this round’s threshold.
 
-本研究重复使用了已查看的validation，旧test也在历史实验中查看过；这是追加探索。场景bootstrap区间和训练种子SD是不同的不确定性，均未作多重比较校正。全量重训/测试的条件分支代码保留，但本轮没有触发，不能记作已验证的最终测试运行。
+Validation data had already been inspected repeatedly, and the old test set had also been inspected in historical experiments; this is follow-up exploration. Scene-bootstrap intervals and training-seed SD measure different uncertainties, and neither was adjusted for multiple comparisons. Code for the conditional full refit/test branches remains, but those branches did not run in this round and cannot be counted as a verified final test.
 
-[预先记录的方案与运行顺序](../docs/residual_inputs_plan_20261119.md) · [实验记录与图表](residual_input_records_20261119/README.md) · [上一轮冻结结论](residual_stage_summary_20261118.md)
+[Pre-recorded protocol and run order](../docs/residual_inputs_plan_20261119.md) · [Experiment records and figures](residual_input_records_20261119/README.md) · [Previous frozen conclusion](residual_stage_summary_20261118.md)

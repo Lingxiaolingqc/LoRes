@@ -15,13 +15,13 @@ Same-session batch1 cached-refiner medians: S0 0.9235 ms, ES0 0.9951 ms; exclude
 
 Important source limit: S0 decoder init is derived from the block3 input branch plus camera conditioning; ES0 uses block12. This is a complete feature-source comparison, not a pure before/after-decoder transformation.
 
-Current F3 remains selected; remaining encoder counterparts are queued, so no final queue-wide selection is made.
+At this stage, F3 remained selected. The remaining encoder counterparts had not yet been evaluated, so this record made no queue-wide selection.
 
 | NYUv2 sample | Viewed observation |
 |---|---|
-| 0005 | 桌面和部分背景的误差在 ES0 中比 S0 更高。轮廓大体保留原状，白板等缺失边界没有恢复；边界 F1 略升不能代替边界带深度误差。 |
-| 0598 | ES0 的墙面、地面和桌面大区域误差低于 S0，但沙发与桌腿的细结构缺失仍存在；该图 AbsRel 改善而边界 F1 下降。 |
-| 1440 | ES0 比 S0 减轻墙面误差，但两者整体仍差于原始 B0。椅背和台面高误差保留，边界图变化很小。 |
-| 0226 | ES0 减轻 S0 对远处背景的深度高估，人物和家具周围仍有大片高误差。枝条等细结构错配持续，边界 F1 基本不变。 |
-| 0246 | ES0 将部分远处背景预测得更近，墙面、顶面和架子附近误差扩大；部分右侧区域改善不能抵消整体退步。 |
-| 0080 | ES0 的大区域误差略降，但按固定阈值检测到的架子边界比 S0 少，边界 F1 下降。三者均缺少大部分 GT 架子轮廓。 |
+| 0005 | ES0 has higher error than S0 on the tabletop and parts of the background. Most contours look unchanged, and missing boundaries such as the whiteboard are not recovered; a slightly higher boundary F1 does not replace the boundary-band depth-error measure. |
+| 0598 | ES0 lowers error across large wall, floor, and tabletop regions relative to S0, but thin sofa and table-leg structures remain missing. AbsRel improves on this image while boundary F1 falls. |
+| 1440 | ES0 reduces wall error relative to S0, but both remain worse overall than the original B0. High errors on the chair back and countertop remain, with little change in the boundary map. |
+| 0226 | ES0 reduces S0's depth overestimate in the distant background, but large high-error areas remain around the person and furniture. Thin structures such as branches still mismatch, and boundary F1 is nearly unchanged. |
+| 0246 | ES0 predicts parts of the distant background as closer, increasing errors near the wall, ceiling, and shelves. Improvements in some right-side areas do not offset the overall regression. |
+| 0080 | ES0 slightly reduces large-region error, but the fixed threshold detects fewer shelf boundaries than S0, so boundary F1 falls. All three methods miss most GT shelf contours. |

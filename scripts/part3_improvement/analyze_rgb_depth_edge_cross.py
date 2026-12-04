@@ -211,29 +211,29 @@ def examples(dataset, selected, rgb_settings, depth_settings, rows, output):
 
 
 def report(summary, selections, output):
-    lines=['# RGB / GT 深度 Sobel × Canny 补充诊断','',
-        '577 fitting 校准、218 validation 分析；GT 为原始 filled depth；test 未解码，未训练或运行深度模型。',
-        '', '深度使用固定 log(m) 浮点梯度。Canny 接收 Sobel 梯度 ×512 的 int16 输入，未将深度量化为 8-bit 图片。共享 Gaussian 5×5 σ=1；Canny low/high=0.4。',
-        '', 'RGB 使用上一轮 fitting 5% 目标的固定阈值；深度在 fitting 上以 1%/2%/5% 密度单独选阈值，主设置预定为 2%。没有按 RGB—深度重合成绩调阈值。实际密度见表，达不到目标的情况见 depth_calibration.json。',
-        '', '在原评测域基础上排除深度无效值周围 4 px，避免平滑、梯度和非极大值抑制受无效值污染；所有方法及原跳变参照均在同一新域复算。',
-        '', '## 四组交叉比较（2 px）','',
-        '| 控制 | RGB 方法 | 深度方法 | RGB 密度 | 深度密度 | P | R | F1 |','|---|---|---|---:|---:|---:|---:|---:|']
+    lines=['# Additional RGB / GT-depth Sobel × Canny diagnostic','',
+        'Threshold calibration used 577 fitting images and analysis used 218 validation images. GT is the original filled depth; test images were not decoded, and no depth model was trained or run.',
+        '', 'Depth uses a fixed floating-point log(m) gradient. Canny receives the int16 Sobel gradient multiplied by 512; depth is not quantized to an 8-bit image. Both methods use a 5×5 Gaussian with σ=1; Canny low/high=0.4.',
+        '', 'RGB uses the fixed threshold targeting 5% on fitting images from the previous diagnostic. Depth thresholds were selected separately on fitting images for 1%/2%/5% density, with 2% predetermined as primary. Thresholds were not tuned to RGB-depth overlap. The table shows actual density; depth_calibration.json records cases that missed their targets.',
+        '', 'The domain excludes pixels within 4 px of invalid depth values in addition to the original evaluation mask, preventing contamination of smoothing, gradients and non-maximum suppression. Every method and the original jump reference are recomputed on this same domain.',
+        '', '## Four cross-comparisons (2 px)','',
+        '| Control | RGB method | Depth method | RGB density | Depth density | P | R | F1 |','|---|---|---|---:|---:|---:|---:|---:|']
     for r in summary:
         if r['split']=='validation' and r['mode']!='anchor' and r['depth_target']==PRIMARY and r['tolerance_px']==2:
             lines.append(f'| {r["mode"]} | {r["detected_method"]} | {r["reference_method"]} | {r["detected_density"]:.2%} | {r["reference_density"]:.2%} | {r["precision"]:.4f} | {r["recall"]:.4f} | {r["f1"]:.4f} |')
-    lines+=['','equal_count：RGB Sobel 数量匹配 RGB Canny；深度 Sobel 数量匹配深度 Canny，分别在每张图精确控制。RGB 和深度两端数量不强行相等。',
-        '', '## 共同参照：原深度跳变 >10%','', '| 输入 | 方法 | P | R | F1 |','|---|---|---:|---:|---:|']
+    lines+=['','`equal_count` matches RGB Sobel count to RGB Canny count and depth Sobel count to depth Canny count exactly on each image. RGB and depth counts are not forced to match each other.',
+        '', '## Common reference: original depth jumps >10%','', '| Input | Method | P | R | F1 |','|---|---|---:|---:|---:|']
     for r in summary:
         if r['split']=='validation' and r['mode']=='anchor' and r['tolerance_px']==2:
             lines.append(f'| {r["detected_kind"]} | {r["detected_method"]} | {r["precision"]:.4f} | {r["recall"]:.4f} | {r["f1"]:.4f} |')
-    lines+=['', '## 图表与边界','', '![固定阈值](figures/matrix_fixed.png)','', '![数量控制](figures/matrix_equal_count.png)','', '![密度敏感性](figures/density_sensitivity.png)',
-        '', 'P 为检出的 RGB 边缘在深度边缘附近的比例，R 为深度边缘被 RGB 边缘覆盖的比例；anchor 表相应以其输入作为检出端。F1 是两者调和平均，均不是深度预测准确率。',
-        '', '改变深度算子会改变参照，不能只比较对角线后宣称算法更好。深度梯度也可能来自连续斜面；细化和平滑会改变边缘宽度及位置。阈值和数量控制不能完全去除这些表示差异。',
-        '', '本补充为查看上一轮结果后设计的开发分析。保留原结果，不将本轮的较高一致性包装成模型改进。', '', '## 相同案例']
+    lines+=['', '## Figures and limits','', '![Fixed thresholds](figures/matrix_fixed.png)','', '![Count control](figures/matrix_equal_count.png)','', '![Density sensitivity](figures/density_sensitivity.png)',
+        '', 'P is the fraction of detected RGB edges near a depth edge; R is the fraction of depth edges covered by RGB edges. An anchor row instead treats the listed input as the detected side. F1 is their harmonic mean. None measures depth-prediction accuracy.',
+        '', 'Changing the depth operator changes the reference, so comparing only diagonal entries cannot establish that an algorithm is better. Depth gradients can also arise from continuous slopes; thinning and smoothing change edge width and position. Threshold and count controls do not remove all such representation differences.',
+        '', 'This additional development analysis was designed after inspecting the previous results. It retains the original results and does not present higher agreement here as a model improvement.', '', '## Same cases']
     for e in selections:lines+=['',f'### {e["sample_id"]} / {e["scene"]}','',f'![{e["sample_id"]}]({e["file"]})']
     (output/'analysis.md').write_text('\n'.join(lines),encoding='utf-8')
     pictures=['figures/matrix_fixed.png','figures/matrix_equal_count.png','figures/density_sensitivity.png']+[e['file'] for e in selections]
-    (output/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>RGB-depth 2x2</title><style>body{max-width:1600px;margin:24px auto;font:18px sans-serif}img{width:100%;margin:16px 0}</style><h1>RGB / GT 深度 Sobel × Canny</h1><p>同样的 577 / 218 开发划分，未用 test。<a href="analysis.md">指标、协议与限制</a>。</p>'+''.join(f'<img src="{html.escape(x)}">' for x in pictures),encoding='utf-8')
+    (output/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>RGB-depth 2x2</title><style>body{max-width:1600px;margin:24px auto;font:18px sans-serif}img{width:100%;margin:16px 0}</style><h1>RGB / GT-depth Sobel × Canny</h1><p>Same 577 / 218 development split; no test images were used. See <a href="analysis.md">analysis.md</a> for metrics, methods and limitations.</p>'+''.join(f'<img src="{html.escape(x)}">' for x in pictures),encoding='utf-8')
 
 
 def main():

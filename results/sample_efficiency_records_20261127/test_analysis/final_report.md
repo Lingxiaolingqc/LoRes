@@ -1,14 +1,14 @@
-# 数据量与收敛研究：完成记录
+# Data quantity and convergence study: completed record
 
-72/72训练阶段与145/145测试状态完成；每状态均为654张官方test。best按validation选择，final为实际停止状态；全部评测身份在test推理前冻结。三种子为320112/320113/320114。
+All 72 of 72 training stages and 145 of 145 test states were completed; each state was evaluated on all 654 official test images. The best checkpoint was selected on validation; the final checkpoint is the actual stopped state. All evaluation identities were frozen before test inference. The three seeds were 320112/320113/320114.
 
-R=冻结UniDepth+decoder F3；L=encoder rank8 LoRA；J=同时训练LoRA与F3；S=冻结同数据量同种子Lbest，再训练F3。B0为共享原始UniDepth。
+R = frozen UniDepth plus decoder F3; L = rank-8 encoder LoRA; J = jointly trained LoRA and F3; S = F3 trained after freezing the L-best checkpoint for the same data quantity and seed. B0 is the shared original UniDepth baseline.
 
-## 验证集选择的最佳状态，在test上的表现
+## Test performance of validation-selected best checkpoints
 
-AbsRel、RMSE、边界带AbsRel越低越好；delta1、边界F1越高越好。F1为逐图宏平均，不能与像素汇总F1混用。±为三种子样本标准差。
+Lower AbsRel, RMSE, and boundary-band AbsRel are better; higher delta1 and boundary F1 are better. F1 is an image-macro average, not a pooled-pixel F1. The ± values are sample standard deviations across the three seeds.
 
-| 张数 | 方法 | AbsRel | RMSE m | delta1 | 边界F1 | 边界带AbsRel |
+| Images | Method | AbsRel | RMSE m | delta1 | Boundary F1 | Boundary-band AbsRel |
 |---:|:---:|---:|---:|---:|---:|---:|
 | 0 | B0 | 0.110776 | 0.392817 | 0.894781 | 0.456852 | 0.180059 |
 | 100 | R | 0.095082 ± 0.000404 | 0.384535 ± 0.003641 | 0.921504 ± 0.000941 | 0.465110 ± 0.001539 | 0.159079 ± 0.001515 |
@@ -36,44 +36,44 @@ AbsRel、RMSE、边界带AbsRel越低越好；delta1、边界F1越高越好。F1
 | 577 | J | 0.083948 ± 0.000751 | 0.340826 ± 0.001082 | 0.935434 ± 0.002152 | 0.462641 ± 0.018770 | 0.147475 ± 0.004844 |
 | 577 | S | 0.085603 ± 0.002276 | 0.342149 ± 0.005838 | 0.933640 ± 0.001272 | 0.454137 ± 0.003884 | 0.149333 ± 0.007345 |
 
-## 最佳点、停止与稳定性
+## Best points, stopping, and stability
 
-步数为三个种子平均更新尝试数，S的best/stop是新增Residual阶段自身的步数。总耗时包括其完整LoRA父过程和已记录失败尝试。满足stable的final只汇总合格种子，空集记为未达到；不得把其较好分数与全三种子直接等同。
+Step counts are mean attempted updates across three seeds. For S, best and stop steps refer only to its added Residual stage. Total time includes its complete LoRA parent process and recorded failed attempts. Stable-final scores summarize only qualifying seeds; an empty set is marked "not reached." Its potentially better score must not be compared directly with the three-seed mean.
 
-| 张数 | 方法 | best步数 | stop步数 | stable种子 | stable起点（只合格种子） | final AbsRel | stable-final AbsRel | 完整路线分钟 |
+| Images | Method | Best steps | Stop steps | Stable seeds | Stable onset (qualifying seeds only) | Final AbsRel | Stable-final AbsRel | Full-route minutes |
 |---:|:---:|---:|---:|:---:|---:|---:|---:|---:|
-| 100 | R | 1633 | 2467 | 0/3 | 未达到 | 0.096889 | — | 10.46 |
+| 100 | R | 1633 | 2467 | 0/3 | not reached | 0.096889 | — | 10.46 |
 | 100 | L | 2133 | 2967 | 1/3 | 1700 | 0.089721 | 0.086754 | 24.84 |
 | 100 | J | 1667 | 2433 | 1/3 | 2100 | 0.090973 | 0.089114 | 21.94 |
 | 100 | S | 200 | 1000 | 3/3 | 0 | 0.089138 | 0.089138 | 33.09 |
-| 200 | R | 3133 | 4100 | 0/3 | 未达到 | 0.092472 | — | 17.70 |
-| 200 | L | 933 | 1933 | 0/3 | 未达到 | 0.087941 | — | 16.33 |
-| 200 | J | 1167 | 2167 | 0/3 | 未达到 | 0.087985 | — | 19.84 |
+| 200 | R | 3133 | 4100 | 0/3 | not reached | 0.092472 | — | 17.70 |
+| 200 | L | 933 | 1933 | 0/3 | not reached | 0.087941 | — | 16.33 |
+| 200 | J | 1167 | 2167 | 0/3 | not reached | 0.087985 | — | 19.84 |
 | 200 | S | 1033 | 1300 | 3/3 | 0 | 0.086451 | 0.086451 | 25.20 |
 | 300 | R | 4733 | 5133 | 3/3 | 4433 | 0.090603 | 0.090603 | 51.22 |
-| 300 | L | 1300 | 2267 | 0/3 | 未达到 | 0.087099 | — | 33.40 |
-| 300 | J | 1100 | 1967 | 0/3 | 未达到 | 0.089463 | — | 20.28 |
+| 300 | L | 1300 | 2267 | 0/3 | not reached | 0.087099 | — | 33.40 |
+| 300 | J | 1100 | 1967 | 0/3 | not reached | 0.089463 | — | 20.28 |
 | 300 | S | 867 | 1500 | 3/3 | 33 | 0.086186 | 0.086186 | 43.24 |
 | 400 | R | 4767 | 5267 | 2/3 | 4550 | 0.089987 | 0.090078 | 59.53 |
-| 400 | L | 333 | 1333 | 0/3 | 未达到 | 0.086907 | — | 14.52 |
-| 400 | J | 1367 | 2367 | 0/3 | 未达到 | 0.114774 | — | 26.61 |
+| 400 | L | 333 | 1333 | 0/3 | not reached | 0.086907 | — | 14.52 |
+| 400 | J | 1367 | 2367 | 0/3 | not reached | 0.114774 | — | 26.61 |
 | 400 | S | 2100 | 2800 | 3/3 | 233 | 0.084309 | 0.084309 | 34.91 |
 | 500 | R | 5000 | 5433 | 3/3 | 4733 | 0.088774 | 0.088774 | 63.45 |
-| 500 | L | 1033 | 2033 | 0/3 | 未达到 | 0.086375 | — | 19.15 |
+| 500 | L | 1033 | 2033 | 0/3 | not reached | 0.086375 | — | 19.15 |
 | 500 | J | 2100 | 2967 | 1/3 | 900 | 0.085589 | 0.084741 | 29.67 |
 | 500 | S | 1500 | 2100 | 3/3 | 0 | 0.084115 | 0.084115 | 32.28 |
 | 577 | R | 4567 | 5067 | 1/3 | 4400 | 0.088998 | 0.089012 | 54.73 |
-| 577 | L | 1600 | 2600 | 0/3 | 未达到 | 0.086353 | — | 22.41 |
+| 577 | L | 1600 | 2600 | 0/3 | not reached | 0.086353 | — | 22.41 |
 | 577 | J | 1533 | 2533 | 1/3 | 2500 | 0.085500 | 0.086386 | 26.32 |
 | 577 | S | 600 | 1033 | 3/3 | 0 | 0.085432 | 0.085432 | 29.36 |
 
-固定目标速度的逐种子首次/连续三次确认步数、S含父过程步数详见final_review.json的groups.targets及analysis/per_seed.csv。所有72次均为patience停止；仅31次满足stable定义，不能把停止点都叫收敛模型。
+Per-seed first and three-consecutive-confirmation steps for fixed targets, plus S step counts including its parent process, are in `final_review.json` (`groups.targets`) and `analysis/per_seed.csv`. All 72 stages stopped by patience; only 31 met the stable criterion. A stopped checkpoint must not automatically be called converged.
 
-## 追加Residual本身带来的改变
+## Incremental effect of the added Residual stage
 
-以下全部为Sbest减对应Lbest，隔离新增阶段的变化。AbsRel负值为改善；F1负值为退化。区间为条件于三个种子的配对场景bootstrap95%区间。
+All differences below are S-best minus the corresponding L-best, isolating the added stage. Negative AbsRel means improvement; negative F1 means deterioration. Intervals are paired-scene bootstrap 95% intervals conditional on the three seeds.
 
-| 张数 | ΔAbsRel | 95%区间 | Δ边界F1 | Δ边界带AbsRel |
+| Images | ΔAbsRel | 95% interval | ΔBoundary F1 | ΔBoundary-band AbsRel |
 |---:|---:|:---|---:|---:|
 | 100 | +0.000001 | [-0.000052, +0.000056] | -0.003508 | -0.000561 |
 | 200 | -0.000519 | [-0.000723, -0.000321] | -0.010322 | -0.005288 |
@@ -82,11 +82,11 @@ AbsRel、RMSE、边界带AbsRel越低越好；delta1、边界F1越高越好。F1
 | 500 | -0.001168 | [-0.001687, -0.000663] | -0.006105 | -0.006100 |
 | 577 | -0.000289 | [-0.000392, -0.000190] | -0.005724 | -0.002380 |
 
-## 数据增量
+## Incremental data quantity
 
-均为验证集best状态，更大数据量减更小数据量。0张只使用一次共享B0，非三个独立训练种子。
+All entries use validation-selected best checkpoints and subtract the smaller data quantity from the larger one. The zero-image row uses one shared B0 evaluation, not three independent training seeds.
 
-| 方法 | 样本变化 | ΔAbsRel | 95%区间 | Δ边界F1 |
+| Method | Sample change | ΔAbsRel | 95% interval | ΔBoundary F1 |
 |:---:|:---:|---:|:---|---:|
 | R | 0→100 | -0.015693 | [-0.019803, -0.011719] | +0.008258 |
 | L | 0→100 | -0.021553 | [-0.025965, -0.017305] | +0.017298 |
@@ -113,30 +113,30 @@ AbsRel、RMSE、边界带AbsRel越低越好；delta1、边界F1越高越好。F1
 | J | 500→577 | -0.000911 | [-0.001980, +0.000147] | +0.008183 |
 | S | 500→577 | +0.001355 | [+0.000339, +0.002311] | -0.006835 |
 
-## 解释与范围
+## Interpretation and scope
 
-1. 全部六档 R/L/J/S、三种子共72个训练阶段完成；B0只评测一次。best按validation AbsRel选择，final是实际停止状态，二者不能根据test分数互换。
-2. 所有24组best的平均AbsRel、delta1及边界带AbsRel均优于B0。边界F1并非全部提高；边界带误差下降不等于轮廓变锐。
-3. 少数据时LoRA已有明显收益。J100相对L100整体指标退步；J200总体误差差异证据不足；J300/J400的AbsRel比L高。J500平均AbsRel略低但区间跨零；J577比L的AbsRel低0.001944736，配对场景区间不跨零。
-4. J577得到本次最低的平均test best AbsRel；但validation上J577与L577的五项配对区间均跨零，不能仅凭test挑选或宣称稳定普适胜出。
-5. S的新增Residual必须对照实际冻结的Lbest父模型。S200/400/500/577出现AbsRel下降，S100/300证据不足；六档Sbest的平均边界F1全部低于父模型。S100114/S577114的best step0完全等于父模型。
-6. 样本增量并不保证test单调改善。S100到200与300到400平均AbsRel下降；S200到300基本持平，400到500变化证据不足；S500到577平均AbsRel和边界F1退步，AbsRel回退主要来自第三个种子。
-7. 全部72阶段因patience停止，未达到6000上限，但仅31阶段满足预先规定的stable条件。early stopping、最低点与稳定收敛是三个概念。S的stable step0继承了父模型全部训练成本。
-8. 可见退化保留：J400114 final的AbsRel/F1严重变差；L300114与J577112等endpoint出现边界消失。部分图深度误差仍低，轮廓却明显退化；原因不能只由这些诊断确定。
-9. 实际固定样本复核显示总体布局保留，室内及餐桌样本的密集误差通常改善，但厨房0770各已查看配置均差于B0，细椅腿仍缺失。固定样本不能代表人工查看全部654图。
-10. 结论是数据量、训练路线、终点和评价目标之间存在取舍。本轮完成预先规定的比较后停止，不据此追加架构搜索、795张重训或新test调参。
+1. All 72 stages across six data quantities, R/L/J/S, and three seeds were completed; B0 was evaluated once. Best checkpoints were selected by validation AbsRel, while final checkpoints are the actual stopped states. They cannot be swapped according to test scores.
+2. The mean AbsRel, delta1, and boundary-band AbsRel of all 24 best-checkpoint groups improve on B0. Boundary F1 does not improve in every group; lower boundary-band error does not imply sharper contours.
+3. LoRA shows clear gains with little data. J100 is worse overall than L100; evidence for an overall error difference at J200 is insufficient; J300/J400 have higher AbsRel than L. J500 has a slightly lower mean AbsRel but its interval crosses zero. J577 has AbsRel 0.001944736 below L, with a paired-scene interval excluding zero.
+4. J577 has the lowest mean test best-checkpoint AbsRel in this study. Yet all five paired validation intervals for J577 versus L577 cross zero; the test result alone cannot be used for selection or a claim of stable, general superiority.
+5. The added Residual in S must be compared with its actual frozen L-best parent. S200/400/500/577 reduce AbsRel, while evidence for S100/300 is insufficient. Mean boundary F1 for S-best is lower than its parent at all six data quantities. S100114 and S577114 select step 0 and are identical to their parents.
+6. More data does not guarantee monotonic test improvement. S100→200 and S300→400 reduce mean AbsRel; S200→300 is nearly flat, and evidence for a change from S400→500 is insufficient. Mean AbsRel and boundary F1 worsen from S500→577; the AbsRel reversal comes mainly from the third seed.
+7. All 72 stages stopped by patience before the 6000-step cap, but only 31 met the predefined stable criterion. Early stopping, the minimum point, and stable convergence are different concepts. S at stable step 0 inherits its parent's full training cost.
+8. Visible deterioration is retained: J400114 final has much worse AbsRel/F1, and endpoints including L300114 and J577112 lose boundaries. Some images still have low dense-depth error despite visibly degraded contours; these diagnostics alone do not establish the cause.
+9. Review of the fixed sample images shows preserved overall layout and usually lower dense error in indoor and dining-table examples. All reviewed configurations are worse than B0 on kitchen image 0770, and thin chair legs remain missing. Fixed samples are not equivalent to manual review of all 654 images.
+10. Data quantity, training route, endpoint, and evaluation objective involve tradeoffs. This study stopped after the predefined comparison; it did not add an architecture search, an all-795 refit, or new test-driven tuning.
 
-## 记录与限制
+## Records and limitations
 
-去除重复父过程计数的正式训练尝试合计29.99小时。2次训练文件访问失败和1次测试文件访问失败已恢复，现场及额外成本记录保留。
+Formal training attempts totaled 29.99 hours after removing duplicated parent-process time. Two training file-access failures and one test file-access failure were recovered; their incident records and added costs remain available.
 
-- 577 fitting与218 validation场景不重叠；100张覆盖100个场景，200张开始覆盖全部187个fitting场景。100到200同时改变场景覆盖和图像数。
-- 同一nested subset用于三个种子；种子改变训练随机性，不改变样本名单。没有训练或早停使用validation梯度/统计更新。
-- 场景bootstrap为215 test场景、2000次，条件于三个训练种子；种子SD单列。未做多重比较校正，不将微小区间排零包装为普适结论。
-- 官方654 test此前在项目中被查看，不能称全新盲测；本轮所有145身份在test推理前冻结，未依据test改参数或权重。
-- 训练耗时为实测过程而非隔离benchmark，受系统状态影响；R不含共享特征缓存预计算。S包括完整L过程，重复使用的父过程不重复计入研究总耗时。
-- 分阶段的总峰值显存继承LoRA阶段；单图推理峰值不等于训练需求。两次失败训练的未记录峰值仍为未知。
-- 全145身份的654逐图记录与冻结身份核验；435张保存raw预测独立复算。未保留所有完整test raw数组，未声称独立复算全部94830张原始预测。
-- best/final边界指标只在两个端点计算；未记录整个训练过程的连续边界曲线。不能精确定位边界退化开始的iteration。
+- The 577 fitting and 218 validation images are scene-disjoint. The 100-image subset covers 100 scenes; by 200 images, all 187 fitting scenes are represented. Moving from 100 to 200 changes both scene coverage and image count.
+- The same nested subsets are used for all three seeds. Seeds change training randomness, not sample identities. No validation gradients or statistical updates were used for training or early stopping.
+- The scene bootstrap uses 215 test scenes and 2000 resamples, conditional on the three training seeds; seed SD is reported separately. No multiple-comparison correction was made, so a small interval excluding zero should not be presented as a universal conclusion.
+- The official 654-image test set had been viewed earlier in the project and is not a newly unseen blind test. All 145 identities in this study were frozen before test inference; no parameters or weights were changed in response to test results.
+- Training times are observed runs, not isolated benchmarks, and depend on system state. R excludes shared feature-cache precomputation. S includes the complete L process, but reused parent processes are not counted twice in the study total.
+- The total peak GPU memory of a staged route inherits the LoRA stage peak; single-image inference peak does not represent training needs. Unrecorded peaks for two failed training attempts remain unknown.
+- Per-image records for all 654 images and all 145 identities were checked against the frozen identities; 435 saved raw predictions were independently recomputed. Complete raw arrays for every test prediction were not retained, and no independent recomputation of all 94,830 raw predictions is claimed.
+- Best/final boundary metrics were computed only at those two endpoints. No continuous boundary curve was recorded across training, so the precise iteration at which boundary quality began to worsen is unknown.
 
-入口：final_review.json；completion_audit.json；visual_review.json；numeric_review_{count}_{rlj,stage}.json。大权重、固定样本图片及缓存保留在本地outputs/part3_improvement/sample_efficiency_20261127，紧凑JSON/CSV记录同步GitHub。
+Entry points: `final_review.json`, `completion_audit.json`, `visual_review.json`, and `numeric_review_{count}_{rlj,stage}.json`. Large weights, fixed-sample images, and caches remain in local `outputs/part3_improvement/sample_efficiency_20261127`; compact JSON/CSV records are synchronized to GitHub.
