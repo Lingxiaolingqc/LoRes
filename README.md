@@ -1,4 +1,4 @@
-# MMDEVC — Depth estimation and sample-efficient UniDepth adaptation
+# LoRes: Low-Rank and Residual Adaptation for Sample-Efficient Monocular Metric Depth
 
 AIAA3201 Project 3 · Qinchuan XIAO / Jun Yu Eugene YIP · Spring 2027 task specification, revised 2026-10-31.
 
