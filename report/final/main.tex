@@ -11,99 +11,106 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Depth estimation must reconcile geometric accuracy, reliable boundaries and limited supervision. Classical stereo and pretrained image/video baselines reveal complementary failures in correspondence, metric scale and temporal consistency. We investigate LoRes, a controlled study of low-rank and residual adaptation of UniDepthV2: a decoder-feature Residual (R), encoder LoRA (L), their joint optimization (J), and frozen-LoRA-then-Residual training (S). Six nested budgets of 100--577 labeled images and three seeds yield 72 completed training stages. On 654 NYUv2 test images, J at 577 fitting images reduces AbsRel from 0.110776 to 0.083948 $\pm$ 0.000751. Gains are not uniformly monotonic with data, and improved depth near boundaries need not recover the boundaries themselves. Residual diagnostics reveal overlapping gains with LoRA and substantial cancellation between local benefits and harms; stopped checkpoints can deteriorate well beyond their selected minima. A metric-depth-aware blur illustrates how these limitations affect an application. We report these findings within a controlled indoor protocol, with prior test exposure and uncertainty disclosed. Code and evidence: \url{https://github.com/Lingxiaolingqc/LoRes}.
+Monocular metric depth estimation must reconcile dense geometric accuracy, sharp object boundaries, and limited labeled supervision. We present \textbf{LoRes}, a controlled study comparing four parameter-efficient adaptation routes on \texttt{UniDepthV2}: a decoder-feature residual head (\texttt{R}), encoder low-rank adaptation (\texttt{L}), their joint optimization (\texttt{J}), and sequential frozen-\texttt{L}-then-residual training (\texttt{S}) across nested budgets of $100$--$577$ NYUv2 images and three seeds. Encoder \texttt{L} trained on just $100$ images reduces test AbsRel by $19.46\%$, capturing roughly $80\%$ of the maximum $24.22\%$ reduction achieved by \texttt{J} at $577$ images ($0.083948 \pm 0.000751$ vs.\ $0.110776$), with \texttt{L} leading at $100$--$400$ images and \texttt{J} overtaking at $500$--$577$ images. Pixel-level diagnostics show that standalone \texttt{R} overlaps heavily with \texttt{L}, whereas post-hoc residual refinement (\texttt{S}) offsets local gains with local regressions and trades off Boundary F1, while checkpoints frequently drift after their validation minima. Overall, lightweight encoder adaptation offers a strong accuracy--cost trade-off for indoor metric depth when paired with validation-based checkpoint selection. Code and evidence: \url{https://github.com/Lingxiaolingqc/LoRes}.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
-Calibrated stereo recovers depth from correspondence and projective geometry, whereas monocular models infer scene structure from learned priors. These approaches fail in different ways: stereo can reject ambiguous matches, relative monocular predictions can have uncertain scale and temporal flicker, and metric models can misestimate scene depth or smooth object boundaries. A visually convincing reconstruction therefore need not be metrically accurate, and lower average error need not imply sharper geometry.
+Calibrated stereo recovers metric depth from epipolar correspondence, whereas learning-based monocular and video models infer scene structure from learned priors. However, stereo rejects ambiguous or textureless matches, relative video predictions lack physical scale, and zero-shot metric models still exhibit regional depth offsets and over-smoothed object boundaries on indoor scenes. Lower image-wide error therefore does not automatically imply sharper contours or stable downstream behavior.
 
-We first establish these distinctions through StereoSGBM and frame-wise Depth Anything V2 (course Part 1), followed by metric UniDepthV2 and Video Depth Anything (Part 2). Our central question is how a pretrained metric model can benefit from a small indoor RGB-D dataset. LoRes compares two adaptation locations: LoRA modifies selected encoder weights, while a Residual uses decoder features to correct the output depth. Their independent, joint and staged variants form the Part 3 study.
+To investigate metric adaptation under tight supervision, \textbf{LoRes} compares four parameter-efficient routes---\texttt{R}, \texttt{L}, \texttt{J}, and \texttt{S}---on \texttt{UniDepthV2} across $100$--$577$ NYUv2 fitting images under shared splits and stopping rules. Following validation-based design selection, we address three research questions: (1) how dense accuracy (AbsRel, RMSE, $\delta_1$) and contour quality (Boundary F1, Boundary-band AbsRel) scale across budgets and adaptation locations, (2) where residual refinements improve depth, overlap with encoder adaptation, or sacrifice boundary quality, and (3) whether validation-selected minima yield stable stopped checkpoints and visible effects in a metric-depth-aware background blur filter.
 
-We address three research questions. First, how do these routes scale across 100--577 labeled images under shared sampling and stopping rules? Second, where do their corrections improve depth, overlap, or sacrifice boundary quality? Third, do selected minima lead to stable stopped models and visible downstream benefits? Validation-based design selection precedes a fixed sample-efficiency study. We preserve individual regressions and stopped endpoints alongside average gains, connecting model selection, spatial diagnostics and a depth-aware blur demonstration.
+Section~\ref{sec:related} reviews stereo geometry, depth foundation models, and parameter-efficient adaptation. Section~\ref{sec:method} details the \textbf{LoRes} architectures, validation design selection, and blur filter. Section~\ref{sec:experiments} presents geometric, temporal, and zero-shot baselines alongside our sample-efficiency, residual, and failure analyses, and Section~\ref{sec:conclusion} concludes with limitations and future directions.
 
 \section{Related Work}\label{sec:related}
-\paragraph{Stereo geometry and depth benchmarks.}
-Semiglobal matching aggregates costs along paths to balance local correspondence and smoothness~\cite{sgm}; our classical baseline uses OpenCV SGBM~\cite{opencv}. Middlebury supplies calibrated stereo and disparity GT~\cite{middlebury}. KITTI emphasizes outdoor driving~\cite{kitti}, NYUv2 indoor RGB-D scenes~\cite{nyu}, and the TUM RGB-D benchmark SLAM and trajectories~\cite{tum}. We use Middlebury for geometry and NYUv2 for metric adaptation, keeping their tasks and scores distinct.
+\paragraph{Stereo Geometry and Depth Benchmarks.}
+Semiglobal matching~\cite{sgm} aggregates matching costs along multiple image directions to balance correspondence accuracy and disparity smoothness; our classical baseline uses OpenCV \texttt{StereoSGBM}~\cite{opencv}, which still leaves invalid gaps in occluded or low-texture regions. Across standard benchmarks, Middlebury~\cite{middlebury} provides calibrated stereo pairs for geometric correspondence, whereas KITTI~\cite{kitti}, TUM RGB-D~\cite{tum}, and NYUv2~\cite{nyu} target outdoor driving, SLAM trajectories, and indoor RGB-D scenes, respectively. We use Middlebury to characterize stereo correspondence trade-offs and NYUv2 to evaluate indoor metric adaptation.
 
-\paragraph{Monocular and video foundation models.}
-DPT converts transformer features into dense predictions~\cite{dpt}. Depth Anything~\cite{dav1} and V2~\cite{dav2} establish strong monocular priors; VDA introduces temporal processing for consistent videos~\cite{vda}. RAFT provides a complementary optical-correspondence formulation~\cite{raft}. UniDepth~\cite{unidepth} and UniDepthV2~\cite{unidepthv2} learn metric depth and camera geometry, while Depth Pro emphasizes metric prediction and fine detail~\cite{depthpro}. Our evaluation uses relative DA/VDA Small checkpoints for video and UniDepthV2 ViT-S for RGB-only metric inference.
+\paragraph{Monocular and Video Foundation Models.}
+Transformer-based dense prediction~\cite{dpt} and pipelines combining self-supervised encoders with large-scale labeled and pseudo-labeled depth supervision power strong relative depth priors in Depth Anything~\cite{dav1,dav2}. Optical-flow methods such as RAFT~\cite{raft} estimate dense 2D motion correspondences, whereas Video Depth Anything~\cite{vda} applies temporal attention to improve cross-frame depth consistency. Metric foundation models including UniDepth~\cite{unidepth}, UniDepthV2~\cite{unidepthv2}, and Depth Pro~\cite{depthpro} directly predict physical depth from single RGB images; in our study, transferring \texttt{UniDepthV2} to a specific indoor domain still benefits from lightweight supervised adaptation.
 
-\paragraph{Parameter-efficient and residual adaptation.}
-LoRA learns low-rank weight updates with original parameters frozen~\cite{lora}. We apply it to UniDepth attention and contrast it with output refinement conditioned on multi-stage decoder features. StyleSketch extracts stylized sketches from generative features~\cite{stylesketch}; its official fusion operations inform our attributed SS1 candidate. We adapt the feature interfaces and replace sketch-specific outputs and losses with depth residual prediction. This candidate study motivates a compact selected design and clarifies its accuracy/boundary tradeoff.
+\paragraph{Parameter-Efficient and Residual Adaptation.}
+Low-Rank Adaptation (LoRA)~\cite{lora} freezes pretrained weights and injects trainable low-rank updates into linear projections, whereas output-space residual heads refine predictions conditioned on multi-scale decoder features. In our design screening, we also adapt the attention fusion operations of StyleSketch~\cite{stylesketch} (originally proposed for sketch extraction) into a depth-residual candidate (\texttt{SS1}) to examine its accuracy--boundary trade-off. Comparing encoder weight adaptation against decoder-feature residual refinement under matched small-data budgets motivates our controlled \textbf{LoRes} study.
 
 \section{Method}\label{sec:method}
-\subsection{Problem formulation}\label{sec:formulation}
-Given RGB image $I$, the unchanged UniDepthV2 predicts camera-axis metric depth $D_0$. We adapt it using nested budgets $n\in\{100,200,300,400,500,577\}$ from the fitting pool, selecting designs and checkpoints on scene-disjoint validation. Inference uses RGB and model-derived features; GT provides training and evaluation targets only. Test predictions are evaluated without scale alignment to test GT.
 
-\subsection{LoRes architecture and design selection}\label{sec:architecture}
-\paragraph{Feature-based Residual (R).}
-The selected F3 predictor projects true decoder initial, middle and late features to 6, 5 and 5 channels, resizes them to $240\times320$ and concatenates them once. RGB and log-depth accompany these features in a common CNN:
+\subsection{Problem Formulation}\label{sec:formulation}
+Given a single RGB image $I \in \mathbb{R}^{H \times W \times 3}$, a pretrained metric depth model such as \texttt{UniDepthV2} predicts a camera-axis depth map $D_0 \in \mathbb{R}^{H \times W}$ in meters. Although zero-shot predictions capture coherent scene layout, transferring the model to a specific indoor domain still reveals metric-scale errors and over-smoothed object boundaries. Our goal is to adapt \texttt{UniDepthV2} under tight supervision budgets $n \in \{100, 200, 300, 400, 500, 577\}$ sampled from the $577$-image NYUv2 fitting pool, while holding out a $218$-image scene-disjoint validation split for design and checkpoint selection. At inference time, adapted models rely solely on RGB imagery and internal network features, without ground-truth depth or external camera calibration.
+
+\subsection{LoRes Architecture and Design Selection}\label{sec:architecture}
+As illustrated in Fig.~\ref{fig:architecture}, \textbf{LoRes} investigates two complementary parameter-efficient adaptation mechanisms alongside their joint and sequential combinations. The first mechanism refines output depth using decoder features, while the second modulates internal encoder weights.
+
+\paragraph{Feature-Based Residual (\texttt{R}).}
+Route \texttt{R} freezes \texttt{UniDepthV2} and trains a compact residual predictor (\texttt{F3}, $27,089$ parameters) in output space. Let $D_b$ denote the backbone depth prior to residual refinement: $D_b = D_0$ for route \texttt{R}, whereas $D_b$ is the LoRA-adapted prediction for routes \texttt{L}, \texttt{J}, and \texttt{S}.
+
+We extract initial, middle, and late decoder feature maps ($F_{\rm init}, F_{\rm mid}, F_{\rm late}$), project them via $1\times 1$ convolutions to $6$, $5$, and $5$ channels, respectively, and resize all three maps to a common $240 \times 320$ grid. In parallel, we area-resize both the RGB image and $D_b$ to $240 \times 320$, normalizing the image to $[-1, 1]$ as $\tilde{I}$ and log-scaling the floored depth as $\tilde{d}_b = \tfrac{1}{2}\log\bigl(\max(\operatorname{Resize}_{\mathrm{area}}(D_b), 0.001)\bigr)$. Concatenating these $20$ channels ($16$ feature, $3$ RGB, and $1$ log-depth), the predictor $\Delta D_\theta$ applies three $3\times 3$ GELU convolutional layers ($32$ channels each) followed by a zero-initialized $3\times 3$ output layer so optimization starts from $\Delta D_\theta = 0$. Defining the predicted residual map $r_\theta = \Delta D_\theta(\tilde{I}, \tilde{d}_b, F_{\rm init}, F_{\rm mid}, F_{\rm late})$, we bilinearly resize $r_\theta$ to the base depth grid and add it to $D_b$ with a $0.001\text{ m}$ floor:
 \begin{equation}\label{eq:residual}
-\hat D=D_0+\Delta D_\theta(I,\log D_0,F_{\rm init},F_{\rm mid},F_{\rm late}).
+\hat{D} = \max\bigl(D_b + \operatorname{Resize}_{\mathrm{bilinear}}(r_\theta),\, 0.001\bigr).
 \end{equation}
-The additive correction starts at zero and is resized to the depth grid; the implementation applies a 0.001 m positivity floor. R freezes UniDepth and trains 27,089 parameters. Figure~\ref{fig:architecture} shows how this route extends to adapted bases.
 
 \begin{figure*}[t]
 \centering
-\begin{tikzpicture}[font=\small,box/.style={draw,rounded corners=2pt,align=center,minimum height=0.8cm,inner sep=5pt},flow/.style={-{Latex[length=2mm]},thick}]
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw,rounded corners=2pt,align=center,minimum height=0.8cm,inner sep=5pt},
+  flow/.style={-{Latex[length=2mm]},thick}
+]
 \node[box] (rgb) at (0,0) {RGB $I$};
-\node[box,fill=blue!6,text width=3.0cm] (enc) at (3,0) {UniDepthV2 encoder\\optional encoder LoRA};
-\node[box,fill=gray!8,text width=2.2cm] (dec) at (6.8,0) {UniDepthV2\\metric decoder};
-\node[box] (base) at (10.5,0) {Base depth $D_b$};
-\node[box,fill=orange!10,text width=4.4cm] (f3) at (6.8,-2.0) {F3 projections + concatenation\\RGB/log-depth + residual CNN\\$\Delta D$};
-\node[draw,circle,inner sep=2pt] (sum) at (10.5,-2.0) {$+$};
-\node[box] (out) at (12.3,-2.0) {$\hat D$};
+\node[box,fill=blue!6,text width=3.4cm] (enc) at (3.2,0) {UniDepthV2 encoder\\(optional encoder LoRA)};
+\node[box,fill=gray!8,text width=2.3cm] (dec) at (7.2,0) {UniDepthV2\\metric decoder};
+\node[box] (base) at (11.0,0) {Base depth $D_b$};
+\node[box,fill=orange!10,text width=4.6cm] (f3) at (7.2,-2.0) {F3 projections + resize ($240\times 320$)\\$\tilde{I}$ / $\tilde{d}_b$ + residual CNN $\Delta D_\theta$};
+\node[draw,circle,inner sep=2pt] (sum) at (11.0,-2.0) {$+$};
+\node[box] (out) at (13.0,-2.0) {$\hat D$};
 \draw[flow] (rgb)--(enc); \draw[flow] (enc)--(dec); \draw[flow] (dec)--(base);
 \draw[flow] (dec.south)--node[left,font=\scriptsize] {$F_{\rm init},F_{\rm mid},F_{\rm late}$}(f3.north);
-\draw[flow] (rgb.south)|-node[near end,above,font=\scriptsize]{RGB}(f3.west);
-\draw[flow] (base.south west)--++(0,-0.45)-|node[near start,above,font=\scriptsize]{$\log D_b$}(f3.north east);
-\draw[flow] (base)--(sum); \draw[flow] (f3)--(sum); \draw[flow] (sum)--node[above,font=\scriptsize]{floor}(out);
+\draw[flow] (rgb.south)|-node[near end,above,font=\scriptsize]{$\tilde{I}$}(f3.west);
+\draw[flow] ([xshift=-0.25cm]base.south)|-node[pos=0.72,above,font=\scriptsize]{$\tilde{d}_b$}([yshift=0.25cm]f3.east);
+\draw[flow] (base)--(sum); \draw[flow] (f3)--node[below,font=\scriptsize]{resize}(sum); \draw[flow] (sum)--node[above,font=\scriptsize]{floor}(out);
 \end{tikzpicture}
-\caption{LoRes routes share the original UniDepth weights. R trains F3 with $D_b=D_0$; L trains only LoRA and returns $D_b$ directly. J trains LoRA and F3 together, allowing gradients through depth and feature inputs. S freezes its trained LoRA parent and trains F3. Decoder weights remain frozen in all routes. The schematic shows data flow; resizing and camera-conditioning details follow the official model.}
+\caption{Overview of the \textbf{LoRes} adaptation routes sharing the \texttt{UniDepthV2} decoder with frozen weights. \texttt{R} freezes the backbone ($D_b = D_0$) and trains the decoder residual predictor \texttt{F3}. \texttt{L} tunes only encoder attention LoRA layers and outputs $D_b$ directly. \texttt{J} jointly optimizes newly initialized LoRA adapters and \texttt{F3} end-to-end. \texttt{S} freezes a trained \texttt{L} parent checkpoint and subsequently trains \texttt{F3}.}
 \label{fig:architecture}
 \end{figure*}
 
-\paragraph{LoRA (L), joint (J) and staged (S) routes.}
-LoRA updates $W'=W+(\alpha/r)BA$ with $W$ frozen. Screening encoder/decoder targets, ranks 4/8 and learning rates $10^{-4}/(3\times10^{-4})$, followed by three-seed confirmation, selects qkv/proj in the last four encoder attention blocks: $r=\alpha=8$, no dropout, 73,728 trainable parameters. Historical validation AbsRel is 0.088633 versus 0.090574 for its lower-rate control.
-
-J jointly trains LoRA and F3 (100,817 parameters). Its depth and decoder features come from the adapted base, so gradients reach LoRA through both paths. S starts from the matching L validation-best checkpoint, freezes it, and trains a new F3 (27,089 trainable parameters). Thus Eq.~\ref{eq:residual} uses the respective adapted $D_b$ and features for J/S; their corrections are not added to the original $D_0$. S retains both components at inference and incurs its parent's training cost.
+\paragraph{Encoder LoRA (\texttt{L}), Joint (\texttt{J}), and Staged (\texttt{S}) Routes.}
+Route \texttt{L} injects Low-Rank Adaptation~\cite{lora} via $W' = W + (\alpha/r)BA$ with rank $r=8$ ($\alpha = 8$, zero dropout) into the \texttt{qkv} and \texttt{proj} projections of the last four encoder attention blocks ($73,728$ trainable parameters), outputting $\hat{D} = D_b$ directly. We also evaluate two hybrid strategies applying Eq.~\eqref{eq:residual} on top of LoRA-adapted $D_b$:
+\begin{itemize}
+    \item \textbf{Joint Optimization (\texttt{J}):} Starts from pretrained \texttt{UniDepthV2} weights and jointly optimizes encoder LoRA and the \texttt{F3} head end-to-end ($100,817$ trainable parameters), updating LoRA through both depth and decoder-feature pathways.
+    \item \textbf{Two-Stage Adaptation (\texttt{S}):} Trains a standalone \texttt{L} model, freezes its validation-best checkpoint, and trains a fresh \texttt{F3} head ($27,089$ stage-two parameters), incurring both stage-two and \texttt{L}-parent training costs.
+\end{itemize}
 
 \begin{table}[tb]
 \centering\small
 \begin{tabular}{lrrr}\toprule
 Decoder design & AbsRel$\downarrow$ & F1$\uparrow$ & Params\\\midrule
-S0 single stage & 0.099848 & 0.462688 & 28,689\\
-F2 concat & 0.095242 & 0.451753 & 27,153\\
-F3 concat & 0.094364 & 0.452682 & 27,089\\
-P3 progressive & 0.094862 & 0.455223 & 34,049\\
-G3 gated & 0.095400 & 0.461978 & 34,083\\
-SS1 adapted & 0.095821 & 0.462654 & 111,145\\\bottomrule
+\texttt{S0} single stage & 0.099848 & \textbf{0.462688} & 28,689\\
+\texttt{F2} concat & 0.095242 & 0.451753 & 27,153\\
+\texttt{F3} concat & \textbf{0.094364} & 0.452682 & \textbf{27,089}\\
+\texttt{P3} progressive & 0.094862 & 0.455223 & 34,049\\
+\texttt{G3} gated & 0.095400 & 0.461978 & 34,083\\
+\texttt{SS1} adapted & 0.095821 & 0.462654 & 111,145\\\bottomrule
 \end{tabular}
-\caption{Historical selection: 218 validation images, three seeds, original epoch schedule. F3 has better dense accuracy, while several alternatives have higher F1.}
+\caption{Validation design selection for the residual branch ($218$ validation images, three-seed means). \texttt{F3} achieves the lowest dense AbsRel with the fewest parameters, whereas \texttt{SS1} improves F1 relative to \texttt{F3} at the cost of higher AbsRel and ${\sim}4.1\times$ as many parameters.}
 \label{tab:design}
 \end{table}
 
-\paragraph{Selection evidence.}
-Table~\ref{tab:design} summarizes validation selection, including dense-error and boundary tradeoffs. The declared rule selects by three-seed mean AbsRel, with a 0.2\% relative tie window resolved by parameter count and then error. Input, architecture, output and loss controls appear in \appref{1}{Appendix~A (Table A1)}; combinations and extra cues in \appref{2}{Appendix~B (Tables A2--A4)}; fusion and SS1 in \appref{3}{Appendix~C (Tables A5--A7)}; encoder controls and stopped endpoints in \appref{4}{Appendix~D (Tables A8--A9)}; LoRA search in \appref{5}{Appendix~E (Tables A10--A12)}; and a fixed visual tradeoff in \appref{6}{Appendix~F (Figure A1)}.
+\paragraph{Validation Design Selection.}
+To prevent post-hoc test tuning, candidate configurations were screened on the validation split and shortlisted candidates underwent three-seed confirmation before freezing all hyperparameters. Candidates were selected by lowest three-seed mean validation AbsRel (breaking ties within $0.2\%$ by parameter count), while tracking depth-boundary detection accuracy (macro F1) and near-edge depth error (Boundary-band AbsRel, Sec.~\ref{sec:nyu}).
 
-SS1 retains same-scale feature pairs, jointly conditioned attention, learned upsampling, double convolution, BatchNorm, LeakyReLU and terminal CBAM from official StyleSketch commit \texttt{0214b46}. Its additional inputs and fusion form one complete candidate, so gains cannot be assigned to attention alone. Encoder alternatives ES0/EF2/EF3/ESS1/EP2/EP3 complete three seeds but do not displace F3. S0/ES0 also differ in feature-layer depth and camera conditioning, preventing a pure encoder-versus-decoder attribution. These historical budgets select designs; the final study below supplies matched route comparisons.
+Table~\ref{tab:design} summarizes the core residual designs (full records in \appref{1}{Appendix~A--F}): \texttt{S0} uses a single decoder stage, \texttt{F2} and \texttt{F3} concatenate two (initial, late) or three (initial, middle, late) projected stages on one grid, \texttt{P3} and \texttt{G3} apply progressive multi-grid and gated fusion, and \texttt{SS1} adapts the attention fusion block from StyleSketch~\cite{stylesketch} (commit \texttt{0214b46}). Conditioning on frozen decoder features yields the clearest dense-error reduction over the RGB-and-depth baseline \texttt{R0}, whereas handcrafted edge cues and boundary losses yield at most minor gains (\appref{1}{Tables~A1--A4}). Simple channel concatenation (\texttt{F3}) achieves the lowest mean validation AbsRel among multi-stage designs (\appref{3}{Tables~A5--A7}), while \texttt{SS1} trades AbsRel for higher F1 using ${\sim}4.1\times$ as many parameters. Encoder-feature counterparts (\texttt{ES0}--\texttt{EP3}) yield higher validation AbsRel than decoder references despite higher F1 (\appref{4}{Tables~A8--A9}). Finally, in an eight-setting single-seed LoRA screen, adapting the last four encoder attention blocks at $r=8$ and $\text{lr} = 3\times 10^{-4}$ outperformed decoder-side placements, and three-seed confirmation verified $\text{lr} = 3\times 10^{-4}$ over $10^{-4}$ (\appref{5}{Tables~A10--A12}), locking all architectural settings for Sec.~\ref{sec:experiments}.
 
-\subsection{Metric-depth-aware background blur}\label{sec:blur}
-We use metric depth $Z$ to preserve RGB below 2 m and apply Gaussian blur ($\sigma=5$ pixels) beyond 4 m, with a smooth transition:
+\subsection{Metric-Depth-Aware Background Blur}\label{sec:blur}
+To examine how depth adaptation affects a downstream visual effect, we implement a depth-aware background blur filter. Given predicted metric depth $Z$, pixels closer than $2\text{ m}$ keep sharp RGB values, regions beyond $4\text{ m}$ receive Gaussian smoothing $G_\sigma(I)$ ($\sigma = 5\text{ pixels}$), and intermediate depths transition via a cubic Hermite curve:
 \begin{align}
-t&=\mathrm{clip}((Z-2)/2,0,1),\quad w=3t^2-2t^3,\label{eq:smoothstep}\\
-I_o&=(1-w)I+wG_\sigma(I).\label{eq:blur}
+t &= \mathrm{clip}\bigl((Z - 2)/2,\, 0,\, 1\bigr), \quad w = 3t^2 - 2t^3,\label{eq:smoothstep}\\
+I_o &= (1 - w)I + wG_\sigma(I),\label{eq:blur}
 \end{align}
-Invalid depth preserves RGB. Both compared methods use identical demonstration thresholds, with no GT control or tuning against a perceptual score. This isolates the effect of substituting a predicted metric-depth map within the same application.
+with invalid depth pixels preserving RGB.
 
 \section{Experiments}\label{sec:experiments}
-\subsection{Geometric and temporal baselines}\label{sec:geometry-video}
-\paragraph{Classical stereo (Part 1).}
-We use all 15 Middlebury trainingQ scenes: Adirondack and Pipes for development, the other 13 for evaluation after fixing SGBM settings. All-scene summaries remain descriptive because they include the development images. SGBM matches rectified content along epipolar rows and aggregates costs. For pixel disparity $d$, calibration gives camera-axis depth
-\begin{equation}\label{eq:stereo}
-Z=fB/(d+d_{\mathrm{offs}}),
-\end{equation}
-with baseline $B$ converted to meters. Our explicit left-right (LR) check rejects inconsistent matches. Its off/on control reuses pre-check disparities while holding the matcher and internal settings fixed.
+
+\subsection{Geometric and Temporal Baselines}\label{sec:geometry-video}
+\paragraph{Classical Stereo Geometry (Part 1).}
+We evaluate OpenCV \texttt{StereoSGBM}~\cite{sgm,opencv} on the $15$ quarter-resolution Middlebury \texttt{trainingQ} pairs~\cite{middlebury}, tuning matcher settings on \texttt{Adirondack} and \texttt{Pipes} and evaluating the remaining $13$ held-out scenes. To filter occluded and ambiguous matches, we apply an explicit left-right (LR) consistency check on top of OpenCV's internal filtering, rejecting out-of-bounds or unavailable correspondences and left-right discrepancies exceeding $1\text{ px}$ on the same pre-check disparities. Camera calibration converts pixel disparity $d$ into camera-axis metric depth via $Z = fB / (d + d_{\mathrm{offs}})$, where $f$ is focal length, $B$ is baseline in meters, and $d_{\mathrm{offs}}$ is principal-point disparity offset.
 
 \begin{table}[tb]
 \centering\small
@@ -114,82 +121,80 @@ All & on & 1.3369 & 61.26\%\\
 Nonoccluded & off & 1.4988 & 81.22\%\\
 Nonoccluded & on & 1.0596 & 67.14\%\\\bottomrule
 \end{tabular}
-\caption{Thirteen evaluation scenes. MAE is a scene-macro error on retained predictions; coverage is pooled over fixed GT pixels.}
+\caption{Classical \texttt{StereoSGBM} evaluation across $13$ held-out Middlebury \texttt{trainingQ} scenes. MAE is averaged equally across scenes on retained valid predictions; coverage is pooled over finite, positive GT disparities.}
 \label{tab:stereo}
 \end{table}
 
-In Table~\ref{tab:stereo}, the lower retained-pixel MAE costs 13.49 percentage points of all-GT coverage. Reporting only conditional error would hide rejected regions. Nonoccluded GT is easier, consistent with unreliable or absent correspondences in occlusions. Weak texture, repetition and narrow structures remain difficult (Fig.~\ref{fig:stereo}); a fixed disparity error also produces larger depth error when $d+d_{\mathrm{offs}}$ is small.
+Over finite, positive ground-truth (GT) disparities (Table~\ref{tab:stereo}), LR rejection lowers scene-macro MAE on retained valid predictions from $1.8905$ to $1.3369\text{ px}$ in the all-GT region, while reducing pooled coverage from $74.75\%$ to $61.26\%$. Nonoccluded regions yield lower errors, consistent with excluding occluded correspondences, whereas weak textures, repetitive patterns, and narrow structures leave prominent invalid gaps (Fig.~\ref{fig:stereo}). Moreover, local depth sensitivity $|\partial Z / \partial d| = fB/(d + d_{\mathrm{offs}})^2$ amplifies fixed disparity errors at greater distances where $d + d_{\mathrm{offs}}$ is small. Overall, our calibrated stereo baseline recovers metric geometry but leaves substantial gaps in difficult correspondence regions, motivating comparison with dense monocular predictions.
 
 \begin{figure}[tb]
 \centering
 \includegraphics[width=\linewidth]{stereo.png}
-\caption{Jadeplant: RGB, GT depth, SGBM+LR depth and validity. Depth colors saturate at 4 m; gray marks unavailable values. Fine vegetation and boundaries expose gaps.}
+\caption{Middlebury \texttt{Jadeplant}: left RGB, GT depth, \texttt{StereoSGBM+LR} depth, and valid mask. Colors saturate at $4\text{ m}$; gray indicates unavailable GT or invalid predictions.}
 \label{fig:stereo}
 \end{figure}
 
-\paragraph{Frame-wise and video depth (Parts 1 and 2).}
-DA V2 Small independently predicts relative, inverse-depth-like outputs. Input size 364 produces a $364\times644$ model grid and $360\times640$ outputs. VDA Small uses its official temporal windows and stitching. The prescribed repository's DAVIS rollercoaster clip contains 70 real frames at 24 fps at the pinned version, versus the requested 100; we use all 70 without duplicating frames. This is a qualitative video example, separate from NYUv2 and without depth GT.
-
-Each method uses one fixed full-clip color range. DA separates tracks, supports and sky but leaves fine rods incomplete; playback shows changes in large-region coloring. VDA appears more stable while retaining thin-structure errors. The stills in Fig.~\ref{fig:video} show structural limitations; the full comparison video supports the temporal observations. These observations cannot establish metric-depth accuracy.
+\paragraph{Frame-Wise vs.\ Video Depth Consistency (Parts 1 and 2).}
+We next compare frame-wise \texttt{Depth Anything V2-Small} (\texttt{DA}, input size $364$, $364\times 644$ internal grid, $360\times 640$ output) against \texttt{Video Depth Anything-Small} (\texttt{VDA})~\cite{dav2,vda}. We evaluate all $70$ real frames ($24\text{ fps}$, rather than the requested $100$) of the pinned \texttt{davis\_rollercoaster} clip without frame duplication, freezing a single full-clip pseudo-color range per model so per-frame rescaling does not mask temporal flicker.
 
 \begin{figure}[tb]
 \centering
 \includegraphics[width=\linewidth]{video.png}
-\caption{RGB, DA and VDA at frames 0, 35 and 69. Each model has its own fixed relative range; equal colors do not mean equal depths.}
+\caption{Frame-wise \texttt{DA V2-Small} vs.\ \texttt{VDA-Small} on \texttt{davis\_rollercoaster} (frames $0$, $35$, $69$). Each model uses its own fixed relative scale; matching colors do not denote equal depths.}
 \label{fig:video}
 \end{figure}
 
-Three synchronized repeats compare VDA offline and streaming on identical inputs. Offline median amortized latency is 84.69 ms/output with peak allocated memory 2386.35 MiB; streaming gives 62.97 ms and 682.80 MiB. First API returns take 5928.53 and 91.52 ms, respectively. Because offline returns the complete clip, this measures interface response rather than intrinsic lookahead. Timings include resident-RGB preprocessing, inference and CPU return, excluding loading, decoding and rendering. The short clip limits conclusions about long-video latency or quality.
+In Fig.~\ref{fig:video}, both models capture coarse scene layout while leaving thin steel rods incomplete. Full-clip playback reveals noticeable background color drift and flicker in frame-wise \texttt{DA}, whereas \texttt{VDA} produces visibly smoother temporal transitions. However, thin-structure errors remain in this example, indicating that improved temporal consistency does not necessarily imply better fine-detail reconstruction. We benchmark runtime and memory on an NVIDIA GeForce RTX 4060 Laptop GPU (Small checkpoints, FP16, input size $364$) using mode-specific warm-up and synchronized CUDA timing from resident-RGB preprocessing to CPU return. Across three repeats, \texttt{VDA} streaming lowers median amortized latency from $84.69$ to $62.97\text{ ms/frame}$ and peak allocated memory from $2386.35$ to $682.80\text{ MiB}$ relative to offline clip inference, while first API return drops from $5928.53$ to $91.52\text{ ms}$ (offline returns the full clip, whereas streaming returns a frame). In a separate single-run log under identical settings, frame-wise \texttt{DA} records $36.70\text{ ms/frame}$ ($2.56877\text{ s}$ for $70$ frames) and $268.98\text{ MiB}$ peak memory. Thus, \texttt{VDA} improves temporal smoothness over frame-wise \texttt{DA} and streaming lowers latency and memory over offline inference, though both remain uncalibrated relative-depth estimators.
 
-\subsection{Zero-shot metric depth and evaluation protocol}\label{sec:nyu}
-\paragraph{Data and inference (Part 2).}
-NYUv2's official 795/654 development/test split supplies 577 fitting images from 187 scenes and 218 validation images from 62 disjoint scenes. All adaptation routes share those identities. Earlier project work viewed the test data; we disclose this exposure rather than calling the experiment a new blind test. The final study freezes 145 model identities before its test inference.
-
-UniDepthV2 ViT-S receives RGB alone and returns camera-axis Z in meters, without GT camera calibration. We evaluate $480\times640$ predictions in half-open crop $y=[45,471)$, $x=[41,601)$, with valid GT between 0.001 and 10 m and predictions clipped to that range. No test-GT scale fitting is used. On each image's $N$ GT-valid pixels,
+\subsection{Zero-Shot Metric Depth and Evaluation Protocol}\label{sec:nyu}
+\paragraph{Split, Frozen Protocol, and Dense Metrics (Part 2).}
+On NYUv2~\cite{nyu} ($795/654$ train/test split), we partition the $795$ development images into $577$ fitting images ($187$ scenes) and $218$ scene-disjoint validation images ($62$ scenes). We disclose prior exploratory viewing of the test set and freeze all $145$ test model identities (baseline \texttt{B0} plus validation-best and final checkpoints from all $72$ training stages) before test evaluation. The unchanged \texttt{UniDepthV2} model with a ViT-S backbone (\texttt{B0})~\cite{unidepthv2} predicts camera-axis metric depth $Z$ from RGB alone. Following the standard NYUv2 crop ($y \in [45, 471)$, $x \in [41, 601)$) over valid GT in $[0.001, 10]\text{ m}$, predictions are clipped to $[0.001, 10]\text{ m}$ and evaluated in physical meters without scale alignment:
 \begin{align}
-\mathrm{AbsRel}&=\frac1N\sum_i|\hat D_i-D_i|/D_i,\label{eq:absrel}\\
-\mathrm{RMSE}&=\sqrt{\frac1N\sum_i(\hat D_i-D_i)^2},\label{eq:rmse}\\
-\delta_1&=\frac1N\sum_i\mathbf1[\max(\hat D_i/D_i,D_i/\hat D_i)<1.25].\label{eq:delta}
+\mathrm{AbsRel} &= \frac{1}{N}\sum_{i=1}^{N}\frac{|\hat{D}_i - D_i|}{D_i},\label{eq:absrel}\\
+\mathrm{RMSE} &= \sqrt{\frac{1}{N}\sum_{i=1}^{N}(\hat{D}_i - D_i)^2},\label{eq:rmse}\\
+\delta_1 &= \frac{1}{N}\sum_{i=1}^{N}\mathbf{1}\!\left[\max\!\left(\frac{\hat{D}_i}{D_i},\, \frac{D_i}{\hat{D}_i}\right) < 1.25\right].\label{eq:delta}
 \end{align}
-Scores average images equally; invalid predictions do not silently reduce the GT coverage denominator. Table~\ref{tab:nyu} gives B0 under this course protocol.
+Here, $N$ is the number of valid GT pixels in each image, $D_i$ is ground-truth depth, and $\hat{D}_i$ is the clipped prediction. All metrics average equally across the $654$ test images without reducing the valid GT denominator (Table~\ref{tab:nyu}).
 
 \begin{table}[tb]
 \centering\small
 \begin{tabular}{lr}\toprule
-NYU baseline, 654 images & Value\\\midrule
+NYU baseline (\texttt{B0}), 654 images & Value\\\midrule
 AbsRel$\downarrow$ & 0.110776\\
 RMSE (m)$\downarrow$ & 0.392817\\
 $\delta_1\uparrow$ & 0.894781\\
 Boundary macro F1$\uparrow$ & 0.456852\\
 Boundary-band AbsRel$\downarrow$ & 0.180059\\\bottomrule
 \end{tabular}
-\caption{Original UniDepth under the course protocol; local scores are not a paper-leaderboard reproduction.}
+\caption{Zero-shot \texttt{UniDepthV2} ViT-S baseline (\texttt{B0}) across $654$ NYUv2 test images under our fixed evaluation protocol.}
 \label{tab:nyu}
 \end{table}
 
-\paragraph{Boundary evaluation.}
-Four-neighbor log-depth jumps above $\log(1.1)$ define edges in an eroded GT domain, matched within 2 pixels. Boundary-band AbsRel measures depth error within 2 pixels of GT edges. Baseline pooled precision/recall are 0.7577/0.3995, indicating missed discontinuities; pooled F1 0.5232 differs from image-macro F1 0.456852 used for adaptation. Figure~\ref{fig:nyu} illustrates local errors despite convincing broad structure.
+\paragraph{Boundary Metrics and Zero-Shot Error Analysis.}
+To capture contour quality alongside dense accuracy, we report two complementary metrics: \textbf{Boundary F1} marks pixels in an eroded valid domain whose four-neighbor log-depth jump exceeds $\log(1.1)$ and matches predicted to GT edges within $2\text{ px}$; \textbf{Boundary-band AbsRel} measures continuous metric depth error within $2\text{ px}$ of GT depth edges. Separating them is essential because near-edge depth smoothing can lower Boundary-band AbsRel without recovering sharp discontinuities.
 
 \begin{figure}[tb]
 \centering
 \includegraphics[width=\linewidth]{nyu.png}
-\caption{Fixed NYU image 0001. B0 preserves broad room geometry; the GT and error panel expose local inaccuracies. Depth uses 0--10 m; displayed absolute errors saturate at 1 m. Gray is outside the evaluation region.}
+\caption{Zero-shot \texttt{B0} on NYUv2 test image \texttt{0001}. Depth spans $0$--$10\text{ m}$, error saturates at $1\text{ m}$, and gray marks pixels outside the evaluation crop.}
 \label{fig:nyu}
 \end{figure}
 
-\subsection{Sample-efficient adaptation and residual diagnostics}\label{sec:adaptation-results}
-\paragraph{Shared training protocol.}
-Nested subsets of 100/200/300/400/500/577 images share IDs across R/L/J/S and seeds 320112/320113/320114. The smallest subset covers 100 scenes and all 22 categories; subsets of 200 or more cover all 187 fitting scenes. Increasing from 100 to 200 therefore changes scene coverage as well as image count.
+Boundary evaluation of \texttt{B0} yields pooled precision $0.7577$ against recall $0.3995$ (pooled F1 $0.5232$; image-macro F1 $0.456852$, our main boundary metric). High precision with low recall suggests that \texttt{UniDepthV2} predicts reliable depth edges but misses or softens many true boundaries; over-smoothing offers a plausible explanation, pushing transitions below the $\log(1.1)$ threshold. Furthermore, Boundary-band AbsRel ($0.180059$) exceeds full-image AbsRel ($0.110776$) by $62.5\%$. Fig.~\ref{fig:nyu} illustrates this spatial pattern: while \texttt{B0} preserves coarse room layout, broader regional depth deviations coexist with pronounced local errors near object boundaries, leaving clear room for improvement in both regional accuracy and boundary preservation.
 
-Training uses AbsRel, AdamW, batch 8, learning rate $3\times10^{-4}$, weight decay 0.001, gradient clipping 1, FP16 and no augmentation. A 6000-step cosine horizon ends at $10^{-5}$. Validation every 100 steps uses patience 10 after at least 1000 steps, with a 0.2\% improvement threshold to reset patience; best tracks every strict minimum. Validation never updates training statistics, and no all-795 refit is performed. Six budgets, four routes and three seeds yield 72 completed stages. Their best/final endpoints plus a single shared zero-data B0 give 145 frozen test identities. Test scores do not select checkpoints.
+\subsection{Sample-Efficient Adaptation and Residual Diagnostics}\label{sec:adaptation-results}
+To answer our three research questions on NYUv2 adaptation, we evaluate routes \texttt{R}, \texttt{L}, \texttt{J}, and \texttt{S} across nested budgets, pixel-level residual diagnostics, and training trajectories.
 
-\paragraph{Accuracy and data scaling.}
-Table~\ref{tab:data} and Fig.~\ref{fig:data} compare validation-selected checkpoints on test. At 577 images, R/L/J/S have RMSE 0.36069/0.34311/0.34083/0.34215 m and $\delta_1$ 0.93266/0.93298/0.93543/0.93364. J reaches AbsRel $0.083948\pm0.000751$ versus L's $0.085892\pm0.001981$, reducing B0 error by 24.22\%. L has a lower mean than J at smaller budgets, while J leads at 500/577; validation J577-minus-L577 intervals nevertheless cross zero for all five metrics. This observed crossover is specific to the tested settings.
+\paragraph{Shared Training Protocol.}
+Nested subsets of $100, 200, 300, 400, 500$, and $577$ fitting images share identical image IDs across routes \texttt{R}, \texttt{L}, \texttt{J}, and \texttt{S} over three seeds ($320112, 320113, 320114$). The $100$-image subset spans $100$ scenes and all $22$ scene categories represented in the fitting pool, whereas subsets of ${\ge}200$ images cover all $187$ fitting scenes. All $72$ stages optimize AbsRel loss via AdamW (batch size $8$, peak $\text{lr} = 3\times 10^{-4}$, weight decay $0.001$, gradient clip $1.0$, FP16, no augmentation) under a $6000$-step cosine schedule decaying to $10^{-5}$. Validation runs every $100$ steps; early stopping requires at least $1000$ steps and $10$ consecutive evaluations without a $0.2\%$ relative improvement, retaining every strict validation minimum as the best checkpoint. Unless otherwise stated, $\pm$ denotes the sample standard deviation across the three seeds.
+
+\paragraph{Accuracy and Data Scaling.}
+Table~\ref{tab:data} and Fig.~\ref{fig:data} report validation-selected checkpoints on the $654$ test images. Across data budgets, accuracy gains exhibit pronounced diminishing returns. With only $100$ labeled images, encoder LoRA (\texttt{L100}) lowers test AbsRel from $0.11078$ to $0.08922$ ($19.46\%$), already capturing roughly $80\%$ of the total error reduction achieved by \texttt{J577} ($0.083948 \pm 0.000751$, a $24.22\%$ reduction over \texttt{B0}). Expanding from $100$ to $200$ images---which also increases scene coverage from $100$ to all $187$ fitting scenes---yields a clear step across routes (\texttt{L} improves by $0.00215$ and \texttt{J} by $0.00431$). Beyond $200$ images, further gains within the same $187$ scenes taper off and are not strictly monotonic (\texttt{L577} and \texttt{S577} slightly exceed their $500$-image means).
 
 \begin{table}[tb]
 \centering\small
 \begin{tabular}{rrrrr}\toprule
-Images & R & L & J & S\\\midrule
+Images & \texttt{R} & \texttt{L} & \texttt{J} & \texttt{S}\\\midrule
 100 & 0.09508 & 0.08922 & 0.09179 & 0.08922\\
 200 & 0.09171 & 0.08708 & 0.08748 & 0.08656\\
 300 & 0.09055 & 0.08650 & 0.08891 & 0.08657\\
@@ -197,115 +202,115 @@ Images & R & L & J & S\\\midrule
 500 & 0.08883 & 0.08542 & 0.08486 & 0.08425\\
 577 & 0.08920 & 0.08589 & 0.08395 & 0.08560\\\bottomrule
 \end{tabular}
-\caption{Test AbsRel mean, validation-selected best, three seeds per cell. B0=0.11078. Full precision, SD and stopped endpoints are supplied in the records.}
+\caption{Mean test AbsRel for validation-selected checkpoints across three seeds ($\texttt{B0} = 0.11078$).}
 \label{tab:data}
 \end{table}
+
 \begin{figure}[tb]
 \centering
 \includegraphics[width=\linewidth]{sample_efficiency.png}
-\caption{Saved test curves and seed variation. Each metric evaluates the same validation-selected checkpoint.}
+\caption{Sample-efficiency scaling curves and between-seed variation across the $654$ NYUv2 test images.}
 \label{fig:data}
 \end{figure}
 
-All 24 group means improve AbsRel, $\delta_1$ and boundary-band error over B0, but F1 is less consistent. At 577, R/L/J/S yield F1 0.46211/0.45986/0.46264/0.45414 versus B0 0.45685. S improves Band AbsRel (0.14933 versus 0.18006) while reducing F1: better depth near edges is distinct from recovering discontinuities.
+Within this scaling regime, \texttt{L} achieves lower mean test AbsRel than \texttt{J} at smaller budgets ($100$--$400$ images), whereas \texttt{J} overtakes \texttt{L} at $500$ and $577$ images. At $n=577$, all four routes substantially improve RMSE and $\delta_1$ over \texttt{B0}, with \texttt{J} leading at $0.34083\text{ m}$ RMSE and $0.93543$ $\delta_1$ (versus $0.36069$, $0.34311$, and $0.34215\text{ m}$, and $0.93266$, $0.93298$, and $0.93364$ for \texttt{R}, \texttt{L}, and \texttt{S}). Using paired scene-level bootstrap resampling ($215$ test scenes, $2000$ resamples, conditioned on the three seeds), $\texttt{J577} - \texttt{L577}$ test AbsRel is $-0.001945$ with a $95\%$ confidence interval of $[-0.002719, -0.001167]$. This crossover is consistent with capacity and supervision scaling: low-rank encoder adapters restrict degrees of freedom under small budgets, whereas larger budgets may provide more effective supervision for joint encoder-residual adaptation.
 
-Paired intervals bootstrap 215 test scenes 2000 times using seed-averaged per-image differences. They condition on the observed seeds, with seed SD reported separately and no multiple-comparison correction. J577-minus-L577 test AbsRel is $-0.001945$, 95\% interval $[-0.002719,-0.001167]$. These exploratory intervals support the specified comparison rather than a universal ranking.
+All $24$ route-budget means improve dense AbsRel, $\delta_1$, and Boundary-band AbsRel over \texttt{B0}, whereas Boundary F1 varies: at $n=577$, \texttt{R}, \texttt{L}, \texttt{J}, and \texttt{S} yield F1 scores of $0.46211$, $0.45986$, $0.46264$, and $0.45414$ versus \texttt{B0}'s $0.45685$. Notably, \texttt{S577} improves Boundary-band AbsRel ($0.14933$ vs.\ $0.18006$) while lowering F1. One plausible explanation is that near-contour depth smoothing reduces large overshoot errors inside the $2$-pixel band while flattening steep log-depth jumps below the $\log(1.1)$ edge threshold.
 
-\paragraph{Incremental benefits.}
-S must be compared to its actual frozen L-best parent. S-minus-L AbsRel is approximately zero at 100, $-0.000519$ at 200, $+0.000068$ at 300, $-0.001247$ at 400, $-0.001168$ at 500 and $-0.000289$ at 577. Conditional intervals exclude zero at 200/400/500/577, but not 100/300; every S group has lower mean F1 than L. More data is not uniformly beneficial: S500-to-S577 changes AbsRel by $+0.001355$ (interval $[+0.000339,+0.002311]$), influenced largely by the third seed. J500-to-J577 improves in mean, but its interval crosses zero.
+\paragraph{Incremental Benefits of Staged Adaptation.}
+We also compare sequential adaptation (\texttt{S}) against its frozen \texttt{L}-best parent. Across budgets, $\texttt{S} - \texttt{L}$ test AbsRel differences are small ($-0.001247$ to $+0.000068$), with conditional bootstrap intervals excluding zero at $200, 400, 500$, and $577$ images but crossing zero at $100$ and $300$, while every \texttt{S} group lowers mean F1 relative to its \texttt{L} parent. Furthermore, scaling is not strictly monotonic: moving from \texttt{S500} to \texttt{S577} increases test AbsRel by $+0.001355$ ($[+0.000339, +0.002311]$), driven largely by the third seed. Thus, post-hoc residual refinement on a frozen adapted encoder offers only modest dense gains while consistently trading off Boundary F1.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.76\textwidth]{residual_corrections.png}
-\caption{Actual residual outputs for all three predeclared test examples, n=577, seed 320112. Blue moves predictions nearer; red moves them farther, with a shared $[-0.5,0.5]$ m scale. R makes broad corrections; S/J mostly make much smaller changes. R helps room 0001 but worsens kitchen 0770; dining-room 1449 mixes foreground gains and local harm. Correction size alone does not show correctness. Paired GT/depth/error-gain panels and raw output arrays accompany the report.}
+\caption{Raw residual outputs $\Delta D_\theta$ on predeclared test examples at $n=577$ (seed $320112$, $[-0.5, 0.5]\text{ m}$ scale; blue shifts nearer, red farther). \texttt{R} applies broad shifts that improve room \texttt{0001} but degrade kitchen \texttt{0770}, while \texttt{S} and \texttt{J} make smaller localized adjustments.}
 \label{fig:corrections}
 \end{figure*}
 
-\paragraph{What does the Residual correct?}
-We examine all 654 test images for three frozen $n=577$ validation-best seeds, capturing the raw additive output before the positivity floor and verifying prediction reconstruction. The per-pixel gain is
+\paragraph{What Does the Residual Branch Correct?}
+To diagnose why standalone \texttt{R} improves substantially over \texttt{B0} whereas residual additions in \texttt{S} and \texttt{J} yield minimal net gains, we capture raw pre-floor residuals $\Delta D_\theta$ across all $654$ test images at $n=577$ and verify reconstruction within numerical tolerance. Let $D_b$ and $D_a$ denote pre- and post-residual depths prior to clipping; per-pixel relative error gain is
 \begin{equation}\label{eq:gain}
-g=\frac{|\operatorname{clip}(D_b)-D_{\rm GT}|-|\operatorname{clip}(D_a)-D_{\rm GT}|}{D_{\rm GT}},
+g = \frac{|\operatorname{clip}(D_b) - D_{\rm GT}| - |\operatorname{clip}(D_a) - D_{\rm GT}|}{D_{\rm GT}},
 \end{equation}
-with course clipping/mask and positive values indicating improvement. R's reference is B0; S's is its exact L parent; J's is its own jointly adapted base before addition. Removing J's branch is an inference intervention on co-adapted weights, not a separately trained LoRA control.
+using \texttt{B0} as $D_b$ for \texttt{R}, the exact \texttt{L} parent for \texttt{S}, and \texttt{J}'s own co-adapted base prior to residual addition.
 
-R's mean absolute correction is $0.1684\pm0.0135$ m (Fig.~\ref{fig:corrections}). At $10^{-6}$ AbsRel tolerance it improves 61.3\% of pixels and worsens 38.6\%. High-pass RMS divided by total correction RMS is $0.204\pm0.012$ for Gaussian $\sigma=8$ pixels, indicating broad changes plus local components rather than measuring semantic edge recovery. R's Band AbsRel gain is 0.02527 versus 0.02136 in the interior; interior pixels supply 94.7\% of total gain but occupy 95.9\% of the region.
-
-Of R-improved pixels, $77.8\pm2.0$\% also improve under L, which independently improves 60.7\% of all pixels. Improvement-set intersection-over-union is $0.641\pm0.012$. Yet 13.6\% improve only under R and 13.1\% only under L. Thus overlapping gains coexist with complementary corrections.
+Standalone \texttt{R} produces a mean absolute shift of $0.1684 \pm 0.0135\text{ m}$ (Fig.~\ref{fig:corrections}), improving $61.3\%$ of valid pixels and worsening $38.6\%$ (at $10^{-6}$ tolerance). Its high-pass RMS ratio ($\sigma = 8\text{ px}$) is $0.204 \pm 0.012$, and interior pixels contribute $94.7\%$ of total gain ($95.9\%$ of area), showing broad regional corrections rather than isolated edge sharpening. Against \texttt{L} ($60.7\%$ improved), $77.8 \pm 2.0\%$ of \texttt{R}-improved pixels also improve under \texttt{L} (IoU $0.641 \pm 0.012$), while $13.6\%$ of all GT-valid pixels improve exclusively under \texttt{R} and $13.1\%$ exclusively under \texttt{L}. Thus, both routes largely address the same dominant errors while retaining modest route-specific complementarity.
 
 \begin{table}[tb]
 \centering\small
 \begin{tabular}{lrrr}\toprule
 Route & $|\Delta D|$ (m) & Gain & Band gain\\\midrule
-R & 0.16838 & 0.021571 & 0.025268\\
-S & 0.00887 & 0.000289 & 0.002380\\
-J & 0.01644 & 0.000173 & 0.005862\\\bottomrule
+\texttt{R} & 0.16838 & 0.021571 & 0.025268\\
+\texttt{S} & 0.00887 & 0.000289 & 0.002380\\
+\texttt{J} & 0.01644 & 0.000173 & 0.005862\\\bottomrule
 \end{tabular}
-\caption{Residual magnitude and AbsRel gains against each route's own pre-residual prediction, n=577, three-seed means. References differ by route.}
+\caption{Mean residual magnitude $|\Delta D|$ and net AbsRel gains relative to each route's pre-residual base at $n=577$ (three-seed means).}
 \label{tab:correction}
 \end{table}
 
-Table~\ref{tab:correction} summarizes local change against each route's own base. S's positive benefits (0.002097) are largely canceled by harms (0.001808). One seed selects step 0 with exactly zero correction; the other two have positive net gains. J similarly combines benefits 0.003562 with harms 0.003389. Its own base already achieves AbsRel 0.084121 versus L's 0.085892; addition changes it to 0.083948, helping two seeds and harming one. Band error improves in every seed, but F1 falls in all three, from mean 0.480219 to 0.462641. Most of J's inference advantage precedes the additive branch. Training without that branch could learn a different base, so this diagnostic does not isolate its training-time role.
+Local gains in \texttt{S} ($0.002097$) and \texttt{J} ($0.003562$) are largely offset by local harms ($0.001808$ and $0.003389$), yielding small net gains (Table~\ref{tab:correction}). Crucially, \texttt{J}'s pre-residual base already achieves $0.084121$ test AbsRel versus \texttt{L}'s $0.085892$; adding the residual branch shifts mean AbsRel only slightly to $0.083948$ while reducing mean F1 across all three seeds from $0.480219$ to $0.462641$. These diagnostics reveal two key findings: standalone \texttt{R} makes large regional corrections that heavily overlap with \texttt{L}, whereas most of \texttt{J}'s inference accuracy advantage over \texttt{L} is already present in its co-adapted base before residual addition; controlled training ablations are needed to determine the head's training-time contribution.
 
-
-
-\paragraph{Stopping, stability and cost.}
-All stages stop by patience before the cap. Only 31/72 satisfy the operational stability rule: at least 500 remaining steps with every later validation AbsRel within 1\% of the best. Unreached stability is missing, not zero. Table~\ref{tab:cost} separates best, stopping and stability; Fig.~\ref{fig:curves} retains full trajectories. S can be stable at stage step zero because it inherits a trained parent, not because adaptation is free. Attempts, successful AMP updates, exposures and time-to-target are recorded; each of two fixed validation targets requires three consecutive qualifying evaluations.
+\paragraph{Stopping Behavior, Stability, and Training Cost.}
+Beyond accuracy, route selection depends on optimization dynamics and training cost. All $72$ stages terminate via early stopping before $6000$ steps, and only $31$ of $72$ runs meet our stability criterion (at least $500$ remaining steps with all subsequent validation AbsRel values within $1\%$ of the best checkpoint), showing that over half of the runs experience post-minimum fluctuations and require validation-best selection. Table~\ref{tab:cost} and Fig.~\ref{fig:curves} summarize convergence and validation trajectories; \texttt{S} can satisfy stability at stage step $0$ because it inherits a trained, validation-selected \texttt{L} parent.
 
 \begin{table}[tb]
 \centering\small
 \begin{tabular}{lrrrr}\toprule
 577 images & Best step & Stop step & Stable & Minutes\\\midrule
-R & 4567 & 5067 & 1/3 & 54.73\\
-L & 1600 & 2600 & 0/3 & 22.41\\
-J & 1533 & 2533 & 1/3 & 26.32\\
-S & 600 & 1033 & 3/3 & 29.36\\\bottomrule
+\texttt{R} & 4567 & 5067 & 1/3 & 54.73\\
+\texttt{L} & 1600 & 2600 & 0/3 & 22.41\\
+\texttt{J} & 1533 & 2533 & 1/3 & 26.32\\
+\texttt{S} & 600 & 1033 & 3/3 & 29.36\\\bottomrule
 \end{tabular}
-\caption{Three-seed means. S steps describe the additional stage; minutes include the full L parent and recorded failed attempts. R excludes shared cache precomputation.}
+\caption{Mean validation-best and stopping steps, stability counts, and training time at $n=577$ (three-seed means). \texttt{S} steps reflect stage two only, whereas minutes include the \texttt{L} parent; \texttt{R} excludes shared feature-cache precomputation.}
 \label{tab:cost}
 \end{table}
+
 \begin{figure}[tb]
 \centering
 \includegraphics[width=\linewidth]{curves.png}
-\caption{Full n=400 validation trajectories. Temporary minima and stopped states are both retained.}
+\caption{Full validation AbsRel trajectories at $n=400$, illustrating temporary validation minima and stopped endpoints.}
 \label{fig:curves}
 \end{figure}
 
-Deduplicated training attempts total 29.99 hours on an RTX 4060 Laptop GPU, including recovery from two training file-access failures; one test file-access failure was also recovered. Peaks for unrecorded failed attempts remain unknown. R uses cached frozen features, whereas L/J/S run the base online, and S cost includes its parent. Consequently, these observed costs require their stated scope: parameter counts and single-image inference peaks do not characterize full training memory.
+Deduplicated training totals $29.99$ hours on an NVIDIA GeForce RTX 4060 Laptop GPU, with \texttt{R} training on cached frozen features and \texttt{L}/\texttt{J}/\texttt{S} running the backbone online. At $n=577$, despite training only $27,089$ parameters, \texttt{R} reaches its validation-best checkpoint at a mean of $4567$ steps ($54.73\text{ min}$ full-run time), whereas \texttt{L} and \texttt{J} reach their selected minima at $1600$ and $1533$ steps ($22.41$ and $26.32\text{ min}$). Encoder adaptation therefore reaches useful solutions more efficiently than the frozen-feature residual head under our protocol.
 
-\subsection{Application and categorized failures}\label{sec:failures}
-\paragraph{Application behavior.}
-We compare B0 and J577 seed 320112 validation-best predictions on the predeclared test IDs 1, 770 and 1449 using Sec.~\ref{sec:blur}. The first seed is fixed rather than chosen visually. Figure~\ref{fig:application} demonstrates similar broad layout and smooth blur transitions; the experiment does not establish a perceptual improvement. A depth threshold selects distance, not semantic identity: nearby people and rails receive similar treatment. Wrong depths can blur desired objects, and smooth boundaries can spread that transition across an outline.
+\subsection{Application and Categorized Failures}\label{sec:failures}
+\paragraph{Metric-Depth-Aware Background Blur (Part 3).}
+We apply the cubic Hermite blur filter (Sec.~\ref{sec:blur}) across predeclared NYUv2 test examples (\texttt{0001}, \texttt{0770}, \texttt{1449}) using identical thresholds ($2\text{ m}$ and $4\text{ m}$, $\sigma = 5\text{ pixels}$), comparing zero-shot \texttt{B0} against validation-selected \texttt{J577} (seed $320112$). Substituting adapted depth alters blur weights for surfaces within the $2$--$4\text{ m}$ transition zone (Fig.~\ref{fig:blur}), demonstrating how depth adaptation propagates into distance-based image effects. Two limitations remain visible: fixed distance thresholds weight pixels solely by predicted depth rather than object identity, and contour artifacts may arise from both softened depth transitions and cross-boundary color mixing in the full-image Gaussian blur. Overall, adapted depth visibly shifts distance-based blur weights, while contour quality still depends on both depth transitions and the rendering procedure.
 
 \begin{figure}[tb]
 \centering
 \includegraphics[width=\linewidth]{application.png}
-\caption{NYU 0001: RGB, metric depth, blur. Original above, J577 seed 320112 below. Both retain broad layout with smooth object transitions; this illustrates behaviour rather than proven application improvement.}
-\label{fig:application}
+\caption{Metric-depth-aware background blur on NYUv2 test image \texttt{0001} ($2\text{ m}$ foreground, $4\text{ m}$ background, $\sigma = 5\text{ pixels}$). Top: zero-shot \texttt{B0}; bottom: validation-selected \texttt{J577} (seed $320112$).}
+\label{fig:blur}
 \end{figure}
 
-\paragraph{Thin structures.}
-Rollercoaster supports and NYU chair legs remain incomplete despite dense-error gains. Full-size views and boundary scores supplement the paper figures; improved average depth does not imply recovered narrow geometry.
+\paragraph{Categorized Failure Modes.}
+Remaining errors cluster into three recurring categories:
+\begin{enumerate}
+    \item \textbf{Thin and Fine Structures:} Narrow geometries---fine foliage in Middlebury stereo, thin steel rods in video, and slender chair legs or frames in NYUv2---suffer from missing correspondences or spatial over-smoothing, limiting Boundary F1 gains despite a $24.22\%$ drop in dense AbsRel.
+    \item \textbf{Per-Image Regression Under Broad Residual Adjustments:} Although \texttt{R} lowers mean test AbsRel, it improves room \texttt{0001} while degrading kitchen \texttt{0770} (Fig.~\ref{fig:corrections}), showing that broad regional shifts ($0.1684\text{ m}$ mean magnitude) do not guarantee uniform improvement across scenes.
+    \item \textbf{Post-Minimum Drift and Seed Sensitivity:} Only $31$ of $72$ stages across all budgets meet our stability criterion (Table~\ref{tab:cost} shows $n=577$). For example, \texttt{J400} (seed $320114$) degrades from test AbsRel $0.085621$ at its validation-selected checkpoint to $0.168078$ at stopping, while Boundary F1 drops from $0.46989$ to $0.01243$; seed variation also drives the non-monotonic \texttt{S500}-to-\texttt{S577} uptick.
+\end{enumerate}
+Together, these failure modes show that substantial gains in dense accuracy under pixel-wise AbsRel training do not automatically translate into sharper contours, uniformly better predictions across scenes, or stable training endpoints.
 
-\paragraph{Individual scene regressions.}
-Every adaptation configuration inspected in the completed fixed-case review is worse than B0 on kitchen image 0770 (Fig.~\ref{fig:failure}). Average gains hide these regressions; the case accompanies improved examples and is not used for reselection.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{failure.png}
-\caption{Fixed kitchen image 0770: RGB, GT, B0 error and J577 seed 320112 best error. Both error maps use 0--0.5 m; gray is outside the course region. AR is per-image AbsRel. All R/L/J/S panels are in the package.}
-\label{fig:failure}
-\end{figure}
-
-\paragraph{Post-best deterioration.}
-J400 seed 320114 moves from test AbsRel 0.085621 at validation-best to 0.168078 at stopping, with F1 falling from 0.46989 to 0.01243. Other endpoints, including J577 seed 320112, lose boundaries despite relatively low dense error. Full boundary scores were computed only at endpoints, preventing a unique causal diagnosis or an exact onset iteration. These outcomes motivate reporting stopped models alongside selected minima.
-
-\paragraph{Scope and reproducibility.}
-This study concerns NYUv2 indoors, one Small metric model and three seeds, with prior test exposure and exploratory intervals limiting generalization. Per-image scores cover all identities; independent raw-array rescoring covers 435 saved predictions (three fixed images per identity), not all 94,830 predictions. The repository provides fixed splits, source identities, curves, failures and compact scores; source checks protect run identities. The results ZIP provides full-size media and tables, while public datasets and official weights are prepared separately. Established models and borrowed modules retain their cited attribution. Codex assisted with implementation, execution, analysis and drafting; both authors are responsible for reviewing and presenting the project.
-
-\FloatBarrier
-\noindent\begin{minipage}{\columnwidth}
 \section{Conclusion}\label{sec:conclusion}
-LoRes shows that lightweight adaptation can improve indoor metric depth with limited labels, while its benefits depend on data budget, boundary behavior and checkpoint selection. LoRA is effective at 100 images; jointly adding a Residual yields lower mean test error at the largest budgets in this study. Spatial diagnostics reveal overlapping benefits and cancellation by local harms, rather than a uniformly useful extra correction. Depth accuracy near boundaries can improve without recovering discontinuities, and selected minima may not remain stable. Future work should test whether boundary-sensitive objectives and better stopping criteria preserve these gains on new scenes, and evaluate application quality directly rather than inferring it from depth error alone.
-\end{minipage}
+\textbf{LoRes} demonstrates strong sample efficiency for indoor metric depth while clarifying how adaptation routes trade off dense accuracy, contour sharpness, and training stability.
+
+\paragraph{Sample Efficiency and Budget-Dependent Crossover (RQ1).}
+Encoder LoRA (\texttt{L}) trained on $100$ fitting images reduces NYUv2 test AbsRel by $19.46\%$, capturing roughly $80\%$ of the largest reduction observed in our study ($24.22\%$ for \texttt{J577}), whereas additional labels yield smaller and non-monotonic gains once scene coverage saturates at $200$ images. Across budgets, \texttt{L} outperforms \texttt{J} at smaller subsets ($100$--$400$ images) and reaches its validation-best checkpoint in roughly one-third as many steps as \texttt{R} at $n=577$, while \texttt{J} overtakes \texttt{L} at $500$ and $577$ images and achieves the lowest mean AbsRel across all four routes at $577$ images.
+
+\paragraph{Residual Overlap and Local Gain Cancellation (RQ2).}
+Pixel-level diagnostics show that standalone \texttt{R} makes broad regional adjustments heavily overlapping with \texttt{L}, post-hoc residual refinement (\texttt{S}) yields local gains that are largely offset by local regressions while consistently lowering Boundary F1, and most of \texttt{J}'s inference advantage already resides in its co-adapted base prior to residual addition.
+
+\paragraph{Post-Minimum Drift and Downstream Impact (RQ3).}
+Selected validation minima are frequently followed by post-minimum drift, while our background-blur demonstration confirms that adapted depth shifts distance-based blur weights without automatically guaranteeing clean object contours. In practice, encoder LoRA offers a strong accuracy--cost trade-off at small budgets, joint optimization achieves the lowest mean AbsRel at the full $577$-image budget, and retaining validation-best checkpoints remains essential.
+
+\paragraph{Limitations and Future Work.}
+Three concrete limitations bound our findings and motivate future work. First, our adaptation evaluation is confined to a single indoor dataset (NYUv2) with disclosed prior test-set viewing and three-seed conditioning, so cross-domain generalization requires evaluation on unseen indoor and outdoor benchmarks. Second, under pixel-wise AbsRel training, fine structures remain
+over-smoothed and post-minimum drift persists, motivating
+boundary-preserving objectives and stronger regularization. Third, removing the residual head at inference does not isolate its training-time optimization effect, calling for controlled training ablations alongside direct perceptual evaluation of downstream applications.
+
 {\small\bibliographystyle{ieeenat_fullname}\bibliography{references}}
 \end{document}

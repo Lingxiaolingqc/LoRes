@@ -1,4 +1,4 @@
-\documentclass[10pt,twocolumn,letterpaper]{article}
+\documentclass[10pt,letterpaper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[pagenumbers]{cvpr}
 \usepackage{graphicx,amsmath,amssymb,booktabs}
@@ -12,15 +12,16 @@
 \renewcommand{\thefigure}{A\arabic{figure}}
 \maketitle
 \appendix
-\section{Initial Residual: what changes actually helped?}
-These validation experiments support the Residual and LoRA choices in \href{https://github.com/Lingxiaolingqc/LoRes/blob/main/report/final/main.pdf}{Section 3.2 of the main report}. Tables use 577 fitting images (187 scenes) and 218 validation images (62 disjoint scenes). They are design-selection evidence, not independent test confirmations. This appendix adds no training or test inference.
+\section{Initial Residual: What Changes Actually Helped?}
+These validation experiments support the Residual and LoRA choices in \href{https://github.com/Lingxiaolingqc/LoRes/blob/main/report/final/main.pdf}{Section 3.2 of the main report}. All tables evaluate models trained on $577$ fitting images ($187$ scenes) and validated on $218$ images ($62$ disjoint scenes). They serve as design-selection evidence rather than independent test confirmations, and this appendix adds no new training or test inference.
 
-The main report's Section 4.2 crop, 0.001--10 m clipping and equal per-image aggregation apply. F1 is image-macro boundary F1; Band AR is AbsRel within 2 pixels of GT depth edges; RMSE is in meters. Validation B0 (unchanged UniDepth): AbsRel .120846, RMSE .475687, $\delta_1$ .864816, F1 .451155, Band AR .183047. This differs from the test population.
+We apply the main report's Section 4.2 evaluation crop, $[0.001, 10]\text{ m}$ clipping, and equal per-image averaging. Here, F1 denotes image-macro Boundary F1, Band AR denotes AbsRel within $2\text{ pixels}$ of ground-truth depth edges, and RMSE is reported in meters. On the validation split, the unchanged \texttt{UniDepthV2} baseline (\texttt{B0}) achieves AbsRel $0.120846$, RMSE $0.475687\text{ m}$, $\delta_1$ $0.864816$, F1 $0.451155$, and Band AR $0.183047$, which differs from the test-split distribution.
 
-R0 uses RGB/depth, a small CNN and additive output $D_0+\Delta D$. Training uses AbsRel, AdamW, batch 8, lr $3\cdot10^{-4}$, an 80-epoch cosine horizon, validation every 2 epochs, minimum 24 epochs and patience of 5 evaluations. Validation uses evaluation mode. Screening uses seed 320112; confirmation adds 320113/320114. Each factor uses R0 as its reference.
+The baseline \texttt{R0} combines RGB and base depth with a compact CNN to predict an additive residual $D_0 + \Delta D$. Training minimizes AbsRel using AdamW (batch size $8$, $\text{lr} = 3\times 10^{-4}$) over an $80$-epoch cosine schedule, validating every $2$ epochs with a minimum of $24$ epochs and early-stopping patience of $5$ evaluations in evaluation mode. Single-factor screening uses seed $320112$, while three-seed confirmation adds seeds $320113$ and $320114$.
 
 \begin{center}\small
 \setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{0.94}
 \begin{tabular}{lrrrrrr}\toprule
 Factor & Variant & AbsRel$\downarrow$ & RMSE$\downarrow$ & $\delta_1\uparrow$ & F1$\uparrow$ & Band AR$\downarrow$\\\midrule
 Reference & R0 & 0.11322 & 0.46954 & 0.87251 & 0.46072 & 0.17269\\
@@ -46,14 +47,14 @@ Loss & gradient\_loss & 0.11322 & 0.46953 & 0.87251 & 0.46074 & 0.17269\\
  & boundary\_loss & 0.11319 & 0.46957 & 0.87257 & 0.46078 & 0.17256\\
 Combined & legacy\_bundle & 0.10781 & 0.45248 & 0.88420 & 0.42598 & 0.16500\\
 \bottomrule\end{tabular}
-\captionof{table}{Initial screening, seed 320112; one changed factor relative to R0 except the labeled historical bundle. All rows use the same 218 validation images.}\end{center}
+\captionof{table}{Initial screening on seed $320112$; each row changes one factor relative to \texttt{R0} except the labeled historical bundle across the $218$ validation images.}\end{center}
 
-Frozen decoder features give the clearest dense-error gain. RGB edges barely change AbsRel; joint edges raise F1. U-Net (a convolutional architecture) improves over the plain CNN. The tested auxiliary losses offer little benefit; log output trades F1 for error reduction. The historical bundle changes several factors together. These bounded, mostly one-seed observations do not establish general architectural superiority.
+Conditioning on frozen decoder features yields the clearest dense-error gain. RGB edges barely alter AbsRel, whereas joint edges raise F1. Replacing the plain CNN with a U-Net lowers error over \texttt{R0}, while the tested auxiliary losses offer little benefit and log-space outputs trade F1 for lower error. Because the historical bundle modifies multiple factors simultaneously and most rows reflect one seed, these bounded observations guide screening rather than establishing general architectural superiority.
 
 \newpage
-\section{Combining useful inputs and network designs}
-\subsection{Features plus U-Net and removal controls}
-S0 is the later name for \texttt{frozen\_features}: RGB/log-depth and one frozen decoder stage. C1 combines those features with U-Net. Its no-RGB and zero-feature controls change only that input within C1. $n_s$ is the number of independent training seeds; blank SD in source tables denotes one seed, not zero variation.
+\section{Combining Useful Inputs and Network Designs}
+\subsection{Features Plus U-Net and Removal Controls}
+\texttt{S0} is the later name for \texttt{frozen\_features}, combining RGB, log-depth, and one frozen decoder stage. \texttt{C1} pairs those features with a U-Net backbone, while its no-RGB and zero-feature controls ablate only the named input within \texttt{C1}. Here, $n_s$ denotes the number of independent seeds (a single seed has no between-seed standard deviation).
 
 \begin{center}\small
 \setlength{\tabcolsep}{5pt}
@@ -66,12 +67,12 @@ C1\_features\_unet & 3 & 0.09989 & 0.43878 & 0.91871 & 0.46137 & 0.16454\\
 C1\_no\_rgb & 1 & 0.09891 & 0.43647 & 0.91869 & 0.46068 & 0.16421\\
 C1\_zero\_features & 1 & 0.10972 & 0.46056 & 0.88557 & 0.46444 & 0.16897\\
 \bottomrule\end{tabular}
-\captionof{table}{Feature/architecture combinations. Three-seed means where indicated; single-seed removal controls are identified explicitly.}\end{center}
+\captionof{table}{Feature and architecture combinations. Three-seed means are shown where $n_s = 3$; single-seed removal controls are identified explicitly.}\end{center}
 
-The three-seed C1 mean .099889 is essentially the same as S0's .099848, despite the single-factor U-Net gain over R0. Thus gains from two changes do not simply add. Zeroing features worsens the one-seed C1 result from .099144 to .109718; this is a matched seed-320112 comparison, not a comparison with the three-seed C1 mean. Removing RGB gives .098915 for that seed, which alone does not establish a robust improvement.
+The three-seed \texttt{C1} mean ($0.099889$) essentially matches \texttt{S0} ($0.099848$), despite the single-factor U-Net gain over \texttt{R0}, showing that individual gains do not simply add. Zeroing decoder features worsens the seed-$320112$ \texttt{C1} result from $0.099144$ to $0.109718$ (a matched single-seed comparison rather than a comparison against the three-seed \texttt{C1} mean). Removing RGB yields $0.098915$ on that seed, which alone does not establish a robust improvement.
 
-\subsection{Additional cues on the feature-based reference}
-I1 removes RGB, I2 adds the predicted-depth edge cue, I3 adds RGB and depth edges, and I4 adds confidence. M1 replaces the initial-stage feature with a late-stage feature; M2 uses two stages. All cues are available at inference; GT edges are never network inputs. RGB gradients encode appearance and can be caused by texture without a depth discontinuity.
+\subsection{Additional Cues on the Feature-Based Reference}
+Starting from \texttt{S0}, \texttt{I1} removes RGB, \texttt{I2} adds predicted-depth edges, \texttt{I3} adds both RGB and depth edges, and \texttt{I4} adds confidence. \texttt{M1} replaces the initial-stage feature with a late-stage feature, whereas \texttt{M2} uses two stages. All cues are computed at inference without ground-truth edges; note that RGB gradients reflect appearance and may arise from surface texture rather than depth discontinuities.
 
 \begin{center}\small
 \setlength{\tabcolsep}{5pt}
@@ -85,7 +86,7 @@ I4\_confidence & 1 & 0.09869 & 0.43335 & 0.92149 & 0.46367 & 0.16130\\
 M1\_late & 1 & 0.11031 & 0.45691 & 0.87178 & 0.42817 & 0.16359\\
 M2\_two\_stage & 1 & 0.09485 & 0.40889 & 0.92385 & 0.44530 & 0.15467\\
 \bottomrule\end{tabular}
-\captionof{table}{Additional-input screen, seed 320112 only. M2 is the earlier two-stage input experiment, not a repeated F2 run.}\end{center}
+\captionof{table}{Additional-input screen on seed $320112$. \texttt{M2} is the earlier two-stage input experiment rather than a repeated \texttt{F2} run.}\end{center}
 \begin{center}\small
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{lrrrrrr}\toprule
@@ -94,13 +95,13 @@ S0 & 3 & 0.09985 & 0.43636 & 0.91980 & 0.46269 & 0.16355\\
 I2\_depth\_edge & 3 & 0.09829 & 0.42840 & 0.92079 & 0.46305 & 0.15733\\
 I3\_joint\_edges & 3 & 0.09846 & 0.42933 & 0.92067 & 0.46309 & 0.15767\\
 \bottomrule\end{tabular}
-\captionof{table}{Confirmation on three seeds. S0 is reused, not trained again for this table.}\end{center}
+\captionof{table}{Three-seed confirmation of edge cues. \texttt{S0} is reused rather than retrained for this comparison.}\end{center}
 
-I2/I3 give small confirmed dense and boundary-band improvements over S0; F1 changes are small. Late features alone regress, while two-stage input improves dense error and sacrifices F1. This motivates the controlled multi-stage study on the next page. These complete inputs differ in representation and sometimes parameter count; the conclusion is not that every added edge or extra layer must help.
+\texttt{I2} and \texttt{I3} yield small three-seed confirmed gains in dense and boundary-band error over \texttt{S0} with minimal change in F1. Late features alone regress, whereas two-stage features reduce dense error while lowering F1, motivating the controlled multi-stage fusion study on the next page.
 
 \newpage
-\section{Decoder feature fusion and the StyleSketch candidate}
-F2/F3 concatenate two/three projected stages once. P2/P3 fuse progressively at the stage grids; G2/G3 add simplified gates. C2/C3 use the same corresponding progressive parameter counts on a common grid (one seed). Two-stage inputs are initial/late; three-stage inputs add the middle stage. Projection widths are 8/8 or 6/5/5, with RGB/log-depth and the common additive CNN. F3-zero-mid is retrained with the middle input zeroed.
+\section{Decoder Feature Fusion and the StyleSketch Candidate}
+\texttt{F2} and \texttt{F3} concatenate two (initial, late) or three (initial, middle, late) projected decoder stages on a single grid. \texttt{P2} and \texttt{P3} fuse progressively across stage grids, while \texttt{G2} and \texttt{G3} add simplified gating. \texttt{C2} and \texttt{C3} match the progressive parameter counts on a common grid (one seed). Projection widths are $8/8$ or $6/5/5$, paired with RGB, log-depth, and the shared additive CNN. \texttt{F3\_zero\_mid} retrains \texttt{F3} with the middle feature zeroed.
 
 \begin{center}\small
 \setlength{\tabcolsep}{5pt}
@@ -117,39 +118,39 @@ P2 & 3 & 0.09498 & 0.41285 & 0.92422 & 0.45938 & 0.15619\\
 P3 & 3 & 0.09486 & 0.41655 & 0.92579 & 0.45522 & 0.15564\\
 F3\_zero\_mid & 3 & 0.09603 & 0.41870 & 0.92340 & 0.45725 & 0.15692\\
 \bottomrule\end{tabular}
-\captionof{table}{Decoder fusion controls. C2/C3 have one seed; other rows have three. F3-zero-mid is a capacity-preserving input removal control.}\end{center}
+\captionof{table}{Decoder fusion controls. \texttt{C2} and \texttt{C3} use one seed, whereas all other rows report three-seed means. \texttt{F3\_zero\_mid} is a capacity-preserving input removal control.}\end{center}
 
-F3 has the lowest mean AbsRel in the core three-seed family. Most differences among fusion types have exploratory scene-bootstrap intervals crossing zero. F3 minus S0 is $-.005484$ (95\% CI $[-.009550,-.002251]$); F3 minus zero-middle is $-.001667$ ($[-.003444,-.000173]$). Both support the value of richer features under this protocol, without establishing better F1. The two-stage common-grid control is only one seed; it is not a three-seed winner.
+\texttt{F3} achieves the lowest mean AbsRel in the core three-seed family, while most pairwise differences among fusion variants have exploratory scene-bootstrap intervals crossing zero. $\texttt{F3} - \texttt{S0}$ is $-0.005484$ ($95\%$ CI $[-0.009550, -0.002251]$) and $\texttt{F3} - \texttt{F3\_zero\_mid}$ is $-0.001667$ ($[-0.003444, -0.000173]$), supporting multi-stage feature richness under this protocol without improving F1. Because \texttt{C2} is a single-seed control, it is not treated as a three-seed winner.
 
-\subsection{One complete StyleSketch-inspired candidate}
-SS1 adapts \href{https://github.com/kwanyun/StyleSketch/tree/0214b46d51a7cd6e50674b4e4461adb3f720aedc}{official StyleSketch commit 0214b46}: distinct same-scale feature pairs, jointly conditioned attention, learned upsampling, double convolutions, BatchNorm, LeakyReLU and terminal CBAM. UniDepth remains frozen. The common RGB/depth residual CNN replaces sketch output and losses. Additional feature inputs and the fusion design form a complete candidate; this is not a fusion-only ablation or a full reproduction of the sketch task.
+\subsection{One Complete StyleSketch-Inspired Candidate}
+\texttt{SS1} adapts \href{https://github.com/kwanyun/StyleSketch/tree/0214b46d51a7cd6e50674b4e4461adb3f720aedc}{official StyleSketch commit 0214b46} using distinct same-scale feature pairs, jointly conditioned attention, learned upsampling, double convolutions, BatchNorm, LeakyReLU, and terminal CBAM while keeping \texttt{UniDepthV2} frozen. The shared RGB/depth residual CNN replaces sketch outputs and losses; because \texttt{SS1} changes both feature inputs and fusion architecture, it represents a complete candidate rather than a fusion-only ablation or a reproduction of the sketch task.
 
 \begin{center}\small
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{lrrrr}\toprule
 Method & Params & AbsRel mean $\pm$ SD & F1$\uparrow$ & Band AR$\downarrow$\\\midrule
-F3 & 27089 & 0.09436 $\pm$ 0.00083 & 0.45268 & 0.15435\\
-P3 & 34049 & 0.09486 $\pm$ 0.00073 & 0.45522 & 0.15564\\
-G3 & 34083 & 0.09540 $\pm$ 0.00029 & 0.46198 & 0.15635\\
-SS1 & 111145 & 0.09582 $\pm$ 0.00010 & 0.46265 & 0.15850\\
+F3 & 27,089 & 0.09436 $\pm$ 0.00083 & 0.45268 & 0.15435\\
+P3 & 34,049 & 0.09486 $\pm$ 0.00073 & 0.45522 & 0.15564\\
+G3 & 34,083 & 0.09540 $\pm$ 0.00029 & 0.46198 & 0.15635\\
+SS1 & 111,145 & 0.09582 $\pm$ 0.00010 & 0.46265 & 0.15850\\
 \bottomrule\end{tabular}
-\captionof{table}{Complete-candidate comparison; sample SD over three seeds.}\end{center}
+\captionof{table}{Complete-candidate comparison; $\pm$ denotes sample SD across three seeds.}\end{center}
 \begin{center}\small
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{lrrrr}\toprule
 Method & Params & Train min & Train peak MiB & Refiner ms/image\\\midrule
-F3 & 27089 & 54.59 & 793.7 & 1.625\\
-P3 & 34049 & 44.13 & 861.1 & 2.062\\
-G3 & 34083 & 38.36 & 894.7 & 2.131\\
-SS1 & 111145 & 57.64 & 1684.7 & 6.165\\
+F3 & 27,089 & 54.59 & 793.7 & 1.625\\
+P3 & 34,049 & 44.13 & 861.1 & 2.062\\
+G3 & 34,083 & 38.36 & 894.7 & 2.131\\
+SS1 & 111,145 & 57.64 & 1684.7 & 6.165\\
 \bottomrule\end{tabular}
-\captionof{table}{Training minutes/peak are historical means. Refiner inference is a same-session batch-8 cached benchmark (10 warmups, 30 batches), excluding UniDepth, extraction, transfers and IO; timing is not end-to-end.}\end{center}
+\captionof{table}{Training minutes and peak memory are historical means. Refiner inference is a same-session batch-$8$ cached benchmark ($10$ warmups, $30$ batches) excluding \texttt{UniDepthV2}, feature extraction, transfers, and IO.}\end{center}
 
-SS1 minus F3 is +.001457 AbsRel (CI $[-.003071,.006361]$) but +.009972 F1 ($[.005771,.014107]$). SS1 offers a boundary tradeoff, not a dense-accuracy win. The AbsRel rule retains F3: lowest three-seed validation mean, with a 0.2\% relative tie window broken by fewer parameters, then lower error. SS1 lies outside that window. Intervals resample 62 scenes and condition on the observed seeds; they are exploratory and not corrected for multiple comparisons.
+$\texttt{SS1} - \texttt{F3}$ is $+0.001457$ AbsRel (CI $[-0.003071, 0.006361]$) and $+0.009972$ F1 ($[0.005771, 0.014107]$), representing a boundary tradeoff rather than a dense-accuracy win. Under our selection rule (lowest three-seed validation AbsRel, breaking ties within a $0.2\%$ relative window by parameter count), \texttt{F3} is retained and \texttt{SS1} falls outside the tie window. Bootstrap intervals resample the $62$ validation scenes conditioned on the observed seeds without multiple-comparison correction.
 
 \newpage
-\section{Encoder alternatives and post-best deterioration}
-ES0/EF2/EF3/ESS1/EP2/EP3 use true encoder features with the corresponding single-stage, concatenated, StyleSketch-inspired or progressive designs. They are compared to their decoder counterparts below. All means use three seeds and the same 218 validation images. Projection capacity and constructed feature grids can differ. In particular, decoder S0 includes the initial branch derived from an earlier encoder block with camera conditioning, whereas ES0 uses block 12. This is a whole-candidate source comparison, not an isolated before/after-decoder transformation.
+\section{Encoder Alternatives and Post-Best Deterioration}
+\texttt{ES0}, \texttt{EF2}, \texttt{EF3}, \texttt{ESS1}, \texttt{EP2}, and \texttt{EP3} replace decoder features with encoder features under the corresponding single-stage, concatenated, StyleSketch-inspired, or progressive designs. All rows below report three-seed means on the same $218$ validation images. Because projection capacity, spatial grids, and camera conditioning differ (for example, decoder \texttt{S0} includes an initial branch derived from an earlier encoder block with camera conditioning, whereas \texttt{ES0} uses block $12$), this is a whole-candidate source comparison rather than an isolated pre/post-decoder ablation.
 
 \begin{center}\small
 \setlength{\tabcolsep}{5pt}
@@ -168,11 +169,11 @@ P2 & 3 & 0.09498 & 0.41285 & 0.92422 & 0.45938 & 0.15619\\
 EP3 & 3 & 0.10413 & 0.44334 & 0.88979 & 0.46332 & 0.16181\\
 P3 & 3 & 0.09486 & 0.41655 & 0.92579 & 0.45522 & 0.15564\\
 \bottomrule\end{tabular}
-\captionof{table}{Matched candidate families: encoder row followed by its decoder reference; three-seed means.}\end{center}
+\captionof{table}{Matched candidate families: each encoder-feature variant is followed by its decoder-feature reference (three-seed means).}\end{center}
 
-All six encoder counterparts have higher mean AbsRel than their decoder references on this split. Several raise F1, but they do not replace F3 under the declared dense-error rule. A higher edge-detection score can coexist with poorer depth values in the boundary band. The full paired scene intervals are retained in the encoder review; means alone do not establish population-wide superiority.
+All six encoder counterparts yield higher mean AbsRel than their decoder references on this validation split. Although several raise F1, they do not replace \texttt{F3} under our dense-error rule, illustrating that higher discrete edge F1 can coexist with higher continuous depth error in the boundary band.
 
-\subsection{Selected minimum and stopped state are different}
+\subsection{Selected Minimum and Stopped State Are Different}
 \begin{center}\small
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{lrrrrr}\toprule
@@ -184,15 +185,15 @@ SS1 & 320112 & 22/32 & 0.09582 & 0.10110 & 0.46036\\
 SS1 & 320113 & 14/24 & 0.09572 & 0.09878 & 0.46547\\
 SS1 & 320114 & 14/24 & 0.09593 & 0.09945 & 0.46213\\
 \bottomrule\end{tabular}
-\captionof{table}{Historical Residual endpoints. Final means the saved stopped model, not an alias for best.}\end{center}
+\captionof{table}{Historical Residual endpoints. Final denotes the saved stopped checkpoint rather than the validation-best minimum.}\end{center}
 
-All three SS1 runs become worse after the selected minimum. Their fitting losses continue to fall while final validation error rises, consistent with overfitting or validation instability. F3 also deteriorates after its best point, though less in these examples. The encoder ESS1 runs stop at epoch 24 after minima at 8/4/8; final validation AbsRel is .114713/.112774/.110664. Earlier stopping is not automatically faster stable convergence.
+All three \texttt{SS1} runs deteriorate after their selected minima: fitting loss continues to drop while final validation error rises, consistent with overfitting or validation instability. \texttt{F3} also drifts slightly after its best epoch, though much less in these runs. Similarly, encoder \texttt{ESS1} runs stop at epoch $24$ after minima at epochs $8$, $4$, and $8$, ending at final validation AbsRel values of $0.114713$, $0.112774$, and $0.110664$, showing that earlier stopping does not imply faster stable convergence.
 
-Per-run configurations, source identities, curves, best/final checkpoint hashes, per-image scores and failure/recovery records remain in the five design record archives. Source snapshots describe the historical executions; the reproduction commands create new records. Numerical evidence is not a substitute for trained weights, which the commands regenerate.
+Per-run configurations, source identities, curves, checkpoint hashes, per-image scores, and failure/recovery logs are preserved in the five design-record archives.
 
 \newpage
-\section{LoRA: insertion position, rank and learning rate}
-The search changes two target families (D: decoder attention; E: last-four encoder attention), rank $r\in\{4,8\}$ and learning rate $\{10^{-4},3\cdot10^{-4}\}$. $\alpha=r$, dropout is zero and batch size is 8. Each formal search/confirmation run uses 2000 attempted updates and validation every 200 updates, selecting its validation minimum. This historical search is not the later 6000-step-horizon, early-stopped sample-efficiency experiment.
+\section{LoRA: Insertion Position, Rank, and Learning Rate}
+This screen varies target placement (\texttt{D}: decoder attention; \texttt{E}: last four encoder attention blocks), rank $r \in \{4, 8\}$, and learning rate $\{10^{-4}, 3\times 10^{-4}\}$, with $\alpha = r$, zero dropout, and batch size $8$. Each formal search or confirmation run executes $2000$ attempted updates and validates every $200$ updates, retaining the validation minimum (distinct from the later $6000$-step, early-stopped sample-efficiency study).
 
 \begin{center}\small
 \setlength{\tabcolsep}{5pt}
@@ -207,17 +208,17 @@ L\_E\_r4\_lr3e4 & 1 & 0.09240 & 0.41355 & 0.92265 & 0.45817 & 0.15330\\
 L\_E\_r8\_lr1e4 & 1 & 0.09210 & 0.41462 & 0.92437 & 0.45705 & 0.15311\\
 L\_E\_r8\_lr3e4 & 1 & 0.08923 & 0.40003 & 0.93257 & 0.46157 & 0.14959\\
 \bottomrule\end{tabular}
-\captionof{table}{Full eight-setting LoRA search, seed 320112 only. These rows exclude engineering smoke runs and failed attempts.}\end{center}
+\captionof{table}{Full eight-setting LoRA search on seed $320112$, excluding engineering smoke runs and failed attempts.}\end{center}
 \begin{center}\small
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{lrrrrrr}\toprule
 Encoder r8 LR & $n_s$ & AbsRel mean $\pm$ SD & RMSE & $\delta_1$ & F1 & Band AR\\\midrule
 $10^{-4}$ & 3 & 0.09057 $\pm$ 0.00139 & 0.41068 & 0.92818 & 0.46454 & 0.15332\\
-$3\cdot10^{-4}$ & 3 & 0.08863 $\pm$ 0.00052 & 0.40312 & 0.93228 & 0.46542 & 0.15059\\
+$3\times10^{-4}$ & 3 & 0.08863 $\pm$ 0.00052 & 0.40312 & 0.93228 & 0.46542 & 0.15059\\
 \bottomrule\end{tabular}
-\captionof{table}{Three-seed confirmation of the two shortlisted LoRA settings.}\end{center}
+\captionof{table}{Three-seed confirmation of the two shortlisted encoder rank-$8$ LoRA learning rates ($\pm$ denotes sample SD across three seeds).}\end{center}
 
-Encoder rank 8 at $3\cdot10^{-4}$ is selected by its three-seed validation mean; it has 73,728 trainable parameters (qkv/proj in the last four blocks). A rank-4 encoder setting has higher F1 in the one-seed screen, so the selection does not maximize every metric. Decoder candidates improve dense error over B0 but tend to have weaker boundary F1. Only the two shortlisted learning-rate settings have three-seed confirmation.
+Encoder rank $8$ at $\text{lr} = 3\times 10^{-4}$ ($73,728$ trainable parameters across \texttt{qkv} and \texttt{proj} in the last four blocks) is selected by its three-seed validation mean. Although a rank-$4$ encoder setting achieves higher F1 in the single-seed screen, selection follows the declared dense-error criterion, and decoder placements yield weaker boundary F1.
 
 \begin{center}\small
 \setlength{\tabcolsep}{5pt}
@@ -227,24 +228,24 @@ Seed & Best update & AbsRel$\downarrow$ & RMSE$\downarrow$ & $\delta_1\uparrow$ 
 320113 & 1200 & 0.08836 & 0.40411 & 0.93305 & 0.46299 & 0.15008\\
 320114 & 200 & 0.08830 & 0.40522 & 0.93123 & 0.47170 & 0.15210\\
 \bottomrule\end{tabular}
-\captionof{table}{Individual results for the selected encoder rank-8 LoRA at learning rate $3\cdot10^{-4}$.}\end{center}
+\captionof{table}{Per-seed validation results for the selected encoder rank-$8$ LoRA at $\text{lr} = 3\times 10^{-4}$.}\end{center}
 
-The selected LoRA's mean validation improvements over B0 are -.032213 AbsRel and +.014263 F1. Its seed-averaged per-image AbsRel improves on 146 of 218 images and worsens on 72. This is an average benefit with real individual regressions. Selected-run elapsed times are 12.52/12.54/12.54 minutes and peak allocated memory is 4059/4060/4061 MiB. These runs include online UniDepth, validation and checkpointing; cached Residual times exclude foundation feature extraction, so the historical costs are not an equal-budget head-to-head benchmark.
+Across the three seeds, the selected LoRA improves mean validation AbsRel by $-0.032213$ and F1 by $+0.014263$ over \texttt{B0}, improving seed-averaged per-image AbsRel on $146$ of $218$ validation images while worsening $72$. Elapsed times are $12.52$, $12.54$, and $12.54\text{ minutes}$ with peak allocated GPU memory of $4059$, $4060$, and $4061\text{ MiB}$. Because these runs execute \texttt{UniDepthV2} online whereas cached Residual runs omit backbone extraction, historical timings are not an equal-budget head-to-head benchmark.
 
-\subsection{What is frozen for the final study?}
-Residual R uses F3; LoRA L uses the encoder rank-8, $3\cdot10^{-4}$ setting. Joint J combines them in one training run; staged S freezes the matching L-best model before training F3. The main report's separate nested-data study supplies the matched R/L/J/S comparisons. No appendix result changes that frozen design or reselects checkpoints on the 654 test images. Validation has been reused across candidate studies, and the project had prior test exposure; these are disclosed limitations, not a new blind benchmark.
+\subsection{What Is Frozen for the Final Study?}
+Residual \texttt{R} uses \texttt{F3}, LoRA \texttt{L} uses encoder rank $8$ at $\text{lr} = 3\times 10^{-4}$, Joint \texttt{J} optimizes both end-to-end, and Staged \texttt{S} freezes the matching \texttt{L}-best checkpoint before training \texttt{F3}. No appendix finding alters these frozen designs or reselects checkpoints on the $654$ test images; repeated validation reuse and prior test exposure are disclosed as study limitations.
 
 \newpage
-\section{A fixed qualitative example and evidence map}
+\section{A Fixed Qualitative Example and Evidence Map}
 \begin{center}
 \includegraphics[width=\linewidth]{design_selection_case.png}
-\captionof{figure}{Fixed validation image 0598, seed 320112: F3 versus SS1. Original saved panel, shared 0--10 m depth, 0--0.5 per-pixel relative-error display and $-1$ to $+1$ m difference display; no per-image normalization. White marks retained pixels in the evaluation mask and detected depth edges.}
+\captionof{figure}{Fixed validation image \texttt{0598} (seed $320112$): \texttt{F3} versus \texttt{SS1} on a shared $0$--$10\text{ m}$ depth scale, $0$--$0.5$ relative-error scale, and $-1$ to $+1\text{ m}$ difference scale without per-image normalization. White marks valid evaluation pixels and detected depth edges.}
 \end{center}
 
-The broad room layout is similar. SS1 makes more of the tabletop edge continuous in the thresholded map, but the table legs and sofa contours remain incomplete. Its left foreground sofa error is larger. On this image, F1 improves from .494527 to .541756 and Band AR from .098964 to .090870, while overall AbsRel worsens from .040185 to .047061. This concrete tradeoff explains why edge F1 alone does not decide the final Residual. The example was one of the predeclared fixed images, not a new sample selected for this appendix; it does not represent the mean result.
+Both candidates recover a similar coarse room layout. While \texttt{SS1} produces a more continuous thresholded edge along the tabletop, table legs and sofa contours remain incomplete and foreground sofa error on the left increases. On this predeclared validation image, F1 rises from $0.494527$ to $0.541756$ and Band AR improves from $0.098964$ to $0.090870$, whereas overall AbsRel worsens from $0.040185$ to $0.047061$---illustrating why boundary F1 alone does not dictate Residual selection and why a single image does not represent the dataset mean.
 
-\subsection{Where to inspect or reproduce each step}
-The repository's \href{https://github.com/Lingxiaolingqc/LoRes/blob/main/docs/design_experiments.md}{design experiment guide} provides configurations and ordered commands. Under \texttt{results/part3/design/}, \texttt{initial/} contains factor screening and combinations; \texttt{inputs/} contains added cues; \texttt{fusion\_lora/} contains fusion and LoRA search; \texttt{stylesketch/} contains SS1; and \texttt{encoder/} contains the source comparisons. Each retains summary/review files and a \texttt{records.zip} with its manifest. Exact table and figure sources are hashed in the adjacent \texttt{appendix\_sources.json}.
+\subsection{Where to Inspect or Reproduce Each Step}
+The repository's \href{https://github.com/Lingxiaolingqc/LoRes/blob/main/docs/design_experiments.md}{design experiment guide} documents configurations and ordered commands. Under \texttt{results/part3/design/}, \texttt{initial/} stores factor screening and combinations, \texttt{inputs/} stores added cues, \texttt{fusion\_lora/} stores fusion and LoRA searches, \texttt{stylesketch/} stores \texttt{SS1}, and \texttt{encoder/} stores encoder-source comparisons. Each directory retains summary/review files, a \texttt{records.zip} archive, and its manifest, and exact table/figure sources are hashed in \texttt{appendix\_sources.json}.
 
-The initial archive also retains resolution controls, a fixed-compute label-count pilot and an earlier frozen test evaluation. They are historical followups, not repeated evidence for the final sample-efficiency study. The tables here focus on design selection and preserve one-seed/three-seed, validation/test and best/final distinctions. A repeated reference row is the same recorded model, not an additional independent training run.
+The initial archive also retains resolution controls, a fixed-compute label-count pilot, and an earlier frozen test evaluation as historical follow-ups rather than repeated evidence for the final sample-efficiency study. Repeated reference rows in the tables denote the same recorded model rather than additional independent training runs.
 \end{document}
